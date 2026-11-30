@@ -210,6 +210,32 @@ test("VTR-12: all plans receive the shared template APIM root and key without a 
   );
 });
 
+test("VTR-13: opt-in template probe checks shared CI settings without running UI plans", () => {
+  const workflow = readWorkflow("ui-test-vscuse-template.yml");
+  assert.equal(
+    workflow.on.workflow_dispatch.inputs.template_apim_probe_only?.default,
+    false,
+  );
+  const probe = workflow.jobs["template-apim-probe"];
+  assert.equal(probe.if, "${{ inputs.template_apim_probe_only }}");
+  assert.equal(workflow.jobs.run.if, "${{ !inputs.template_apim_probe_only }}");
+  assert.equal(
+    probe.environment,
+    readWorkflow("ui-test-vscuse-common.yml").jobs.main.environment,
+  );
+  assert.deepEqual(probe.permissions, { contents: "read" });
+  const check = probe.steps.at(-1);
+  assert.equal(
+    check.run,
+    "python packages/tests/vscuse/check-template-apim.py",
+  );
+  assert.deepEqual(check.env, {
+    AZURE_OPENAI_ENDPOINT: "${{ vars.TEST_TENANT_AZURE_OPENAI_ENDPOINT }}",
+    AZURE_OPENAI_API_KEY: "${{ secrets.TEST_TENANT_AZURE_OPENAI_KEY }}",
+  });
+  assert.doesNotMatch(JSON.stringify(probe.steps.slice(0, -1)), /secrets\./);
+});
+
 test("VTR-11: vscuse workflows do not request OIDC or query Azure DevOps", () => {
   for (const group of [
     "common",

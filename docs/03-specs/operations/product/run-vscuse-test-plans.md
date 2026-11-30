@@ -22,6 +22,7 @@ Requirement source:
 | VTR-10 | The shared workflow downloads the pinned key-capable runner, routes Foundry and Vision to APIM, and references separate keys without changing the test-case Docker environment.                               | L1      | compatibility         | required | workflow YAML and config execution  |
 | VTR-11 | VscUse workflows run without Azure DevOps access or OIDC login. The summary joins GitHub jobs to plan metadata and artifacts by full case ID, keeps static work-item links, and omits the linked-bugs column. | L1      | operation-integration | required | workflow YAML and report fixture    |
 | VTR-12 | Every plan gets the same APIM root and template credential from the test-tenant settings. A missing key or a non-gateway endpoint fails preflight; runner credentials remain separate.                        | L1      | compatibility         | required | workflow YAML and preflight         |
+| VTR-13 | A probe-only Template dispatch runs the native SDK route check against the effective shared CI settings, without starting UI plans, producing reports, or using runner credentials.                           | L1      | operation-integration | required | workflow YAML and SDK probe         |
 
 ## Flow
 
@@ -107,3 +108,7 @@ From the repository root, use the vscuse Python environment and run
 It sends small synthetic requests through the two SDK clients using the same
 key, checks for nonempty chat replies and 1,536-dimensional embeddings, and
 exits nonzero if any route fails. It does not update GitHub or Azure settings.
+
+After setting the shared Actions variable and secret, dispatch
+`uitest-vscuse-template` on the intended ref with `template_apim_probe_only=true`.
+Verify all five PASS lines in the `Verify template APIM routes` job before merging.
