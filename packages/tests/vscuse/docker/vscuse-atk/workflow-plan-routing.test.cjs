@@ -118,11 +118,6 @@ test("VTR-07: all vscuse callers use APIM reporting without an authentication sw
       (step) => !step.uses?.startsWith("azure/login@"),
     ),
   );
-  assert.ok(
-    shared.jobs.report.steps.some((step) =>
-      step.uses?.startsWith("azure/login@"),
-    ),
-  );
 });
 
 test("VTR-10: APIM uses a pinned runner with distinct keys and preserves test-case config", (context) => {
@@ -215,21 +210,133 @@ test("VTR-12: all plans receive the shared template APIM root and key without a 
   );
 });
 
-test("VTR-11: failed Azure DevOps login remains a failure without blocking APIM summary upload", () => {
-  const steps = readWorkflow("ui-test-vscuse-common.yml").jobs.report.steps;
-  const login = steps.find((step) => step.id === "report-azure-login");
+test("VTR-11: vscuse workflows do not request OIDC or query Azure DevOps", () => {
+  for (const group of [
+    "common",
+    "template",
+    "features",
+    "regular",
+    "samples",
+  ]) {
+    const workflow = readWorkflow(`ui-test-vscuse-${group}.yml`);
+    const forbidden =
+      /azure\/login@|id-token|DEVOPS_|get-access-token|_apis\/wit|dev\.azure\.com|app\.vssps|LINKED BUG\(S\)/i;
+    assert.equal(
+      JSON.stringify(workflow).match(forbidden)?.[0],
+      undefined,
+      group,
+    );
+  }
+  const { permissions, steps } = readWorkflow("ui-test-vscuse-common.yml").jobs
+    .report;
+  assert.equal(permissions.actions, "read");
   const listJobs = steps.find((step) => step.id === "list-jobs");
   const upload = steps.find(
     (step) => step.name === "Upload aggregated report to Azure Blob Storage",
   );
-  assert.equal(login["continue-on-error"], undefined);
-  assert.ok(
-    steps.findIndex((step) => step.name === "Download storage URLs") <
-      steps.indexOf(login),
-  );
-  assert.match(listJobs.if, /steps\.report-azure-login\.outcome == 'failure'/);
-  assert.match(listJobs.run, /Skipped Azure DevOps bug enrichment/);
+  assert.equal(listJobs.if, undefined);
   assert.match(upload.if, /steps\.list-jobs\.outcome == 'success'/);
+  assert.match(upload.run, /Report Summary URL:/);
+  assert.equal(
+    steps.find((step) => step.name === "Send E-mail").env.TO,
+    "${{ steps.list-jobs.outputs.to }}",
+  );
+});
+
+test("VTR-11: summary renders full case IDs, static work items and failure artifacts from GitHub jobs", (context) => {
+  const dir = reportFixture(context);
+  const { run } = readWorkflow(
+    "ui-test-vscuse-common.yml",
+  ).jobs.report.steps.find((step) => step.id === "list-jobs");
+  const id = "da-no-action--da-no-action-local-copilot";
+  const passed = "Regular_Passed";
+  const plans = path.join(dir, "vscode-test-cases", "plans");
+  fs.mkdirSync(plans, { recursive: true });
+  fs.writeFileSync(
+    path.join(plans, `${id}.json`),
+    JSON.stringify({
+      plan_metadata: {
+        description: { owner: "Fixture Owner", workitem: "123;456" },
+      },
+    }),
+  );
+  const jobs = [
+    { name: `run / Case-${id}`, conclusion: "failure" },
+    { name: `Case-${passed}`, conclusion: "success" },
+    { name: "unrelated-Case-setup", conclusion: "success" },
+  ].map((job) => ({
+    ...job,
+    run_id: 42,
+    html_url: "https://github.com/example/job",
+  }));
+  const url = "https://report.example/fixture/index.html";
+  for (const [file, value] of Object.entries({
+    "jobs.json": { jobs },
+    "url_mapping.json": { [`${id}-42`]: url },
+    "error_mapping.json": {
+      [`${id}-42`]: "missing <agent> reply",
+      [`${passed}-42`]: "stale error",
+    },
+  }))
+    fs.writeFileSync(path.join(dir, file), JSON.stringify(value));
+
+  const bash =
+    process.platform === "win32"
+      ? path.join(process.env.ProgramFiles, "Git", "bin", "bash.exe")
+      : "bash";
+  if (
+    process.platform === "win32" &&
+    spawnSync(bash, ["-c", "command -v jq"]).status !== 0
+  ) {
+    return context.skip(
+      "The GitHub runner uses Bash and jq; install both for the Windows fixture.",
+    );
+  }
+  const script = run
+    .replaceAll("/tmp/", "./")
+    .replace(/\$\{\{[^}]+\}\}/g, "fixture");
+  const result = spawnSync(
+    bash,
+    [
+      "-e",
+      "-c",
+      [
+        'curl() { [[ "${!#}" == "https://api.github.com/repos/fixture/actions/runs/fixture/attempts/fixture/jobs?per_page=50&page=1" ]] || return 1; : > ./gh_headers_1; cat jobs.json; }',
+        script,
+      ].join("\n"),
+    ],
+    {
+      cwd: dir,
+      encoding: "utf8",
+      env: {
+        PATH: process.env.PATH,
+        SystemRoot: process.env.SystemRoot,
+        GITHUB_ENV: "env.txt",
+        GITHUB_OUTPUT: "out.txt",
+        EMAIL_SUBJECT_SUFFIX: "[fixture]",
+      },
+    },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  const html = fs.readFileSync(path.join(dir, "email-body.html"), "utf8");
+  for (const text of [
+    id,
+    passed,
+    "Fixture Owner",
+    "/_workitems/edit/123",
+    "/_workitems/edit/456",
+    url,
+    "missing &lt;agent&gt; reply",
+  ]) {
+    assert.ok(html.includes(text), text);
+  }
+  assert.doesNotMatch(html, /LINKED BUG|stale error|unrelated-Case-setup/);
+  assert.equal((html.match(/<th /g) || []).length, 7);
+  assert.equal((html.match(/<td /g) || []).length, 14);
+  assert.match(
+    fs.readFileSync(path.join(dir, "out.txt"), "utf8"),
+    /\[FAILED\].*\(1\/2 Passed\)/,
+  );
 });
 
 async function captureUploads(context, status = 201) {

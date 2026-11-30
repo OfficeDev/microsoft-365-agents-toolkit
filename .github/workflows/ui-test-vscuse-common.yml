@@ -591,7 +591,7 @@ jobs:
     needs: [discover-test-plans, main]
     environment: engineering
     permissions:
-      id-token: write
+      actions: read
       contents: read
     runs-on: ubuntu-latest
     defaults:
@@ -700,69 +700,19 @@ jobs:
         run: |
           sudo apt install dateutils
 
-      - name: Login to Azure for Azure DevOps metadata
-        id: report-azure-login
-        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2.3.1
-        with:
-          client-id: ${{secrets.DEVOPS_CLIENT_ID}}
-          tenant-id: ${{secrets.DEVOPS_TENANT_ID}}
-          subscription-id: ${{secrets.DEVOPS_SUB_ID}}
-          enable-AzPSSession: true
-
       - name: list jobs
         id: list-jobs
-        if: ${{ !cancelled() && (success() || steps.report-azure-login.outcome == 'failure') }}
         working-directory: packages/tests/vscuse
         env:
-          ADO_LOGIN_OUTCOME: ${{ steps.report-azure-login.outcome }}
-          AZURE_DEVOPS_ORG: "msazure"
-          AZURE_DEVOPS_PROJECT: "Microsoft%20Teams%20Extensibility"
           EMAIL_SUBJECT_SUFFIX: ${{ inputs.email_subject_suffix }}
           FILTER_NO_ERRORS_FOUND: ${{ inputs.filter_no_errors_found }}
         run: |
-          AZURE_DEVOPS_PAT=""
-          if [ "$ADO_LOGIN_OUTCOME" = "success" ]; then
-            AZURE_DEVOPS_PAT=$(az account get-access-token --resource https://app.vssps.visualstudio.com --query accessToken -o tsv)
-          else
-            echo "::warning::Skipped Azure DevOps bug enrichment because its Azure login failed."
-          fi
           page=1
           jobs="[]"
           echo "Initial jobs: $jobs"
 
           report_map_json_file_path="/tmp/url_mapping.json"
           error_map_json_file_path="/tmp/error_mapping.json"
-
-          query_bugs_by_tag() {
-            local tag="$1"
-            # Escape single quotes for WIQL string literal.
-            local escaped_tag="${tag//\'/\'\'}"
-
-            local wiql_query="{\"query\": \"SELECT [System.Id], [System.Title], [System.State] FROM WorkItems WHERE [System.WorkItemType] = 'Bug' AND [System.State] IN ('Active','New','Committed') AND [System.Tags] CONTAINS '${escaped_tag}'\"}"
-
-            local http_code
-            local response
-            response=$(curl -s -w "\n%{http_code}" -u ":${AZURE_DEVOPS_PAT}" \
-              -H "Content-Type: application/json" \
-              -X POST \
-              "https://dev.azure.com/${AZURE_DEVOPS_ORG}/${AZURE_DEVOPS_PROJECT}/_apis/wit/wiql?api-version=7.0" \
-              -d "$wiql_query")
-
-            http_code=$(echo "$response" | tail -n1)
-            response=$(echo "$response" | sed '$d')
-
-            if [ "$http_code" != "200" ]; then
-              echo "HTTP_ERROR:$http_code"
-              return 1
-            fi
-
-            if ! echo "$response" | jq empty 2>/dev/null; then
-              echo "HTTP_ERROR:INVALID_JSON"
-              return 1
-            fi
-
-            echo "$response"
-          }
 
           while :
           do
@@ -790,7 +740,7 @@ jobs:
           total_jobs=$(echo "$jobs" | jq 'length')
           echo "Total jobs fetched across all pages: $total_jobs"
 
-          cases=$(echo "$jobs" | jq -r '[.[] | select(.name | contains("Case-")) | .name] | unique | .[]')
+          cases=$(echo "$jobs" | jq -r '[.[].name | select(test("(^|/\\s*)Case-[^/]+$"))] | unique | .[]')
           echo "Extracted case names: $cases"
 
           passed=0
@@ -811,17 +761,16 @@ jobs:
               continue
             fi
 
-            name=$(echo "$case" | awk -F '|' '{print $1}')
-            case_id=$(echo "$name" | awk -F '-' '{print $2}')
+            # GitHub prefixes job names from reusable workflows with "<caller> / ".
+            case_job=${case##*/}
+            case_id=${case_job#*Case-}
 
-            title="Unknown Test Case Title"
             work_item_url="N/A"
             owner="N/A"
 
             plan_file="./vscode-test-cases/plans/${case_id}.json"
             if [ -f "$plan_file" ]; then
-              title=$(jq -r '.plan_metadata.name // "Unknown Test Case Title"' "$plan_file")
-              owner=$(jq -r '.plan_metadata.description.owner // "N/A"' "$plan_file")
+              owner=$(jq -r '(.plan_metadata.description.owner // "N/A") | @html' "$plan_file")
 
               workitem=$(jq -r '.plan_metadata.description.workitem // ""' "$plan_file")
               if [ -n "$workitem" ] && [ "$workitem" != "null" ]; then
@@ -840,11 +789,9 @@ jobs:
                 if [ -n "$work_item_links" ]; then
                   work_item_url="$work_item_links"
                 else
-                  work_item_url="$workitem"
+                  work_item_url=$(printf '%s' "$workitem" | jq -Rs '@html')
                 fi
               fi
-            else
-              title=$(echo "$case_id" | tr '_' ' ')
             fi
 
             status=$(echo "$jobs" | jq --arg case "$case" -r '[.[] | select(.name == $case)] | last | .conclusion // "unknown"')
@@ -858,10 +805,7 @@ jobs:
               report_url="<a href=\"$report_url\">Report</a>"
             fi
 
-            error_info=$(jq -r --arg key "$lookup_key" '.[$key]' "$error_map_json_file_path")
-            if [ -z "$error_info" ] || [ "$error_info" = "null" ]; then
-              error_info=""
-            fi
+            error_info=$(jq -r --arg key "$lookup_key" '(.[$key] // "") | @html' "$error_map_json_file_path")
             if [ "$FILTER_NO_ERRORS_FOUND" = "true" ] && [ "$error_info" = "No errors found" ]; then
               error_info=""
             fi
@@ -898,81 +842,10 @@ jobs:
             fi
 
             url=$(echo "$jobs" | jq --arg case "$case" -r '[.[] | select(.name == $case)] | last | .html_url')
-            display_name=$(echo "$name" | sed 's/^Case-//')
+            display_name=$(printf '%s' "$case_id" | jq -Rs '@html')
             url="<a href=\"$url\">$display_name</a>"
 
-            linked_bugs=""
-            if [ "$status" != "success" ]; then
-              bug_response=""
-              bug_ids=""
-              query_error=""
-
-              if [ -z "$AZURE_DEVOPS_PAT" ]; then
-                query_error="⚠️No ADO PAT configured"
-              else
-                # Try multiple case-name variants to avoid missing matches due to
-                # underscore/space/case differences between pipeline case name and ADO tags.
-                case_name_space=$(echo "$case_id" | tr '_' ' ')
-                case_name_hyphen=$(echo "$case_id" | sed 's/_/-/g')
-                candidate_tags=$(printf '%s\n%s\n%s\n%s\n%s' "$display_name" "$case_id" "$title" "$case_name_space" "$case_name_hyphen" | awk 'NF && !seen[$0]++')
-
-                while IFS= read -r candidate_tag; do
-                  if [ -z "$candidate_tag" ]; then
-                    continue
-                  fi
-
-                  current_response=$(query_bugs_by_tag "$candidate_tag" 2>/dev/null)
-                  query_exit_code=$?
-
-                  if [ $query_exit_code -ne 0 ]; then
-                    if [ -z "$query_error" ]; then
-                      if echo "$current_response" | grep -q "^HTTP_ERROR:"; then
-                        error_detail=$(echo "$current_response" | sed 's/^HTTP_ERROR://')
-                        query_error="⚠️ADO API error (HTTP $error_detail)"
-                      else
-                        query_error="⚠️Network issue"
-                      fi
-                    fi
-                    continue
-                  fi
-
-                  api_error=$(echo "$current_response" | jq -r '.message // empty' 2>/dev/null)
-                  if [ -n "$api_error" ]; then
-                    if [ -z "$query_error" ]; then
-                      query_error="⚠️ADO API error"
-                    fi
-                    continue
-                  fi
-
-                  current_ids=$(echo "$current_response" | jq -r '.workItems[]?.id // empty' 2>/dev/null)
-                  if [ -n "$current_ids" ]; then
-                    bug_ids=$(printf '%s\n%s\n' "$bug_ids" "$current_ids")
-                    query_error=""
-                  fi
-                done <<< "$candidate_tags"
-
-                bug_ids=$(echo "$bug_ids" | awk 'NF && !seen[$0]++')
-              fi
-
-              if [ -n "$query_error" ]; then
-                linked_bugs="$query_error"
-              else
-                if [ -n "$bug_ids" ]; then
-                  bug_links=""
-                  for bug_id in $bug_ids; do
-                    if [ -n "$bug_links" ]; then
-                      bug_links="$bug_links, "
-                    fi
-                    bug_links="$bug_links<a href=\"https://dev.azure.com/${AZURE_DEVOPS_ORG}/${AZURE_DEVOPS_PROJECT}/_workitems/edit/$bug_id\">🐞$bug_id</a>"
-                  done
-                  linked_bugs="$bug_links"
-                else
-                  linked_bugs="❌Failed but no bug yet"
-                fi
-              fi
-            fi
-
-            row="<tr style=\"$row_style\"> <td style=\"text-align:left;border:1px solid #d1d5db;padding:8px;\">$url</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$label</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$owner</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$work_item_url</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$linked_bugs</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$duration</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$report_url</td> <td style=\"text-align:left;border:1px solid #d1d5db;padding:8px;\">$error_info</td> </tr>"
+            row="<tr style=\"$row_style\"> <td style=\"text-align:left;border:1px solid #d1d5db;padding:8px;\">$url</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$label</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$owner</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$work_item_url</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$duration</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$report_url</td> <td style=\"text-align:left;border:1px solid #d1d5db;padding:8px;\">$error_info</td> </tr>"
 
             if [[ "$status" == "success" && $passed -lt $passedlimit ]]; then
               passedlist="$passedlist $row"
@@ -985,7 +858,7 @@ jobs:
           failedlist=$(echo "$failed_rows" | sort | sed 's/^[^|]*|||//')
           lists="$failedlist $passedlist"
 
-          body="<div style=\"font-family:Arial,sans-serif;font-size:14px;color:#111827;\"><a href=\"https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}\">Test report link</a><br/><br/><table style=\"border-collapse:collapse;width:100%;\"><tr><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">CASE</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">STATUS</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">OWNER</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">WORK ITEM</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">LINKED BUG(S)</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">DURATION</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">REPORT</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">Failed Step</th></tr>$lists</table><br/></div>"
+          body="<div style=\"font-family:Arial,sans-serif;font-size:14px;color:#111827;\"><a href=\"https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}\">Test report link</a><br/><br/><table style=\"border-collapse:collapse;width:100%;\"><tr><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">CASE</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">STATUS</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">OWNER</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">WORK ITEM</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">DURATION</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">REPORT</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">Failed Step</th></tr>$lists</table><br/></div>"
 
           total=$((passed+failed))
           echo "Total jobs: $total, Passed: $passed, Failed: $failed"

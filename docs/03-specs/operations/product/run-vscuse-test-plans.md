@@ -11,17 +11,17 @@ Requirement source:
 
 ## Acceptance Criteria
 
-| ID     | Criterion                                                                                                                                                                                                   | Runtime | Purpose               | Gate     | Harness                             |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | --------------------- | -------- | ----------------------------------- |
-| VTR-01 | Template runs select plans that do not start with `Feature_`, `Sample_`, or `Regular_`.                                                                                                                     | L1      | scenario              | required | workflow YAML                       |
-| VTR-02 | Regular runs can be dispatched manually and are scheduled once per week.                                                                                                                                    | L1      | scenario              | required | workflow YAML                       |
-| VTR-03 | Regular runs select only top-level `Regular_*.json` plans through the shared VscUse workflow.                                                                                                               | L1      | scenario              | required | workflow YAML                       |
-| VTR-07 | All callers of the shared workflow upload case and summary reports through APIM without a dispatch option, reusable workflow input, or environment flag.                                                    | L1      | compatibility         | required | workflow YAML                       |
-| VTR-08 | APIM mode uploads the case report and its assets, and the summary as `index.html`, using one keyed binary `PUT` per file. Existing report links are published only after all required uploads return `201`. | L1      | operation-integration | required | local HTTP server and workflow YAML |
-| VTR-09 | APIM mode fails without a report key, a usable `index.html`, a response of `201`, or when a file exceeds the 100 MiB limit. It does not fall back to Azure CLI.                                             | L1      | operation-integration | required | local HTTP server                   |
-| VTR-10 | The shared workflow downloads the pinned key-capable runner, routes Foundry and Vision to APIM, and references separate keys without changing the test-case Docker environment.                             | L1      | compatibility         | required | workflow YAML and config execution  |
-| VTR-11 | APIM report generation and upload can finish without Azure DevOps enrichment when its login fails. The login failure remains visible and still fails the job.                                               | L1      | operation-integration | required | workflow YAML                       |
-| VTR-12 | Every plan gets the same APIM root and template credential from the test-tenant settings. A missing key or a non-gateway endpoint fails preflight; runner credentials remain separate.                      | L1      | compatibility         | required | workflow YAML and preflight         |
+| ID     | Criterion                                                                                                                                                                                                     | Runtime | Purpose               | Gate     | Harness                             |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | --------------------- | -------- | ----------------------------------- |
+| VTR-01 | Template runs select plans that do not start with `Feature_`, `Sample_`, or `Regular_`.                                                                                                                       | L1      | scenario              | required | workflow YAML                       |
+| VTR-02 | Regular runs can be dispatched manually and are scheduled once per week.                                                                                                                                      | L1      | scenario              | required | workflow YAML                       |
+| VTR-03 | Regular runs select only top-level `Regular_*.json` plans through the shared VscUse workflow.                                                                                                                 | L1      | scenario              | required | workflow YAML                       |
+| VTR-07 | All callers of the shared workflow upload case and summary reports through APIM without a dispatch option, reusable workflow input, or environment flag.                                                      | L1      | compatibility         | required | workflow YAML                       |
+| VTR-08 | APIM mode uploads the case report and its assets, and the summary as `index.html`, using one keyed binary `PUT` per file. Existing report links are published only after all required uploads return `201`.   | L1      | operation-integration | required | local HTTP server and workflow YAML |
+| VTR-09 | APIM mode fails without a report key, a usable `index.html`, a response of `201`, or when a file exceeds the 100 MiB limit. It does not fall back to Azure CLI.                                               | L1      | operation-integration | required | local HTTP server                   |
+| VTR-10 | The shared workflow downloads the pinned key-capable runner, routes Foundry and Vision to APIM, and references separate keys without changing the test-case Docker environment.                               | L1      | compatibility         | required | workflow YAML and config execution  |
+| VTR-11 | VscUse workflows run without Azure DevOps access or OIDC login. The summary joins GitHub jobs to plan metadata and artifacts by full case ID, keeps static work-item links, and omits the linked-bugs column. | L1      | operation-integration | required | workflow YAML and report fixture    |
+| VTR-12 | Every plan gets the same APIM root and template credential from the test-tenant settings. A missing key or a non-gateway endpoint fails preflight; runner credentials remain separate.                        | L1      | compatibility         | required | workflow YAML and preflight         |
 
 ## Flow
 
@@ -74,9 +74,11 @@ dedicated APIM environment variables; the keys are not passed into the
 test-case Docker environment or substituted for its `AZURE_OPENAI_API_KEY`.
 The workflow uses
 `https://apim-ai-atktest1022.azure-api.net/vscuse-report-upload/<guid>/<path>`
-for writes and keeps the existing report proxy links for reads. Other Azure
-logins, the GitHub report artifacts, and the summary job's scheduling conditions
-do not change.
+for writes and keeps the existing report proxy links for reads. Summary
+generation uses GitHub job conclusions, downloaded artifacts, and checked-in
+plan metadata. Numeric work-item IDs become links for readers; the pipeline
+does not authenticate to Azure DevOps, query bugs, or dereference those links.
+Report scheduling, APIM uploads, and email delivery are otherwise unchanged.
 
 For live acceptance, dispatch a focused template plan with a report email
 receiver so the summary job runs. Verify Foundry JSON and
