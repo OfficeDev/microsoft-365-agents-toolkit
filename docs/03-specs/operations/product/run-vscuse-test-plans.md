@@ -21,7 +21,7 @@ Requirement source:
 | VTR-09 | APIM mode fails without a report key, a usable `index.html`, a response of `201`, or when a file exceeds the 100 MiB limit. It does not fall back to Azure CLI.                                             | L1      | operation-integration | required | local HTTP server                   |
 | VTR-10 | The shared workflow downloads the pinned key-capable runner, routes Foundry and Vision to APIM, and references separate keys without changing the test-case Docker environment.                             | L1      | compatibility         | required | workflow YAML and config execution  |
 | VTR-11 | APIM report generation and upload can finish without Azure DevOps enrichment when its login fails. The login failure remains visible and still fails the job.                                               | L1      | operation-integration | required | workflow YAML                       |
-| VTR-12 | Only the remote Python Teams OpenAI plan receives the Teams app's APIM endpoint and key. Other plans retain their existing test-tenant settings, and the runner's credentials stay separate.                | L1      | compatibility         | required | workflow YAML                       |
+| VTR-12 | Every plan gets the same APIM root and template credential from the test-tenant settings. A missing key or a non-gateway endpoint fails preflight; runner credentials remain separate.                      | L1      | compatibility         | required | workflow YAML and preflight         |
 
 ## Flow
 
@@ -83,10 +83,25 @@ receiver so the summary job runs. Verify Foundry JSON and
 SSE, native OCR (not coordinate fallback), and both report links with an
 authorized reader.
 
-The `custom-copilot-basic--general-teams-py-openai-remote-teams` plan separately
-uses the APIM OpenAI-compatible API for its deployed app. Set Actions Variable
-`VSCUSE_TEAMS_PYTHON_OPENAI_ENDPOINT` to the gateway root without a trailing
-slash; the plan appends `/openai/v1`. Store the `teams-python-test` subscription
-key in Actions Secret `VSCUSE_TEAMS_PYTHON_OPENAI_KEY`. Missing app settings
-fail the existing configuration check without falling back to shared
-test-tenant settings.
+For scaffolded apps, set Actions Variable `TEST_TENANT_AZURE_OPENAI_ENDPOINT`
+to `https://apim-ai-atktest1022.azure-api.net` without a trailing slash.
+Set Actions Secret `TEST_TENANT_AZURE_OPENAI_KEY` to a **template** subscription
+key authorized for both model APIs, not a Foundry credential or a runner key.
+Azure OpenAI clients receive the root; existing OpenAI plan steps append
+`/openai/v1` when configuring the local, Playground, or deployed app.
+There is no per-plan credential selection or direct-endpoint fallback.
+
+Before switching the shared settings (also consumed by `ui-test.yml`), verify
+chat and embeddings **through APIM with the template key**, using both SDK
+formats: `api-key` with `/openai/deployments/{deployment}/...` and Bearer with
+`/openai/v1/...`. Include `2024-10-21` chat and `2024-02-01` embeddings for
+Azure AI Search templates, and check that `text-embedding-ada-002` returns
+vectors from the expected Foundry deployment. Runner chat success alone is
+not evidence of template access. Invalid credentials must still be rejected.
+
+From the repository root, use the vscuse Python environment and run
+`python packages/tests/vscuse/check-template-apim.py` with the candidate
+`AZURE_OPENAI_ENDPOINT` and `AZURE_OPENAI_API_KEY` in the process environment.
+It sends small synthetic requests through the two SDK clients using the same
+key, checks for nonempty chat replies and 1,536-dimensional embeddings, and
+exits nonzero if any route fails. It does not update GitHub or Azure settings.

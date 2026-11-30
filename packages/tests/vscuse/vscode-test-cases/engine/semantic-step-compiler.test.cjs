@@ -3682,6 +3682,46 @@ test("VCB-161: Weather OpenAI Playground redirects use the Playground lifecycle"
   }
 });
 
+test("VCB-214: basic CEA plain OpenAI redirects use the Playground lifecycle before launch", async (t) => {
+  const result = await compileFixture(
+    "basic-custom-engine-agent.yml",
+    (sourceText) => sourceText,
+  );
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+
+  for (const language of ["ts", "js"]) {
+    const caseId = `basic-cea-${language}-openai-playground`;
+    await t.test(caseId, () => {
+      const { plan } = result.value.find((entry) => entry.caseId === caseId);
+      const redirects = plan.steps.filter((step) =>
+        step.parameters.sample?.includes('VARIABLE_NAME="OPENAI_BASE_URL"'),
+      );
+      assert.equal(redirects.length, 1);
+      const [redirect] = redirects;
+      assert.ok(redirect.tags.includes("operation:playground-environment"));
+      const { sample } = redirect.parameters;
+      assert.ok(
+        sample.includes(
+          'VARIABLE_VALUE="${{env:AZURE_OPENAI_ENDPOINT}}/openai/v1"',
+        ),
+      );
+      assert.match(sample, /m365agents\.playground\.yml/);
+      assert.match(sample, /target: \.\/\.localConfigs\.playground/);
+      assert.doesNotMatch(sample, /m365agents\.local\.yml/);
+
+      const launch = plan.steps.find(
+        (step) =>
+          step.parameters.text === "Debug in Microsoft 365 Agents Playground",
+      );
+      const order = plan.plan_metadata.execution_order;
+      const redirectIndex = order.indexOf(redirect.step_id);
+      assert.ok(
+        redirectIndex >= 0 && redirectIndex < order.indexOf(launch.step_id),
+      );
+    });
+  }
+});
+
 test("VCB-68: a Python environment operation reads its interpreter from the case", async () => {
   const result = await compileFixture(
     "basic-custom-engine-agent.yml",
