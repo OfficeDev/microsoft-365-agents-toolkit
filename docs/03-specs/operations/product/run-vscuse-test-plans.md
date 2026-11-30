@@ -19,10 +19,11 @@ Requirement source:
 | VTR-07 | All callers of the shared workflow upload case and summary reports through APIM without a dispatch option, reusable workflow input, or environment flag.                                                      | L1      | compatibility         | required | workflow YAML                       |
 | VTR-08 | APIM mode uploads the case report and its assets, and the summary as `index.html`, using one keyed binary `PUT` per file. Existing report links are published only after all required uploads return `201`.   | L1      | operation-integration | required | local HTTP server and workflow YAML |
 | VTR-09 | APIM mode fails without a report key, a usable `index.html`, a response of `201`, or when a file exceeds the 100 MiB limit. It does not fall back to Azure CLI.                                               | L1      | operation-integration | required | local HTTP server                   |
-| VTR-10 | The shared workflow downloads the pinned key-capable runner, routes Foundry and Vision to APIM, and references separate keys without changing the test-case Docker environment.                               | L1      | compatibility         | required | workflow YAML and config execution  |
+| VTR-10 | The shared workflow routes the runner's Foundry and Vision clients to APIM using separate keys without changing the test-case Docker environment.                                                             | L1      | compatibility         | required | workflow YAML and config execution  |
 | VTR-11 | VscUse workflows run without Azure DevOps access or OIDC login. The summary joins GitHub jobs to plan metadata and artifacts by full case ID, keeps static work-item links, and omits the linked-bugs column. | L1      | operation-integration | required | workflow YAML and report fixture    |
 | VTR-12 | Every plan gets the same APIM root and template credential from the test-tenant settings. A missing key or a non-gateway endpoint fails preflight; runner credentials remain separate.                        | L1      | compatibility         | required | workflow YAML and preflight         |
 | VTR-13 | A probe-only Template dispatch runs the native SDK route check against the effective shared CI settings, without starting UI plans, producing reports, or using runner credentials.                           | L1      | operation-integration | required | workflow YAML and SDK probe         |
+| VTR-14 | All four UI workflows accept an exact runner version, default to `v0.2.67`, and preserve overrides in chained dispatches. Discovery rejects malformed and below-baseline versions before any case starts.     | L1      | compatibility         | required | workflow YAML and version selection |
 
 ## Flow
 
@@ -59,9 +60,12 @@ flowchart TD
 
 The shared workflow always uses APIM for Foundry, Vision, and report uploads
 across Template, Features, Samples, and Regular runs. There is no APIM switch.
-The shared workflow pins vscuse to `v0.2.67`, which supports key authentication
-for both runner clients. The runner version is not a dispatch input. Runs
-require these GitHub Actions secrets:
+The `vscuse_version` dispatch input selects the runner, independently of the
+Docker image or template version. It defaults to `v0.2.67`, the verified CI
+baseline. Specify an exact release such as `0.2.67` or `v0.2.67`; `latest`
+and versions below the baseline are rejected. In particular, the published
+`v0.2.6` CLI lacks `--groups-dir` and its runner has no Azure Vision key
+configuration. Runs require these GitHub Actions secrets:
 
 | APIM subscription  | Actions secret                      | Step environment variable |
 | ------------------ | ----------------------------------- | ------------------------- |

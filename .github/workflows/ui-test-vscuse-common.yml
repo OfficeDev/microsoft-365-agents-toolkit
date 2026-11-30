@@ -26,6 +26,9 @@ on:
         required: false
         type: string
         default: "latest"
+      vscuse_version:
+        type: string
+        default: "v0.2.67"
       template_version:
         required: false
         type: string
@@ -80,7 +83,26 @@ jobs:
     outputs:
       test-plans: ${{ steps.get-plans.outputs.plans }}
       email-receiver: ${{ steps.set-email.outputs.email_receiver }}
+      runner_tag: ${{ steps.runner.outputs.tag }}
     steps:
+      - name: Select vscuse runner release
+        id: runner
+        shell: bash
+        env:
+          VSCUSE_VERSION: ${{ inputs.vscuse_version }}
+        run: |
+          baseline=0.2.67
+          version=${VSCUSE_VERSION:-$baseline}
+          version=${version#v}
+          if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Use an exact vscuse release (e.g. v$baseline), not latest."
+            exit 1
+          fi
+          if ! printf '%s\n' "$baseline" "$version" | sort -VC; then
+            echo "::error::vscuse v$version is below the supported CI baseline v$baseline (--groups-dir and Azure Vision key authentication)."
+            exit 1
+          fi
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
       - name: Checkout repo
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
@@ -259,7 +281,11 @@ jobs:
         shell: bash
 
       - name: Run download script
-        run: node download-vscuse-python.js v0.2.67 "$GITHUB_WORKSPACE/packages/tests/vscuse/vscode-test-cases"
+        env:
+          RUNNER_TAG: ${{ needs.discover-test-plans.outputs.runner_tag }}
+        run: |
+          : "${RUNNER_TAG:?Missing validated vscuse runner tag}"
+          node download-vscuse-python.js "$RUNNER_TAG" "$GITHUB_WORKSPACE/packages/tests/vscuse/vscode-test-cases"
         shell: bash
         working-directory: .github/actions/setup-vscuse-environment
 

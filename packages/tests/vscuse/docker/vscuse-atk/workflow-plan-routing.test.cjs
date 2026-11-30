@@ -120,10 +120,9 @@ test("VTR-07: all vscuse callers use APIM reporting without an authentication sw
   );
 });
 
-test("VTR-10: APIM uses a pinned runner with distinct keys and preserves test-case config", (context) => {
+test("VTR-10: APIM uses distinct runner keys and preserves test-case config", (context) => {
   const workflow = readWorkflow("ui-test-vscuse-common.yml");
   const steps = workflow.jobs.main.steps;
-  const download = steps.find((step) => step.name === "Run download script");
   const configure = steps.find(
     (step) => step.name === "Configure vscuse APIM clients",
   );
@@ -132,12 +131,6 @@ test("VTR-10: APIM uses a pinned runner with distinct keys and preserves test-ca
   );
   const run = steps.find((step) => step.name === "Run test");
 
-  assert.match(download.run, /node download-vscuse-python\.js v0\.2\.67\s/);
-  assert.equal(workflow.on.workflow_call.inputs.vscuse_version, undefined);
-  for (const group of ["template", "features", "regular", "samples"]) {
-    const caller = readWorkflow(`ui-test-vscuse-${group}.yml`);
-    assert.doesNotMatch(JSON.stringify(caller), /\bvscuse_version\b/i);
-  }
   assert.equal(configure.if, undefined);
   assert.equal(
     workflow.jobs.main.env.VSCUSE_AZURE_OPENAI_ENDPOINT,
@@ -189,6 +182,73 @@ test("VTR-10: APIM uses a pinned runner with distinct keys and preserves test-ca
     use_azure_credential: false,
     api_key: "${VSCUSE_VISION_APIM_KEY}",
   });
+});
+
+test("VTR-14: select an exact APIM-compatible runner before dispatching cases", (context) => {
+  const workflow = readWorkflow("ui-test-vscuse-common.yml");
+  const baseline = "v0.2.67";
+  assert.equal(
+    workflow.on.workflow_call.inputs.vscuse_version?.default,
+    baseline,
+  );
+  for (const group of ["template", "features", "samples", "regular"]) {
+    const caller = readWorkflow(`ui-test-vscuse-${group}.yml`);
+    assert.equal(
+      caller.on.workflow_dispatch.inputs.vscuse_version.default,
+      baseline,
+    );
+    assert.equal(
+      caller.jobs.run.with.vscuse_version,
+      "${{ inputs.vscuse_version }}",
+    );
+    for (const [name, job] of Object.entries(caller.jobs)) {
+      if (!name.startsWith("trigger-ui-test-")) continue;
+      const step = job.steps.at(-1);
+      assert.equal(step.env.VSCUSE_VERSION, "${{ inputs.vscuse_version }}");
+      assert.match(step.run, /-f vscuse_version="\$VSCUSE_VERSION"/);
+    }
+  }
+  const discovery = workflow.jobs["discover-test-plans"];
+  const resolve = discovery.steps.find((step) => step.id === "runner");
+  assert.equal(resolve.env.VSCUSE_VERSION, "${{ inputs.vscuse_version }}");
+  assert.equal(discovery.outputs.runner_tag, "${{ steps.runner.outputs.tag }}");
+  const download = workflow.jobs.main.steps.find(
+    (step) => step.name === "Run download script",
+  );
+  assert.equal(
+    download.env.RUNNER_TAG,
+    "${{ needs.discover-test-plans.outputs.runner_tag }}",
+  );
+  assert.match(download.run, /node download-vscuse-python\.js "\$RUNNER_TAG" /);
+
+  const dir = reportFixture(context);
+  const bash =
+    process.platform === "win32"
+      ? path.join(process.env.ProgramFiles, "Git", "bin", "bash.exe")
+      : "bash";
+  for (const [input, expected] of [
+    ["", baseline],
+    ["0.2.67", baseline],
+    [baseline, baseline],
+    ["v0.2.100", "v0.2.100"],
+    ["0.2.6", null],
+    ["latest", null],
+    ["0.2", null],
+  ]) {
+    const output = "version.txt";
+    fs.writeFileSync(path.join(dir, output), "");
+    const result = spawnSync(bash, ["-eo", "pipefail", "-c", resolve.run], {
+      cwd: dir,
+      encoding: "utf8",
+      env: { ...process.env, VSCUSE_VERSION: input, GITHUB_OUTPUT: output },
+    });
+    assert.equal(result.status, expected === null ? 1 : 0, input);
+    assert.equal(
+      fs.readFileSync(path.join(dir, output), "utf8").trim(),
+      expected ? `tag=${expected}` : "",
+    );
+    if (!expected) assert.match(result.stdout, /::error::/);
+  }
 });
 
 test("VTR-12: all plans receive the shared template APIM root and key without a direct fallback", () => {
