@@ -347,7 +347,12 @@ Trigger the workflow for the plan category via `workflow_dispatch`:
 | ---------------- | ----------------------------- | ----------------------------- |
 | `test_plan`      | Comma-separated plan names    | _(all plans in the category)_ |
 | `image_tag`      | Docker image tag              | `latest`                      |
-| `vscuse_version` | VSCUSE Python package version | `latest`                      |
+| `vscuse_version` | Exact Python runner release   | `v0.2.67`                     |
 | `max_retries`    | Retry attempts (1-20)         | `7`                           |
+
+The runner version is independent of `image_tag`. Use an exact published version
+at or above the CI baseline (`0.2.67` and `v0.2.67` select the same release).
+Leaving it blank uses the baseline, including on scheduled runs; `latest` is not
+accepted. The template APIM probe-only dispatch does not use a vscuse runner.
 
 **Docker image:** `ghcr.io/officedev/vscuse-atk-vscodejobs:<tag>`

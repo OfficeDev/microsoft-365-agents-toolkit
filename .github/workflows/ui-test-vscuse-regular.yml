@@ -12,10 +12,9 @@ on:
         required: true
         default: "latest"
       vscuse_version:
-        description: "VSCUSE Python package version to use (e.g., 'latest', 'v0.2.47')"
-        required: false
+        description: "Exact vscuse runner release (v0.2.67 or newer)"
         type: string
-        default: "latest"
+        default: "v0.2.67"
       template_version:
         description: "Template version to inject into VSCUSE config.yaml. Version of the template used in the image, e.g. 0.0.0-rc."
         required: false
@@ -50,13 +49,12 @@ jobs:
     permissions:
       contents: write
       packages: write
-      id-token: write
       security-events: write
       actions: write
     with:
       test_plan: ${{ github.event.inputs.test_plan || '' }}
       image_tag: ${{ github.event.inputs.image_tag || 'latest' }}
-      vscuse_version: ${{ github.event.inputs.vscuse_version || 'latest' }}
+      vscuse_version: ${{ inputs.vscuse_version }}
       template_version: ${{ github.event.inputs.template_version || '' }}
       email_receiver: ${{ github.event.inputs.email-receiver || '' }}
       max_retries: ${{ fromJson(github.event.inputs.max_retries || '7') }}
