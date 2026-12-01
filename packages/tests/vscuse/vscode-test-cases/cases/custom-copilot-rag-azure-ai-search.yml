@@ -78,7 +78,7 @@ cases:
         fill-python-embedding-deployment,
         login-m365,
         f5-teams-local,
-        open-app,
+        open-fresh-local-app,
         check-rag-search-chat,
       ]
 
@@ -923,6 +923,13 @@ steps:
     with:
       kind: app
       destination: chat
+
+  open-fresh-local-app:
+    type: open
+    with:
+      kind: app
+      destination: chat
+      entryState: fresh-local-app
 
   check-rag-search-chat:
     type: checks

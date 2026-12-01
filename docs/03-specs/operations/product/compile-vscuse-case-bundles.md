@@ -632,6 +632,14 @@ The recorded coordinate stays as the seed the runner overwrites, and the asserti
 each click is what waits for its target. `groups/group__debug_in_teams_remote.json` records this
 same transition the same way, and its seeds are the ones this component carries.
 
+For a newly scaffolded app in local Teams chat, `open.with.entryState: fresh-local-app`
+selects a separate first-install recording. The target's own details must offer **Add**.
+Before opening the app, require a foreground installation confirmation for that local app,
+not merely an `Open` somewhere in the Store. Use the Open button and its two local visual
+regions from `groups/group__debug_in_teams_local.json` rather than a screen-wide OCR match
+or the full-window hash. An installed app offering only Open, an error, or a remaining
+details page is not a successful fresh installation. Other entry states keep their adapters.
+
 A target profile's `readySubject` names the app by the unique prefix the case authored, as
 "an app whose name starts with `${{var:app_name}}`", and tolerates whatever the product appends.
 Readiness only has to establish that the app on screen is the one this case scaffolded. Manifests
@@ -648,7 +656,8 @@ profile using the fresh-app adapter must guarantee a unique, not-yet-installed a
 Open, Teams channel or meeting placement, and Copilot agent selection require their own recorded
 components before their entry states can be supported. Each recording must
 isolate one entry state, include every required interaction, and finish with an assertion proving
-the converged adapter state. Semantic case YAML continues to author only `kind` and `destination`.
+the converged adapter state. Semantic case YAML names the `kind`, `destination`, and, for the
+local first-install recording, its `entryState`; it does not author browser actions.
 
 Copilot Chrome targets that opt into `openAgentCardIfOffered` (including local
 `da/no-action`) inspect the agent's details after browser sign-in, before the
@@ -1654,6 +1663,7 @@ external-service reply is not required by this workflow.
 | VCB-212 | L1      | compatibility         | PR   | semantic compiler/filesystem          | The YAML source deterministically produces manifest-owned `feature-da-add-skill-mcp.json`. Once its replacement coverage is validated, remove `Feature_DA_Add_Skill_MCP.json` and update the generated-to-legacy mapping and test index. Record the generated replacement's actual UI/CLI results separately from migration status; never substitute the old hand-recorded plan's passing result.                                                                                                                                                                        |
 | VCB-213 | L1      | surface/compatibility | PR   | semantic compiler and browser fixture | Local no-action Copilot preview handles its agent's optional Add before checking chat readiness. It clicks only that agent's visible Add, never a different agent or background button, and never requires Add to appear. Its remote sibling is unchanged.                                                                                                                                                                                                                                                                                                               |
 | VCB-216 | L1      | surface/compatibility | PR   | semantic compiler and browser fixture | A Copilot Chrome target may opt into `target.with.openAgentCardIfOffered: true`. After browser authentication and before mandatory chat readiness, use that profile's loopback debug port and the published short name from the current project's environment-specific app manifest. Click an unambiguous, actionable Add and/or Open on the target agent's details at most once each. No click in an already-open chat, on an unavailable page, on a different agent, or when identity is ambiguous. Other targets, OAuth consent, chat and reply checks are unchanged. |
+| VCB-217 | L1      | surface/compatibility | PR   | semantic compiler and local recording | Only the Python Azure AI Search/Azure OpenAI and Custom API/OpenAI local Teams chat cases opt into the fresh-app entry. Require the named app's Add, install confirmation, visually guarded Open, then the original conversation, composer and reply checks. Reject this entry on other profiles or destinations; sibling cases do not change.                                                                                                                                                                                                                           |
 
 On November 4, 2026, the requester explicitly approved retiring the hand-recorded
 Add Skill plan after compiler/parity validation even though trustworthy fresh
