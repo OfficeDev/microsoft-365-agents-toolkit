@@ -761,6 +761,7 @@ const targetAdapters = {
     requires: ["login:azure", "login:m365", "provision", "deploy"],
   },
   "Preview in Copilot (Chrome)": {
+    agentCard: { debugPort: "9225", environment: "dev" },
     browserAuthentication: {
       component: "authentication/browser/m365-sign-in.json.tpl",
       credentials: "m365",
@@ -796,6 +797,7 @@ const targetAdapters = {
   // General Teams Agent templates expose the same custom-engine Copilot flow
   // without the preview prefix.
   "Launch Remote in Copilot (Chrome)": {
+    agentCard: { debugPort: "9223", environment: "dev" },
     browserAuthentication: {
       component: "authentication/browser/m365-sign-in.json.tpl",
       credentials: "m365",
@@ -841,6 +843,7 @@ const targetAdapters = {
     requires: ["login:m365"],
   },
   "(Preview) Debug in Copilot (Chrome)": {
+    agentCard: { debugPort: "9223", environment: "local" },
     browserAuthentication: {
       component: "authentication/browser/m365-sign-in.json.tpl",
       credentials: "m365",
@@ -854,6 +857,7 @@ const targetAdapters = {
     requires: ["login:m365"],
   },
   "Preview Local in Copilot (Chrome)": {
+    agentCard: { debugPort: "9223", environment: "local" },
     browserAuthentication: {
       component: "authentication/browser/m365-sign-in.json.tpl",
       credentials: "m365",
@@ -867,6 +871,7 @@ const targetAdapters = {
     requires: ["login:m365"],
   },
   "Debug in Copilot (Chrome)": {
+    agentCard: { debugPort: "9223", environment: "local" },
     browserAuthentication: {
       component: "authentication/browser/m365-sign-in.json.tpl",
       credentials: "m365",
@@ -3581,6 +3586,7 @@ ${mutation}`;
           "profileSelection",
           "runtimeInputs",
           "tenantMismatch",
+          "openAgentCardIfOffered",
         ]),
       )
     ) {
@@ -3609,6 +3615,15 @@ ${mutation}`;
       return failure(
         "VCB_TARGET_PROFILE_UNKNOWN",
         "The launch profile is not supported by the semantic adapter.",
+      );
+    }
+    if (
+      inputs.openAgentCardIfOffered !== undefined &&
+      (inputs.openAgentCardIfOffered !== true || !profile.agentCard)
+    ) {
+      return failure(
+        "VCB_TARGET_INPUT_INVALID",
+        "openAgentCardIfOffered requires true and a supported Copilot Chrome target.",
       );
     }
     if (
@@ -3794,13 +3809,11 @@ ${mutation}`;
       );
       if (error) return error;
     }
-    if (
-      state.template === "da/no-action" &&
-      profileTitle === "Preview Local in Copilot (Chrome)"
-    ) {
+    if (inputs.openAgentCardIfOffered) {
       error = append(
         output,
         render(state, "browser/copilot/add-if-offered.json.tpl", {
+          ...profile.agentCard,
           scriptBase64: readFileSync(
             path.join(componentRoot, "browser/copilot/add-if-offered.py"),
           ).toString("base64"),

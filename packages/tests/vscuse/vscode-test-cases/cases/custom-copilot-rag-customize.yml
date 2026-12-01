@@ -107,7 +107,7 @@ cases:
         create-python-environment,
         redirect-openai-base-url,
         login-m365,
-        f5-copilot-local,
+        f5-copilot-local-with-agent-card,
         open-agent,
         check-rag-customize-copilot-chat-openai,
       ]
@@ -159,7 +159,7 @@ cases:
         check-rag-customize-ts-azure-openai,
         check-rag-customize-copilot-launch,
         login-m365,
-        f5-copilot-local,
+        f5-copilot-local-with-agent-card,
         open-agent,
         check-rag-customize-copilot-chat,
       ]
@@ -275,7 +275,7 @@ cases:
         login-m365,
         provision-arm,
         deploy,
-        f5-copilot-remote,
+        f5-copilot-remote-with-agent-card,
         open-agent,
         check-rag-customize-copilot-chat,
       ]
@@ -904,6 +904,20 @@ steps:
     with:
       profile: "Launch Remote in Copilot (Chrome)"
       profileSelection: first
+
+  f5-copilot-local-with-agent-card:
+    type: target
+    with:
+      profile: "Debug in Copilot (Chrome)"
+      profileSelection: first
+      openAgentCardIfOffered: true
+
+  f5-copilot-remote-with-agent-card:
+    type: target
+    with:
+      profile: "Launch Remote in Copilot (Chrome)"
+      profileSelection: first
+      openAgentCardIfOffered: true
 
   f5-teams-remote:
     type: target

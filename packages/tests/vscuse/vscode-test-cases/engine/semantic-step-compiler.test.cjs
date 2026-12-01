@@ -929,6 +929,69 @@ test("VCB-213: local no-action preview checks for Add before requiring chat and 
   }
 });
 
+test("VCB-216: only opted-in Copilot targets inspect the published agent before requiring chat", async () => {
+  const expected = new Map([
+    ["da-no-action-local-copilot", [9223, "local"]],
+    ["da-typespec-oauth-without-reference-id", [9225, "dev"]],
+    ["rag-customize-py-openai-local-copilot", [9223, "local"]],
+    ["rag-customize-ts-azure-openai-local-copilot", [9223, "local"]],
+    ["rag-customize-ts-azure-openai-remote-copilot", [9223, "dev"]],
+    ["weather-ts-azure-openai-local-copilot", [9223, "local"]],
+  ]);
+  const seen = new Set();
+  for (const file of [
+    "da-typespec-oauth.yml",
+    "custom-copilot-rag-customize.yml",
+    "weather-agent.yml",
+    "da-no-action.yml",
+  ]) {
+    const result = await compileFixture(file, (source) => source);
+    assert.ok(result.ok, JSON.stringify(result.diagnostics));
+    for (const { caseId, plan } of result.value) {
+      const { steps } = plan;
+      const optional = steps.filter((step) =>
+        step.tags.includes("action:add-agent-if-offered"),
+      );
+      assert.equal(optional.length, expected.has(caseId) ? 1 : 0, caseId);
+      if (!optional.length) continue;
+      const [card] = optional;
+      const [port, environment] = expected.get(caseId);
+      assert.ok(
+        card.parameters.sample.includes(
+          `- '${port}' '/home/vscode/AgentsToolkitProjects/\${{var:app_name}}/appPackage/build/manifest.${environment}.json'`,
+        ),
+        caseId,
+      );
+      const i = steps.indexOf(card);
+      assert.match(steps[i - 1].step_id, /confirmStaySignedIn/);
+      assert.deepEqual(card.depends_on, [steps[i - 1].step_id]);
+      assert.deepEqual(steps[i + 1].depends_on, [card.step_id]);
+      assert.equal(steps[i + 1].continue_on_error, "false");
+      assert.match(
+        steps[i + 1].description,
+        /chat open.*visible message input/,
+      );
+      assert.ok(
+        steps
+          .slice(i + 2)
+          .some((step) =>
+            step.step_id.startsWith("step_sendCopilotMessage_send_"),
+          ),
+      );
+      seen.add(caseId);
+    }
+  }
+  assert.deepEqual(seen, new Set(expected.keys()));
+  const teams = await compileFixture("da-no-action.yml", (source) =>
+    source.replace(
+      'profile: "Preview Local in Copilot (Chrome)"',
+      'profile: "Debug in Teams (Chrome)"',
+    ),
+  );
+  assert.equal(teams.ok, false);
+  assert.equal(teams.diagnostics[0].code, "VCB_TARGET_INPUT_INVALID");
+});
+
 test("VCB-184 / DCR-UI-UPD-01: standalone DCR update owns three provisions and gated stages", async () => {
   const source = path.join(casesDirectory, "da-mcp-dcr-update.yml");
   assert.ok(fsSync.existsSync(source), "Missing independent DCR update case");
