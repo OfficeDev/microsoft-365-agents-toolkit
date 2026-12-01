@@ -120,8 +120,8 @@ describe("SCN-TEAMS-CREATE-WEATHER-AGENT (v4, T3 InMemoryRuntime)", () => {
     }
   });
 
-  for (const language of ["typescript", "javascript"] as const) {
-    it(`SCN-CREATE-WEATHER-08: ${language} Azure chat uses the configured deployment as its model in v3 and v4`, async () => {
+  it("SCN-CREATE-WEATHER-08: Azure chat uses the configured deployment as its model", async () => {
+    for (const language of ["typescript", "javascript"] as const) {
       const ext = language === "typescript" ? "ts" : "js";
       const agentFile = `src/agent.${ext}`;
       const legacy = readFileSync(
@@ -145,6 +145,6 @@ describe("SCN-TEAMS-CREATE-WEATHER-AGENT (v4, T3 InMemoryRuntime)", () => {
         );
         assert.include(source, "model: process.env.AZURE_OPENAI_DEPLOYMENT_NAME");
       }
-    });
-  }
+    }
+  });
 });
