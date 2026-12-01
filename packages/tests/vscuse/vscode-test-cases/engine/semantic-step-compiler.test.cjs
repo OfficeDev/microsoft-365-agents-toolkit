@@ -3844,6 +3844,47 @@ test("VCB-215: the two Python local OpenAI cases isolate the app endpoint and ke
   }
 });
 
+test("VCB-218: isolate only RAG Customize Python plain OpenAI local Teams and Copilot", async () => {
+  const { parse } = require("yaml");
+  const { prepareVscuseConfig } = require("./prepare-vscuse-config.cjs");
+  const config = await fs.readFile(
+    path.join(__dirname, "..", "config.yaml"),
+    "utf8",
+  );
+  const shared = parse(config);
+  const result = await compileFixture(
+    "custom-copilot-rag-customize.yml",
+    (text) => text,
+  );
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  const isolated = result.value.filter(({ plan }) =>
+    plan.plan_metadata.tags.includes("app_env:plain_openai"),
+  );
+  assert.deepEqual(
+    new Set(isolated.map(({ caseId }) => caseId)),
+    new Set([
+      "rag-customize-py-openai-local-teams",
+      "rag-customize-py-openai-local-copilot",
+    ]),
+  );
+  for (const { caseId, plan } of isolated) {
+    const prepared = parse(prepareVscuseConfig(config, JSON.stringify(plan)));
+    assert.deepEqual(prepared.docker.environment, {
+      ...shared.docker.environment,
+      AZURE_OPENAI_ENDPOINT: "",
+      ...(caseId.endsWith("-copilot") ? { TEAMSFX_CEA_ENABLED: "true" } : {}),
+    });
+    assert.ok(
+      plan.steps.some((step) =>
+        step.parameters.sample?.includes(
+          'VARIABLE_NAME="OPENAI_BASE_URL" VARIABLE_VALUE="${{env:AZURE_OPENAI_ENDPOINT}}/openai/v1"',
+        ),
+      ),
+      caseId,
+    );
+  }
+});
+
 test("VCB-68: a Python environment operation reads its interpreter from the case", async () => {
   const result = await compileFixture(
     "basic-custom-engine-agent.yml",

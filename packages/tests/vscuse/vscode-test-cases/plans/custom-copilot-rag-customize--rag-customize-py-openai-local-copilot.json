@@ -149,6 +149,7 @@
       "scenario_id:SCN-CREATE-RAG-CUSTOMIZE-04",
       "template_id:custom-copilot-rag-customize",
       "gate:pr",
+      "app_env:plain_openai",
       "feature_flag:TEAMSFX_CEA_ENABLED=true"
     ]
   },
