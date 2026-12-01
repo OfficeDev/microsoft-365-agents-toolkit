@@ -97,6 +97,10 @@ key authorized for both model APIs, not a Foundry credential or a runner key.
 Azure OpenAI clients receive the root; existing OpenAI plan steps append
 `/openai/v1` when configuring the local, Playground, or deployed app.
 There is no per-plan credential selection or direct-endpoint fallback.
+For the General Teams and RAG Search Python local OpenAI cases, use the
+per-plan config produced by `prepare-vscuse-config.cjs`: the host needs
+`AZURE_OPENAI_ENDPOINT` to build `OPENAI_BASE_URL`, but the Python Teams SDK
+selects the Azure client if that endpoint is also present and nonempty in the app.
 
 Before switching the shared settings (also consumed by `ui-test.yml`), verify
 chat and embeddings **through APIM with the template key**, using both SDK

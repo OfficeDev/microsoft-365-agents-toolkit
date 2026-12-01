@@ -323,6 +323,7 @@ cases:
   - id: general-teams-py-openai-local-teams
     scenarioId: SCN-CREATE-CUSTOM-COPILOT-BASIC-04
     workItemIds: [27178071]
+    plainOpenAIEnvironment: true
     steps:
       [
         scaffold-general-py-openai,

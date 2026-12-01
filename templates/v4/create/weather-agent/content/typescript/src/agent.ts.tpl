@@ -75,6 +75,7 @@ const agentModel = new AzureChatOpenAI({
   azureOpenAIApiKey: process.env.AZURE_OPENAI_API_KEY,
   azureOpenAIEndpoint: process.env.AZURE_OPENAI_ENDPOINT,
   azureOpenAIApiDeploymentName: process.env.AZURE_OPENAI_DEPLOYMENT_NAME,
+  model: process.env.AZURE_OPENAI_DEPLOYMENT_NAME,
   temperature: 0,
 });
 {{/useAzureOpenAI}}
