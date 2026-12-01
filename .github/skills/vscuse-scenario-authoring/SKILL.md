@@ -112,25 +112,25 @@ For `SCN-DA-CREATE-WITH-MCP-SERVER`, resolve the requested contract from Scenari
 
 ### 3. Start vscuse-ui
 
+Complete the shared setup in `local-vscuse-validation` and follow [local execution without Docker Desktop](../../../docs/03-specs/operations/product/run-vscuse-test-plans.md#local-execution-without-docker-desktop) first. Use a discoverable standalone Docker CLI and the runner in the same runtime; WSL2 uses Linux tools and credentials. Honor the credential script's default profile and verify the configured model/native OCR endpoints through the shared routing checks. Treat replacement-backend failures as setup failures until API, CLI, mounts, and ports are verified.
+
 From the repository root:
 
 ```powershell
-.\set-azure-env.ps1 -Env atk06
+. .\set-azure-env.ps1
 $env:TEMPLATE_VERSION = "local"
-$env:VSCUSE_VSCODE_IMAGE = "vscuse-atk-local:latest"
+$branchName = (git branch --show-current).Trim()
+$imageBranch = $branchName -replace '^release/', '' -replace '[^A-Za-z0-9_.-]', '-'
+$env:VSCUSE_VSCODE_IMAGE = "vscuse-atk-${imageBranch}:local"
 
-$dockerCliDir = "C:\Program Files\Docker\Docker\resources\bin"
-if (Test-Path (Join-Path $dockerCliDir "docker.exe")) {
-   $env:PATH = "$dockerCliDir;$env:PATH"
-}
+Get-Command docker -CommandType Application -ErrorAction Stop | Out-Null
 
 # Apply scenario-specific flags from the docs before starting vscuse-ui.
 $env:TEAMSFX_MCP_FOR_DA_DT = "true"
 $env:TEAMSFX_MCP_FOR_DA_DCR = "true"
 
 Push-Location packages/tests/vscuse/vscode-test-cases
-$vscuseUi = Join-Path $env:APPDATA "Python\Python312\Scripts\vscuse-ui.exe"
-& $vscuseUi --config-file .\config.yaml --project-path .\plans
+vscuse-ui --config-file .\config.yaml --project-path .
 Pop-Location
 ```
 

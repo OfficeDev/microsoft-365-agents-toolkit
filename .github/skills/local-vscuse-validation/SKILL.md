@@ -1,6 +1,6 @@
 ---
 name: local-vscuse-validation
-description: "Use when: setting up shared local vscuse prerequisites, credentials, runner, local or pinned published Docker images, local VSIX, env variables, and common rules for Microsoft 365 Agents Toolkit vscuse work. Use vscuse-case-diagnosis for running/fixing existing cases; use vscuse-scenario-authoring for docs/mockup-driven recording and plan generation."
+description: "Use when: setting up shared local vscuse prerequisites, migrating away from Docker Desktop with WSL2 Docker Engine or evaluating Podman compatibility, credentials, runner, local or pinned published Docker images, local VSIX, env variables, and common rules for Microsoft 365 Agents Toolkit vscuse work. Use vscuse-case-diagnosis for running/fixing existing cases; use vscuse-scenario-authoring for docs/mockup-driven recording and plan generation."
 argument-hint: "Describe the feature/change and which vscuse plan or scenario to validate"
 ---
 
@@ -27,6 +27,7 @@ This skill is the AI-first operational entry point for local vscuse validation. 
 Use this skill when the task mentions any of these shared setup concerns:
 
 - Build a local ATK vscuse Docker image that contains the current repository's VSIX.
+- Replace Docker Desktop, set up standalone Docker Engine in WSL2, or evaluate Podman API/CLI compatibility for the existing runner.
 - Run local or dev test-plan JSON against a pinned image produced by a specific `Build VscUse ATK Docker Image` Actions run.
 - Install or verify the external `vscuse` and `vscuse-ui` Python runner.
 - Set up repo-root `set-azure-env.ps1`, `TEMPLATE_VERSION=local`, or a branch-specific local image such as `VSCUSE_VSCODE_IMAGE=vscuse-atk-6.12:local`.
@@ -77,17 +78,23 @@ Do not use this skill for ordinary unit tests, CLI E2E tests, or non-VS Code val
 
 ## Local Prerequisites
 
-Before running local vscuse, verify:
+Follow [local execution without Docker Desktop](../../../docs/03-specs/operations/product/run-vscuse-test-plans.md#local-execution-without-docker-desktop) for backend selection, the WSL2 setup boundary, Podman compatibility, and migration acceptance. Docker Desktop is not required. Prefer standalone Docker CE/Moby in WSL2 when minimizing engine differences from CI; treat Podman as a compatibility candidate until a real case passes. WSL Containers (`wslc`) is not an established drop-in replacement for the runner's Docker calls.
+
+Run the runner and Docker CLI in the same runtime. For WSL2, use Linux tools in one distribution rather than invoking Windows executables. Supply credentials there through an approved source or an explicit process-scoped Windows bootstrap as described in the linked guide. The PowerShell examples require `pwsh` when run inside WSL; Windows-specific Python installation paths below do not apply there.
+
+Before running local vscuse, verify from that runtime:
 
 ```powershell
 node --version
 pnpm --version
 npm --version
+Get-Command docker -CommandType Application -ErrorAction Stop
 docker --version
+docker version
 docker info --format '{{.ServerVersion}} {{.OSType}} {{.Architecture}}'
 ```
 
-Expected local baseline for this repo is Node `>=22` and pnpm `>=8`. Docker Desktop must be running with a Linux backend.
+Expected local baseline for this repo is Node `>=22` and pnpm `>=8`. The selected engine must be running with a Linux backend matching the image architecture. A PowerShell alias or function does not satisfy the Docker executable requirement for Python subprocesses.
 
 If Docker works, this should succeed:
 
@@ -95,7 +102,11 @@ If Docker works, this should succeed:
 docker run --rm hello-world
 ```
 
+This checks only the engine. Before declaring a replacement backend ready, complete the linked migration acceptance with a real ATK case, noVNC, a code step's expected side effect, and archived CLI-run evidence. Do not claim WSL2 or Podman end-to-end compatibility from this smoke command alone.
+
 ## Credential Setup and Access Checks
+
+Follow [local credentials and runner routing](../../../docs/03-specs/operations/product/run-vscuse-test-plans.md#local-credentials-and-runner-routing) before starting vscuse. Honor the existing credential script's default profile, make runner-setting mappings explicit, and independently probe the configured model and native OCR endpoints. Do not append CI-only URL paths to local endpoints or infer runner credential readiness from successful Docker startup. Obtain the user's confirmation before unblocking a downloaded credential script; never change execution policy to bypass the block.
 
 The local flow may require access to private GitHub Container Registry images and a private vscuse wheel release. Prefer GitHub CLI browser authentication, then pass the resulting token to Docker through stdin. Do not ask the user to paste tokens into chat, and do not use the VS Code integrated browser for GitHub authentication or SSO. Let `gh` open the system browser or device-flow page and have the user complete authentication there.
 
@@ -237,7 +248,7 @@ If the image tag is mutable, record the pulled repo digest from `docker image in
 
 ## Install or Verify the vscuse Runner
 
-Check whether `vscuse` is already installed or whether a wheel is available locally. The vscuse wheel requires Python `>=3.12`; `py -3` may point to an older Python and fail the install.
+Check whether `vscuse` is already installed or whether a wheel is available locally. The vscuse wheel requires Python `>=3.12`; `py -3` may point to an older Python and fail the install. The discovery and installation examples below target Windows. In WSL2, use the distribution's Python in an activated Linux virtual environment and download/install the authenticated wheel there; do not reuse Windows interpreter or Scripts paths.
 
 ```powershell
 Get-Command vscuse -ErrorAction SilentlyContinue | Select-Object Source,Version
@@ -281,22 +292,13 @@ This is intentionally UI-first, not UI-only. `vscuse-ui` is better for observing
 
 ## Execute a Local Test Plan
 
-Local execution requires a secret-bearing environment setup script. Keep it local and gitignored at root `set-azure-env.ps1`; do not commit it, paste its values into chat, or copy its values into tracked docs. The expected parameters are:
+Use the existing secret-bearing environment setup script at the gitignored root `set-azure-env.ps1`; do not commit it, paste its values into chat, or copy its values into tracked docs. Its default profile and supported parameters are machine-local, not a fixed `atk05`/`atk06` contract. Only pass `-Env` after confirming the requested profile is supported.
 
-```powershell
-param(
-   [ValidateSet("atk05", "atk06")]
-   [string]$Env = "atk06",
-
-   [switch]$PersistUser
-)
-```
-
-From the repository root, load the `atk06` profile into the current PowerShell session before running a plan:
+From the repository root, load the script's default profile into the current PowerShell session before running a plan:
 
 ```powershell
 $vscuseEnvScript = ".\set-azure-env.ps1"
-. $vscuseEnvScript -Env atk06
+. $vscuseEnvScript
 $env:TEMPLATE_VERSION = "local"
 $env:FAKE_OPENAI_API_KEY = "faked_openapi_key"
 ```
@@ -305,27 +307,24 @@ Prefer current-session variables for local validation. Use `-PersistUser` only w
 `FAKE_OPENAI_API_KEY` is a non-secret compatibility value used by retained template cases that
 intentionally validate the response produced by an invalid OpenAI key.
 
-Ensure the Docker CLI is visible to the Python process that runs vscuse. Interaction steps use the vscuse HTTP endpoint, but `agent: code` steps invoke host-side Docker CLI commands such as `docker inspect` and `docker cp`. If Python cannot find `docker.exe`, those steps may log `Container 'vscuse-container' is not running or not accessible` and then be reported as successful even though no script ran.
+Ensure the Docker CLI is visible to the Python process that runs vscuse. Interaction steps use the vscuse HTTP endpoint, but `agent: code` steps invoke host-side Docker CLI commands such as `docker inspect` and `docker cp`. If Python cannot find `docker` (`docker.exe` on Windows), those steps may log `Container 'vscuse-container' is not running or not accessible` and then be reported as successful even though no script ran. Install or locate the standalone CLI and add its actual directory to the current session's `PATH`; do not assume a Docker Desktop installation path. With Podman, verify both the API client and CLI subprocesses reach the same backend.
+
+Use the Python interpreter that runs vscuse for this discovery check:
 
 ```powershell
-$dockerCliDir = "C:\Program Files\Docker\Docker\resources\bin"
-if (Test-Path (Join-Path $dockerCliDir "docker.exe")) {
-   $env:PATH = "$dockerCliDir;$env:PATH"
-}
+Get-Command docker -CommandType Application -ErrorAction Stop
+python -c "import shutil; path = shutil.which('docker'); print(path); raise SystemExit(0 if path else 1)"
 ```
 
 From the repository root, run a plan from `packages/tests/vscuse/vscode-test-cases` and point config at the locally built image:
 
 ```powershell
 $vscuseEnvScript = ".\set-azure-env.ps1"
-. $vscuseEnvScript -Env atk06
+. $vscuseEnvScript
 
 Push-Location packages/tests/vscuse/vscode-test-cases
 $repoRoot = (git rev-parse --show-toplevel).Trim()
-$dockerCliDir = "C:\Program Files\Docker\Docker\resources\bin"
-if (Test-Path (Join-Path $dockerCliDir "docker.exe")) {
-   $env:PATH = "$dockerCliDir;$env:PATH"
-}
+Get-Command docker -CommandType Application -ErrorAction Stop | Out-Null
 $env:NPM_CONFIG_REGISTRY = (npm config get registry).Trim()
 $env:TEMPLATE_VERSION = "local"
 $branchName = (git branch --show-current).Trim()
@@ -491,21 +490,17 @@ Start the UI from the repository root so the env script path is stable:
 
 ```powershell
 $vscuseEnvScript = ".\set-azure-env.ps1"
-. $vscuseEnvScript -Env atk06 *> $null
+. $vscuseEnvScript *> $null
 $env:TEMPLATE_VERSION = "local"
 
 Push-Location packages/tests/vscuse/vscode-test-cases
 
-$dockerCliDir = "C:\Program Files\Docker\Docker\resources\bin"
-if (Test-Path (Join-Path $dockerCliDir "docker.exe")) {
-   $env:PATH = "$dockerCliDir;$env:PATH"
-}
+Get-Command docker -CommandType Application -ErrorAction Stop | Out-Null
 
 $branchName = (git branch --show-current).Trim()
 $imageBranch = $branchName -replace '^release/', '' -replace '[^A-Za-z0-9_.-]', '-'
 $env:VSCUSE_VSCODE_IMAGE = "vscuse-atk-${imageBranch}:local"
-$vscuseUi = Join-Path $env:APPDATA "Python\Python312\Scripts\vscuse-ui.exe"
-& $vscuseUi --config-file .\config.yaml --project-path .
+vscuse-ui --config-file .\config.yaml --project-path .
 
 Pop-Location
 ```
