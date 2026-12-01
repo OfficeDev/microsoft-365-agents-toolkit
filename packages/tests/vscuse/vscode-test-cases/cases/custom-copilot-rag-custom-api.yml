@@ -78,6 +78,7 @@ cases:
   - id: rag-custom-api-py-openai-local-teams
     scenarioId: SCN-CREATE-RAG-CUSTOM-API-05
     workItemIds: [28969579]
+    plainOpenAIEnvironment: true
     steps:
       [
         scaffold-rag-custom-api-py-openai,
@@ -87,7 +88,7 @@ cases:
         redirect-openai-base-url,
         login-m365,
         f5-teams-local,
-        open-app,
+        open-fresh-local-app,
         check-rag-custom-api-chat-openai,
       ]
 
@@ -855,6 +856,13 @@ steps:
     with:
       kind: app
       destination: chat
+
+  open-fresh-local-app:
+    type: open
+    with:
+      kind: app
+      destination: chat
+      entryState: fresh-local-app
 
   check-rag-custom-api-chat:
     type: checks
