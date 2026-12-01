@@ -3722,6 +3722,65 @@ test("VCB-214: basic CEA plain OpenAI redirects use the Playground lifecycle bef
   }
 });
 
+test("VCB-215: the two Python local OpenAI cases isolate the app endpoint and keep the host v1 redirect", async () => {
+  const { parse } = require("yaml");
+  const { prepareVscuseConfig } = require("./prepare-vscuse-config.cjs");
+  const config = await fs.readFile(
+    path.join(__dirname, "..", "config.yaml"),
+    "utf8",
+  );
+  const shared = parse(config);
+  for (const [file, caseId] of [
+    ["general-teams-agent.yml", "general-teams-py-openai-local-teams"],
+    [
+      "custom-copilot-rag-azure-ai-search.yml",
+      "rag-azure-ai-search-py-openai-local-teams",
+    ],
+  ]) {
+    const result = await compileFixture(file, (sourceText) => sourceText);
+    assert.ok(result.ok, JSON.stringify(result.diagnostics));
+    const isolated = result.value.filter(({ plan }) =>
+      plan.plan_metadata.tags.includes("app_env:plain_openai"),
+    );
+    assert.deepEqual(
+      isolated.map((entry) => entry.caseId),
+      [caseId],
+    );
+    const { plan } = isolated[0];
+    assert.ok(
+      plan.steps.some((step) =>
+        step.parameters.sample?.includes(
+          'VARIABLE_NAME="OPENAI_BASE_URL" VARIABLE_VALUE="${{env:AZURE_OPENAI_ENDPOINT}}/openai/v1"',
+        ),
+      ),
+    );
+    assert.ok(
+      plan.steps.some(
+        (step) => step.parameters.text === "${{secret:AZURE_OPENAI_API_KEY}}",
+      ),
+    );
+    const prepared = parse(prepareVscuseConfig(config, JSON.stringify(plan)));
+    assert.deepEqual(prepared, {
+      ...shared,
+      docker: {
+        ...shared.docker,
+        environment: {
+          ...shared.docker.environment,
+          AZURE_OPENAI_ENDPOINT: "",
+        },
+      },
+    });
+    const azure = result.value.find(
+      (entry) =>
+        entry.caseId === caseId.replace("-py-openai-", "-py-azure-openai-"),
+    );
+    assert.deepEqual(
+      parse(prepareVscuseConfig(config, JSON.stringify(azure.plan))),
+      shared,
+    );
+  }
+});
+
 test("VCB-68: a Python environment operation reads its interpreter from the case", async () => {
   const result = await compileFixture(
     "basic-custom-engine-agent.yml",
