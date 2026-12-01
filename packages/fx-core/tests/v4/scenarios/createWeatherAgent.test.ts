@@ -2,6 +2,9 @@
 // Licensed under the MIT license.
 
 import { UserError } from "@microsoft/teamsfx-api";
+import { readFileSync } from "fs";
+import mustache from "mustache";
+import * as path from "path";
 import { assert } from "vitest";
 import { REQUIRE_EMPTY_TARGET } from "../../../src/v4/pipeline/runScaffoldPipeline";
 import { createInMemoryRuntime } from "../../../src/v4/runtime/inMemoryRuntime";
@@ -20,7 +23,7 @@ import {
  * `InMemoryRuntime`.
  *
  * Spec: docs/03-specs/scenarios/teams/create-weather-agent.md
- * (SCN-CREATE-WEATHER-01..06)
+ * (SCN-CREATE-WEATHER-01..08)
  */
 
 const templatePackage = loadV4Package("create", "weather-agent");
@@ -116,4 +119,32 @@ describe("SCN-TEAMS-CREATE-WEATHER-AGENT (v4, T3 InMemoryRuntime)", () => {
       assert.include(agentSource, "content: adaptiveCardContent");
     }
   });
+
+  for (const language of ["typescript", "javascript"] as const) {
+    it(`SCN-CREATE-WEATHER-08: ${language} Azure chat uses the configured deployment as its model in v3 and v4`, async () => {
+      const ext = language === "typescript" ? "ts" : "js";
+      const agentFile = `src/agent.${ext}`;
+      const legacy = readFileSync(
+        path.resolve(
+          __dirname,
+          `../../../../../templates/vsc/${ext}/weather-agent/${agentFile}.tpl`
+        ),
+        "utf8"
+      );
+      const { files } = await runV4Package(templatePackage, {
+        callerFloor: { appName, language },
+        answers: { llmService: "llm-service-azure-openai" },
+      });
+      for (const source of [
+        mustache.render(legacy, { useAzureOpenAI: true }),
+        text(files, agentFile),
+      ]) {
+        assert.include(
+          source,
+          "azureOpenAIApiDeploymentName: process.env.AZURE_OPENAI_DEPLOYMENT_NAME"
+        );
+        assert.include(source, "model: process.env.AZURE_OPENAI_DEPLOYMENT_NAME");
+      }
+    });
+  }
 });
