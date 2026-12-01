@@ -929,7 +929,7 @@ test("VCB-213: local no-action preview checks for Add before requiring chat and 
   }
 });
 
-test("VCB-216 / VCB-217: only the DA pilots use the script executor for Copilot Add/Open", async () => {
+test("VCB-216 / VCB-220: only the DA pilots use the script executor for Copilot Add/Open", async () => {
   const expected = new Map([
     ["da-no-action-local-copilot", [9223, "local", "script"]],
     ["da-typespec-oauth-without-reference-id", [9225, "dev", "script"]],
@@ -1005,6 +1005,98 @@ test("VCB-216 / VCB-217: only the DA pilots use the script executor for Copilot 
   );
   assert.equal(teams.ok, false);
   assert.equal(teams.diagnostics[0].code, "VCB_TARGET_INPUT_INVALID");
+});
+
+test("VCB-217: only two fresh local Teams apps use the recorded confirmation before chat", async () => {
+  const cases = [
+    [
+      "custom-copilot-rag-azure-ai-search.yml",
+      "rag-azure-ai-search-py-azure-openai-local-teams",
+    ],
+    [
+      "custom-copilot-rag-custom-api.yml",
+      "rag-custom-api-py-openai-local-teams",
+    ],
+  ];
+  const recording = JSON.parse(
+    await fs.readFile(
+      path.join(casesDirectory, "../groups/group__debug_in_teams_local.json"),
+      "utf8",
+    ),
+  );
+  const recordedOpen = recording.steps.find(
+    (s) => s.step_id === "step_22db8609",
+  );
+  for (const [file, selected] of cases) {
+    const result = await compileFixture(file, (source) => source);
+    assert.ok(result.ok, JSON.stringify(result.diagnostics));
+    assert.ok(result.value.some((r) => r.caseId === selected));
+    for (const {
+      caseId,
+      plan: { steps },
+    } of result.value) {
+      const fresh = steps.filter((s) =>
+        s.step_id.startsWith("step_openFreshLocalApp_"),
+      );
+      if (caseId !== selected) {
+        assert.equal(fresh.length, 0, caseId);
+        continue;
+      }
+      assert.equal(fresh.length, 5, caseId);
+      const [details, add, installed, open, ready] = fresh;
+      assert.match(details.description, /\$\{\{var:app_name\}\}local.*Add/);
+      assert.match(add.description, /"Add"/);
+      assert.doesNotMatch(add.description, /Open/);
+      assert.match(
+        installed.description,
+        /installation confirmation.*\$\{\{var:app_name\}\}local.*Open/,
+      );
+      assert.deepEqual(open.parameters, recordedOpen.parameters);
+      assert.deepEqual(
+        open.preconditions,
+        recordedOpen.preconditions.filter((p) => !p.includes(":0:10:")),
+      );
+      assert.ok(!open.tags.includes("ocr:true"));
+      assert.match(
+        ready.description,
+        /conversation.*\$\{\{var:app_name\}\}.*message box/,
+      );
+      for (let i = 1; i < fresh.length; i++) {
+        assert.deepEqual(fresh[i].depends_on, [fresh[i - 1].step_id]);
+        assert.equal(fresh[i].continue_on_error, "false");
+      }
+      assert.ok(
+        !steps.some((s) => s.step_id.startsWith("step_addAndOpenApp_")),
+      );
+      assert.ok(
+        steps
+          .slice(steps.indexOf(ready) + 1)
+          .some((s) => s.tags.includes("expectation:replied")),
+      );
+    }
+  }
+});
+
+test("VCB-217: a fresh local Teams entry cannot be used on another activation", async () => {
+  const file = "custom-copilot-rag-custom-api.yml";
+  for (const [from, to] of [
+    ["entryState: fresh-local-app", "entryState: unknown"],
+    [
+      "destination: chat\n      entryState:",
+      "destination: page\n      entryState:",
+    ],
+    [
+      'profile: "Debug in Teams (Chrome)"',
+      'profile: "Debug in Microsoft 365 Agents Playground"',
+    ],
+  ]) {
+    const result = await compileFixture(file, (source) => {
+      assert.ok(source.includes(from));
+      return source.replace(from, to);
+    });
+    assert.equal(result.ok, false);
+    assert.equal(result.diagnostics[0].code, "VCB_OPEN_ADAPTER_UNKNOWN");
+  }
 });
 
 test("VCB-184 / DCR-UI-UPD-01: standalone DCR update owns three provisions and gated stages", async () => {
@@ -3858,6 +3950,52 @@ test("VCB-215: the two Python local OpenAI cases isolate the app endpoint and ke
     );
   }
 });
+
+async function assertPlainOpenAIIsolation(file, expectedCaseIds) {
+  const { parse } = require("yaml");
+  const { prepareVscuseConfig } = require("./prepare-vscuse-config.cjs");
+  const config = await fs.readFile(
+    path.join(__dirname, "..", "config.yaml"),
+    "utf8",
+  );
+  const shared = parse(config);
+  const result = await compileFixture(file, (text) => text);
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  const isolated = result.value.filter(({ plan }) =>
+    plan.plan_metadata.tags.includes("app_env:plain_openai"),
+  );
+  assert.deepEqual(
+    new Set(isolated.map(({ caseId }) => caseId)),
+    new Set(expectedCaseIds),
+  );
+  for (const { caseId, plan } of isolated) {
+    const prepared = parse(prepareVscuseConfig(config, JSON.stringify(plan)));
+    assert.deepEqual(prepared.docker.environment, {
+      ...shared.docker.environment,
+      AZURE_OPENAI_ENDPOINT: "",
+      ...(caseId.endsWith("-copilot") ? { TEAMSFX_CEA_ENABLED: "true" } : {}),
+    });
+    assert.ok(
+      plan.steps.some((step) =>
+        step.parameters.sample?.includes(
+          'VARIABLE_NAME="OPENAI_BASE_URL" VARIABLE_VALUE="${{env:AZURE_OPENAI_ENDPOINT}}/openai/v1"',
+        ),
+      ),
+      caseId,
+    );
+  }
+}
+
+test("VCB-218: isolate only RAG Customize Python plain OpenAI local Teams and Copilot", () =>
+  assertPlainOpenAIIsolation("custom-copilot-rag-customize.yml", [
+    "rag-customize-py-openai-local-teams",
+    "rag-customize-py-openai-local-copilot",
+  ]));
+
+test("VCB-219: isolate only the RAG Custom API Python plain OpenAI local Teams case", () =>
+  assertPlainOpenAIIsolation("custom-copilot-rag-custom-api.yml", [
+    "rag-custom-api-py-openai-local-teams",
+  ]));
 
 test("VCB-68: a Python environment operation reads its interpreter from the case", async () => {
   const result = await compileFixture(

@@ -3850,6 +3850,7 @@ ${mutation}`;
 
   function compileOpen(state, definition) {
     const destination = definition.with?.destination;
+    const entryState = definition.with?.entryState;
     const activation =
       typeof destination === "string"
         ? state.profile?.open?.[destination]
@@ -3858,6 +3859,17 @@ ${mutation}`;
       return failure(
         "VCB_OPEN_ADAPTER_UNKNOWN",
         "The authored open operation has no compatible target adapter.",
+      );
+    }
+    if (
+      entryState !== undefined &&
+      (entryState !== "fresh-local-app" ||
+        state.profile !== targetAdapters["Debug in Teams (Chrome)"] ||
+        destination !== "chat")
+    ) {
+      return failure(
+        "VCB_OPEN_ADAPTER_UNKNOWN",
+        "The requested entry state is not supported for this target and destination.",
       );
     }
     const output = [];
@@ -3887,10 +3899,16 @@ ${mutation}`;
       // when a bot was scaffolded and for a tab page when a tab was.
       error = append(
         output,
-        render(state, "browser/teams/add-and-open-app.json.tpl", {
-          convergedSubject: activation.subject,
-          destination,
-        }),
+        render(
+          state,
+          entryState === "fresh-local-app"
+            ? "browser/teams/open-fresh-local-app.json.tpl"
+            : "browser/teams/add-and-open-app.json.tpl",
+          {
+            convergedSubject: activation.subject,
+            destination,
+          },
+        ),
       );
       if (error) return error;
       if (activation.adapter === "teams-add-local-page") {

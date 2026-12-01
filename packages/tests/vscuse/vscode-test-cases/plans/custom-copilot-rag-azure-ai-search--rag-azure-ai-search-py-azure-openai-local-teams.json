@@ -139,11 +139,11 @@
       "step_browserM365PasswordSignIn_assertStaySignedIn_cc65b1450_7_3",
       "step_browserM365PasswordSignIn_confirmStaySignedIn_cc65b1450_7_3",
       "step_assertReady_assertReady_cc65b1450_7_4",
-      "step_addAndOpenApp_assertAdd_cc65b1450_8_1",
-      "step_addAndOpenApp_add_cc65b1450_8_1",
-      "step_addAndOpenApp_assertAdded_cc65b1450_8_1",
-      "step_addAndOpenApp_open_cc65b1450_8_1",
-      "step_addAndOpenApp_assertReady_cc65b1450_8_1",
+      "step_openFreshLocalApp_details_cc65b1450_8_1",
+      "step_openFreshLocalApp_add_cc65b1450_8_1",
+      "step_openFreshLocalApp_installed_cc65b1450_8_1",
+      "step_openFreshLocalApp_open_cc65b1450_8_1",
+      "step_openFreshLocalApp_assertReady_cc65b1450_8_1",
       "step_sendTeamsMessage_assertInput_cc65b1450_9_1",
       "step_sendTeamsMessage_focusInput_cc65b1450_9_1",
       "step_sendTeamsMessage_type_cc65b1450_9_1",
@@ -2867,11 +2867,11 @@
       ]
     },
     {
-      "step_id": "step_addAndOpenApp_assertAdd_cc65b1450_8_1",
+      "step_id": "step_openFreshLocalApp_details_cc65b1450_8_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the app details popup is visible with its primary action button below the app name.",
+      "description": "@assertion the foreground Teams app details card for ${{var:app_name}}local has an enabled primary Add button. A Store error, a different app or a card offering only Open is not this first-install state.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -2889,7 +2889,7 @@
       ]
     },
     {
-      "step_id": "step_addAndOpenApp_add_cc65b1450_8_1",
+      "step_id": "step_openFreshLocalApp_add_cc65b1450_8_1",
       "agent": "interaction",
       "tool": "click",
       "parameters": {
@@ -2897,13 +2897,13 @@
         "x": 265,
         "y": 214
       },
-      "description": "Click the visible blue \"Add\" or \"Open\" button in the Microsoft Teams app details dialog.",
+      "description": "Click the \"Add\" button on the foreground Teams app details card for ${{var:app_name}}local.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_addAndOpenApp_assertAdd_cc65b1450_8_1"
+        "step_openFreshLocalApp_details_cc65b1450_8_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2915,17 +2915,17 @@
       ]
     },
     {
-      "step_id": "step_addAndOpenApp_assertAdded_cc65b1450_8_1",
+      "step_id": "step_openFreshLocalApp_installed_cc65b1450_8_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the dialog that the app details popup opened is visible with its Open button.",
+      "description": "@assertion the foreground Teams installation confirmation for ${{var:app_name}}local says \"Added successfully!\" or \"Let's go\" and has an enabled Open button in that dialog. The original app details, Store results or an error do not count.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_addAndOpenApp_add_cc65b1450_8_1"
+        "step_openFreshLocalApp_add_cc65b1450_8_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2937,33 +2937,36 @@
       ]
     },
     {
-      "step_id": "step_addAndOpenApp_open_cc65b1450_8_1",
+      "step_id": "step_openFreshLocalApp_open_cc65b1450_8_1",
       "agent": "interaction",
       "tool": "click",
       "parameters": {
         "button": "left",
-        "x": 529,
-        "y": 506
+        "x": 533,
+        "y": 508
       },
-      "description": "Click the blue \"Open\" button in the \"Added successfully!\" or \"Let's go\" dialog for the app in Microsoft Teams.",
+      "description": "Click the recorded Open button in the current Teams installation confirmation.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_addAndOpenApp_assertAdded_cc65b1450_8_1"
+        "step_openFreshLocalApp_installed_cc65b1450_8_1"
       ],
-      "preconditions": [],
+      "preconditions": [
+        "dhash:533:508:16:5:00987494ca4acacc",
+        "dhash:533:508:96:5:000058a48598e36b"
+      ],
       "postconditions": [],
       "tags": [
         "component:browser",
         "host_surface:teams",
         "entry_state:added",
-        "ocr:true"
+        "precondition_wait_timeout: 120"
       ]
     },
     {
-      "step_id": "step_addAndOpenApp_assertReady_cc65b1450_8_1",
+      "step_id": "step_openFreshLocalApp_assertReady_cc65b1450_8_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2973,7 +2976,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_addAndOpenApp_open_cc65b1450_8_1"
+        "step_openFreshLocalApp_open_cc65b1450_8_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2995,7 +2998,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_addAndOpenApp_assertReady_cc65b1450_8_1"
+        "step_openFreshLocalApp_assertReady_cc65b1450_8_1"
       ],
       "preconditions": [],
       "postconditions": [],
