@@ -657,7 +657,11 @@ belong unambiguously to its card. A page title does not identify a nested
 recommendation's generic **Open**, and a search field is not a message
 composer. The check can click **Add** and then **Open** at most once each;
 neither action is required or treated as proof of chat readiness. The message
-and reply checks remain unchanged.
+and reply checks remain unchanged. Only the two DA pilots (`da-no-action-local-copilot`
+and `da-typespec-oauth-without-reference-id`) run Add/Open as `agent: script` with
+`tool: python`. They pass the debug port and built manifest path to the checked-in
+`components/browser/copilot/add-if-offered.py` as separate string arguments.
+RAG and Weather still use the same helper through their legacy `agent: code` sample.
 
 Each host `send-message.json.tpl` accepts `instanceSuffix` and `message`. It asserts the host's
 message input, clicks the recorded input control, types the message, and presses Enter exactly once.
@@ -1654,6 +1658,7 @@ external-service reply is not required by this workflow.
 | VCB-212 | L1      | compatibility         | PR   | semantic compiler/filesystem          | The YAML source deterministically produces manifest-owned `feature-da-add-skill-mcp.json`. Once its replacement coverage is validated, remove `Feature_DA_Add_Skill_MCP.json` and update the generated-to-legacy mapping and test index. Record the generated replacement's actual UI/CLI results separately from migration status; never substitute the old hand-recorded plan's passing result.                                                                                                                                                                        |
 | VCB-213 | L1      | surface/compatibility | PR   | semantic compiler and browser fixture | Local no-action Copilot preview handles its agent's optional Add before checking chat readiness. It clicks only that agent's visible Add, never a different agent or background button, and never requires Add to appear. Its remote sibling is unchanged.                                                                                                                                                                                                                                                                                                               |
 | VCB-216 | L1      | surface/compatibility | PR   | semantic compiler and browser fixture | A Copilot Chrome target may opt into `target.with.openAgentCardIfOffered: true`. After browser authentication and before mandatory chat readiness, use that profile's loopback debug port and the published short name from the current project's environment-specific app manifest. Click an unambiguous, actionable Add and/or Open on the target agent's details at most once each. No click in an already-open chat, on an unavailable page, on a different agent, or when identity is ambiguous. Other targets, OAuth consent, chat and reply checks are unchanged. |
+| VCB-217 | L1      | compatibility         | PR   | semantic compiler                     | Only the two DA pilot plans run Copilot Add/Open with the script executor. Other opted-in plans retain their legacy code step. Both forms use the same committed helper, profile port and manifest path; the step ID, position, and subsequent chat assertions are unchanged.                                                                                                                                                                                                                                                                                            |
 
 On November 4, 2026, the requester explicitly approved retiring the hand-recorded
 Add Skill plan after compiler/parity validation even though trustworthy fresh

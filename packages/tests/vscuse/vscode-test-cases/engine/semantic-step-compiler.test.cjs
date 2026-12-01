@@ -909,7 +909,7 @@ test("VCB-213: local no-action preview checks for Add before requiring chat and 
   const index = local.steps.findIndex(install);
   const [signIn, check, ready] = local.steps.slice(index - 1, index + 2);
   assert.match(signIn.step_id, /confirmStaySignedIn/);
-  assert.equal(check.agent, "code");
+  assert.equal(check.agent, "script");
   assert.deepEqual(check.depends_on, [signIn.step_id]);
   assert.deepEqual(ready.depends_on, [check.step_id]);
   assert.match(ready.description, /chat open.*visible message input/i);
@@ -929,15 +929,19 @@ test("VCB-213: local no-action preview checks for Add before requiring chat and 
   }
 });
 
-test("VCB-216: only opted-in Copilot targets inspect the published agent before requiring chat", async () => {
+test("VCB-216 / VCB-217: only the DA pilots use the script executor for Copilot Add/Open", async () => {
   const expected = new Map([
-    ["da-no-action-local-copilot", [9223, "local"]],
-    ["da-typespec-oauth-without-reference-id", [9225, "dev"]],
-    ["rag-customize-py-openai-local-copilot", [9223, "local"]],
-    ["rag-customize-ts-azure-openai-local-copilot", [9223, "local"]],
-    ["rag-customize-ts-azure-openai-remote-copilot", [9223, "dev"]],
-    ["weather-ts-azure-openai-local-copilot", [9223, "local"]],
+    ["da-no-action-local-copilot", [9223, "local", "script"]],
+    ["da-typespec-oauth-without-reference-id", [9225, "dev", "script"]],
+    ["rag-customize-py-openai-local-copilot", [9223, "local", "code"]],
+    ["rag-customize-ts-azure-openai-local-copilot", [9223, "local", "code"]],
+    ["rag-customize-ts-azure-openai-remote-copilot", [9223, "dev", "code"]],
+    ["weather-ts-azure-openai-local-copilot", [9223, "local", "code"]],
   ]);
+  const helper = "browser/copilot/add-if-offered.py";
+  const encoded = (
+    await fs.readFile(path.join(componentsDirectory, helper))
+  ).toString("base64");
   const seen = new Set();
   for (const file of [
     "da-typespec-oauth.yml",
@@ -955,13 +959,24 @@ test("VCB-216: only opted-in Copilot targets inspect the published agent before 
       assert.equal(optional.length, expected.has(caseId) ? 1 : 0, caseId);
       if (!optional.length) continue;
       const [card] = optional;
-      const [port, environment] = expected.get(caseId);
-      assert.ok(
-        card.parameters.sample.includes(
-          `- '${port}' '/home/vscode/AgentsToolkitProjects/\${{var:app_name}}/appPackage/build/manifest.${environment}.json'`,
-        ),
-        caseId,
-      );
+      const [port, environment, agent] = expected.get(caseId);
+      const manifest = `/home/vscode/AgentsToolkitProjects/\${{var:app_name}}/appPackage/build/manifest.${environment}.json`;
+      assert.equal(card.agent, agent, caseId);
+      if (agent === "script") {
+        assert.equal(card.tool, "python", caseId);
+        assert.deepEqual(card.parameters, {
+          path: `components/${helper}`,
+          args: [String(port), manifest],
+        });
+      } else {
+        assert.equal(card.tool, "", caseId);
+        assert.ok(
+          card.parameters.sample.includes(
+            `'${encoded}' | base64 -d | /usr/bin/python3 - '${port}' '${manifest}'`,
+          ),
+          caseId,
+        );
+      }
       const i = steps.indexOf(card);
       assert.match(steps[i - 1].step_id, /confirmStaySignedIn/);
       assert.deepEqual(card.depends_on, [steps[i - 1].step_id]);

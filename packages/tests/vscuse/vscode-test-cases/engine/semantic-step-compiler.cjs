@@ -6,6 +6,10 @@ const { format } = require("node:util");
 const { renderComponent } = require("./render-component.cjs");
 const { fixtureScript } = require("./mcp-auth-fixture.cjs");
 const { dcrUpdateScript } = require("./dcr-update-fixture.cjs");
+const scriptAddOpenCases = new Set([
+  "da-no-action-local-copilot",
+  "da-typespec-oauth-without-reference-id",
+]);
 
 const componentRoot = path.join(__dirname, "..", "components");
 const appNameExpressionPattern =
@@ -3812,12 +3816,18 @@ ${mutation}`;
     if (inputs.openAgentCardIfOffered) {
       error = append(
         output,
-        render(state, "browser/copilot/add-if-offered.json.tpl", {
-          ...profile.agentCard,
-          scriptBase64: readFileSync(
-            path.join(componentRoot, "browser/copilot/add-if-offered.py"),
-          ).toString("base64"),
-        }),
+        scriptAddOpenCases.has(state.caseId)
+          ? render(
+              state,
+              "browser/copilot/add-if-offered-script.json.tpl",
+              profile.agentCard,
+            )
+          : render(state, "browser/copilot/add-if-offered.json.tpl", {
+              ...profile.agentCard,
+              scriptBase64: readFileSync(
+                path.join(componentRoot, "browser/copilot/add-if-offered.py"),
+              ).toString("base64"),
+            }),
       );
       if (error) return error;
     }
