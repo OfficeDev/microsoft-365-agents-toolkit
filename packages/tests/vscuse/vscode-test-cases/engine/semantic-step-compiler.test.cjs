@@ -3936,7 +3936,7 @@ test("VCB-215: the two Python local OpenAI cases isolate the app endpoint and ke
   }
 });
 
-test("VCB-218: isolate only RAG Customize Python plain OpenAI local Teams and Copilot", async () => {
+async function assertPlainOpenAIIsolation(file, expectedCaseIds) {
   const { parse } = require("yaml");
   const { prepareVscuseConfig } = require("./prepare-vscuse-config.cjs");
   const config = await fs.readFile(
@@ -3944,20 +3944,14 @@ test("VCB-218: isolate only RAG Customize Python plain OpenAI local Teams and Co
     "utf8",
   );
   const shared = parse(config);
-  const result = await compileFixture(
-    "custom-copilot-rag-customize.yml",
-    (text) => text,
-  );
+  const result = await compileFixture(file, (text) => text);
   assert.ok(result.ok, JSON.stringify(result.diagnostics));
   const isolated = result.value.filter(({ plan }) =>
     plan.plan_metadata.tags.includes("app_env:plain_openai"),
   );
   assert.deepEqual(
     new Set(isolated.map(({ caseId }) => caseId)),
-    new Set([
-      "rag-customize-py-openai-local-teams",
-      "rag-customize-py-openai-local-copilot",
-    ]),
+    new Set(expectedCaseIds),
   );
   for (const { caseId, plan } of isolated) {
     const prepared = parse(prepareVscuseConfig(config, JSON.stringify(plan)));
@@ -3975,7 +3969,18 @@ test("VCB-218: isolate only RAG Customize Python plain OpenAI local Teams and Co
       caseId,
     );
   }
-});
+}
+
+test("VCB-218: isolate only RAG Customize Python plain OpenAI local Teams and Copilot", () =>
+  assertPlainOpenAIIsolation("custom-copilot-rag-customize.yml", [
+    "rag-customize-py-openai-local-teams",
+    "rag-customize-py-openai-local-copilot",
+  ]));
+
+test("VCB-219: isolate only the RAG Custom API Python plain OpenAI local Teams case", () =>
+  assertPlainOpenAIIsolation("custom-copilot-rag-custom-api.yml", [
+    "rag-custom-api-py-openai-local-teams",
+  ]));
 
 test("VCB-68: a Python environment operation reads its interpreter from the case", async () => {
   const result = await compileFixture(

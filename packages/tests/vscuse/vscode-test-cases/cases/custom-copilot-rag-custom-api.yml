@@ -78,6 +78,7 @@ cases:
   - id: rag-custom-api-py-openai-local-teams
     scenarioId: SCN-CREATE-RAG-CUSTOM-API-05
     workItemIds: [28969579]
+    plainOpenAIEnvironment: true
     steps:
       [
         scaffold-rag-custom-api-py-openai,
