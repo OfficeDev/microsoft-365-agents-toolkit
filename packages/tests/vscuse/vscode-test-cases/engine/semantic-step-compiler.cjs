@@ -1,17 +1,10 @@
 const { createHash } = require("node:crypto");
-const { readFileSync } = require("node:fs");
 const path = require("node:path");
 const { format } = require("node:util");
 
 const { renderComponent } = require("./render-component.cjs");
 const { fixtureScript } = require("./mcp-auth-fixture.cjs");
 const { dcrUpdateScript } = require("./dcr-update-fixture.cjs");
-const legacyCodeAddOpenCases = new Set([
-  "rag-customize-py-openai-local-copilot",
-  "rag-customize-ts-azure-openai-local-copilot",
-  "rag-customize-ts-azure-openai-remote-copilot",
-  "weather-ts-azure-openai-local-copilot",
-]);
 
 const componentRoot = path.join(__dirname, "..", "components");
 const appNameExpressionPattern =
@@ -3824,18 +3817,7 @@ ${mutation}`;
           : profile.agentCard;
       error = append(
         output,
-        legacyCodeAddOpenCases.has(state.caseId)
-          ? render(state, "browser/copilot/add-if-offered.json.tpl", {
-              ...agentCard,
-              scriptBase64: readFileSync(
-                path.join(componentRoot, "browser/copilot/add-if-offered.py"),
-              ).toString("base64"),
-            })
-          : render(
-              state,
-              "browser/copilot/add-if-offered-script.json.tpl",
-              agentCard,
-            ),
+        render(state, "browser/copilot/add-if-offered.json.tpl", agentCard),
       );
       if (error) return error;
     }

@@ -929,29 +929,25 @@ test("VCB-213: local no-action preview checks for Add before requiring chat and 
   }
 });
 
-test("VCB-216 / VCB-220 / VCB-221: only opted-in Copilot targets handle their own card before chat readiness", async () => {
+test("VCB-216 / VCB-220 / VCB-221 / VCB-222: only opted-in Copilot targets handle their own card before chat readiness", async () => {
   const expected = new Map([
-    ["da-no-action-local-copilot", [9223, "local", "script"]],
-    ["da-typespec-oauth-without-reference-id", [9225, "dev", "script"]],
-    ["da-typespec-no-action-remote-preview", [9225, "dev", "script"]],
-    ["da-mcp-dcr-copilot", [9223, "dev", "script"]],
-    ["da-mcp-remote-entra-preview", [9223, "dev", "script"]],
-    ["da-api-plugin-from-scratch-ts", [9225, "dev", "script"]],
-    ["da-api-plugin-from-scratch-js-local-copilot", [9223, "local", "script"]],
-    ["general-teams-js-azure-openai-local-copilot", [9223, "local", "script"]],
-    ["general-teams-py-azure-openai-local-copilot", [9223, "local", "script"]],
-    ["basic-cea-js-openai-local-copilot", [9223, "local", "script"]],
-    ["basic-cea-ts-openai-local-copilot", [9223, "local", "script"]],
-    ["rag-customize-js-azure-openai-remote-copilot", [9223, "dev", "script"]],
-    ["rag-customize-py-openai-local-copilot", [9223, "local", "code"]],
-    ["rag-customize-ts-azure-openai-local-copilot", [9223, "local", "code"]],
-    ["rag-customize-ts-azure-openai-remote-copilot", [9223, "dev", "code"]],
-    ["weather-ts-azure-openai-local-copilot", [9223, "local", "code"]],
+    ["da-no-action-local-copilot", [9223, "local"]],
+    ["da-typespec-oauth-without-reference-id", [9225, "dev"]],
+    ["da-typespec-no-action-remote-preview", [9225, "dev"]],
+    ["da-mcp-dcr-copilot", [9223, "dev"]],
+    ["da-mcp-remote-entra-preview", [9223, "dev"]],
+    ["da-api-plugin-from-scratch-ts", [9225, "dev"]],
+    ["da-api-plugin-from-scratch-js-local-copilot", [9223, "local"]],
+    ["general-teams-js-azure-openai-local-copilot", [9223, "local"]],
+    ["general-teams-py-azure-openai-local-copilot", [9223, "local"]],
+    ["basic-cea-js-openai-local-copilot", [9223, "local"]],
+    ["basic-cea-ts-openai-local-copilot", [9223, "local"]],
+    ["rag-customize-js-azure-openai-remote-copilot", [9223, "dev"]],
+    ["rag-customize-py-openai-local-copilot", [9223, "local"]],
+    ["rag-customize-ts-azure-openai-local-copilot", [9223, "local"]],
+    ["rag-customize-ts-azure-openai-remote-copilot", [9223, "dev"]],
+    ["weather-ts-azure-openai-local-copilot", [9223, "local"]],
   ]);
-  const helper = "browser/copilot/add-if-offered.py";
-  const encoded = (
-    await fs.readFile(path.join(componentsDirectory, helper))
-  ).toString("base64");
   const seen = new Set();
   for (const file of [
     "da-typespec-oauth.yml",
@@ -975,24 +971,15 @@ test("VCB-216 / VCB-220 / VCB-221: only opted-in Copilot targets handle their ow
       assert.equal(optional.length, expected.has(caseId) ? 1 : 0, caseId);
       if (!optional.length) continue;
       const [card] = optional;
-      const [port, environment, agent] = expected.get(caseId);
+      const [port, environment] = expected.get(caseId);
       const manifest = `/home/vscode/AgentsToolkitProjects/\${{var:app_name}}/appPackage/build/manifest.${environment}.json`;
-      assert.equal(card.agent, agent, caseId);
-      if (agent === "script") {
-        assert.equal(card.tool, "python", caseId);
-        assert.deepEqual(card.parameters, {
-          path: `components/${helper}`,
-          args: [String(port), manifest],
-        });
-      } else {
-        assert.equal(card.tool, "", caseId);
-        assert.ok(
-          card.parameters.sample.includes(
-            `'${encoded}' | base64 -d | /usr/bin/python3 - '${port}' '${manifest}'`,
-          ),
-          caseId,
-        );
-      }
+      assert.equal(card.agent, "script", caseId);
+      assert.equal(card.continue_on_error, "false", caseId);
+      assert.equal(card.tool, "python", caseId);
+      assert.deepEqual(card.parameters, {
+        path: "components/browser/copilot/add-if-offered.py",
+        args: [String(port), manifest],
+      });
       const i = steps.indexOf(card);
       assert.match(steps[i - 1].step_id, /confirmStaySignedIn/);
       assert.deepEqual(card.depends_on, [steps[i - 1].step_id]);
