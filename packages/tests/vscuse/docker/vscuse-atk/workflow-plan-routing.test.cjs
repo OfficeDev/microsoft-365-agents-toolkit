@@ -186,7 +186,7 @@ test("VTR-10: APIM uses distinct runner keys and preserves test-case config", (c
 
 test("VTR-14: select one script-capable runner before dispatching cases", (context) => {
   const workflow = readWorkflow("ui-test-vscuse-common.yml");
-  const baseline = "v1.1.0";
+  const baseline = "v1.1.1";
   assert.equal(
     workflow.on.workflow_call.inputs.vscuse_version?.default,
     baseline,
@@ -233,11 +233,11 @@ test("VTR-14: select one script-capable runner before dispatching cases", (conte
       : "bash";
   for (const [input, expected] of [
     ["", baseline],
-    ["1.1.0", baseline],
+    ["1.1.1", baseline],
     [baseline, baseline],
     ["v1.10.0", "v1.10.0"],
     ["v0.2.67", null],
-    ["v1.0.4", null],
+    ["v1.1.0", null],
     ["auto", null],
     ["latest", null],
     ["1.1", null],

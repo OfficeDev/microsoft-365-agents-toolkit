@@ -28,7 +28,7 @@ on:
         default: "latest"
       vscuse_version:
         type: string
-        default: "v1.1.0"
+        default: "v1.1.1"
       template_version:
         required: false
         type: string
@@ -91,7 +91,7 @@ jobs:
         env:
           VSCUSE_VERSION: ${{ inputs.vscuse_version }}
         run: |
-          baseline=1.1.0
+          baseline=1.1.1
           version=${VSCUSE_VERSION:-$baseline}
           version=${version#v}
           if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
@@ -99,7 +99,7 @@ jobs:
             exit 1
           fi
           if ! printf '%s\n' "$baseline" "$version" | sort -VC; then
-            echo "::error::vscuse v$version is below the supported CI baseline v$baseline (agent: script)."
+            echo "::error::vscuse v$version is below the supported CI baseline v$baseline."
             exit 1
           fi
           echo "tag=v$version" >> "$GITHUB_OUTPUT"

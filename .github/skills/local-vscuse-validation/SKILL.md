@@ -256,12 +256,12 @@ Get-ChildItem packages/tests/vscuse -Recurse -Filter *.whl | Select-Object FullN
 py -0p
 ```
 
-For CI parity, install the same release used by the workflow. All plans default to `v1.1.0`, including plans without `agent: script`.
+For CI parity, install the same release used by the workflow. All plans default to `v1.1.1`, including plans without `agent: script`.
 
 ```powershell
 $toolsDir = Join-Path $env:USERPROFILE ".local\vscuse"
 New-Item -ItemType Directory -Force -Path $toolsDir | Out-Null
-$runnerTag = "v1.1.0"
+$runnerTag = "v1.1.1"
 $wheelName = "vscuse-$($runnerTag.Substring(1))-py3-none-any.whl"
 gh release download $runnerTag --repo microsoft/vscuse-doc --pattern $wheelName --dir $toolsDir --clobber
 ```

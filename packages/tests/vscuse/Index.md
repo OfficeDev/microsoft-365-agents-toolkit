@@ -349,11 +349,11 @@ Trigger the workflow for the plan category via `workflow_dispatch`:
 | ---------------- | ----------------------------- | ----------------------------- |
 | `test_plan`      | Comma-separated plan names    | _(all plans in the category)_ |
 | `image_tag`      | Docker image tag              | `latest`                      |
-| `vscuse_version` | Exact Python runner release   | `v1.1.0`                      |
+| `vscuse_version` | Exact Python runner release   | `v1.1.1`                      |
 | `max_retries`    | Retry attempts (1-20)         | `7`                           |
 
 The runner version is independent of `image_tag`. Use an exact published version
-at or above the CI baseline (`1.1.0` and `v1.1.0` select the same release).
+at or above the CI baseline (`1.1.1` and `v1.1.1` select the same release).
 Leaving it blank uses the baseline for all plans, including on scheduled runs;
 `latest` is not accepted. The template APIM probe-only dispatch does not use a runner.
 
