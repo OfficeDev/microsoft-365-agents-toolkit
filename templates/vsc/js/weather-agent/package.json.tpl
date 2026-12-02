@@ -34,7 +34,7 @@
         "shx": "^0.4.0"
     },
     "overrides": {
-        "**": {
+        "@langchain/core": {
             "zod": "3.25.67"
         }
     }
