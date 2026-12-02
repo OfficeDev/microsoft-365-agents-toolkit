@@ -23,7 +23,7 @@ Requirement source:
 | VTR-11 | VscUse workflows run without Azure DevOps access or OIDC login. The summary joins GitHub jobs to plan metadata and artifacts by full case ID, keeps static work-item links, and omits the linked-bugs column. | L1      | operation-integration | required | workflow YAML and report fixture    |
 | VTR-12 | Every plan gets the same APIM root and template credential from the test-tenant settings. A missing key or a non-gateway endpoint fails preflight; runner credentials remain separate.                        | L1      | compatibility         | required | workflow YAML and preflight         |
 | VTR-13 | A probe-only Template dispatch runs the native SDK route check against the effective shared CI settings, without starting UI plans, producing reports, or using runner credentials.                           | L1      | operation-integration | required | workflow YAML and SDK probe         |
-| VTR-14 | All four UI workflows accept an exact runner version, default to `v0.2.67`, and preserve overrides in chained dispatches. Discovery rejects malformed and below-baseline versions before any case starts.     | L1      | compatibility         | required | workflow YAML and version selection |
+| VTR-14 | All four UI workflows accept an exact runner version, default to `v1.1.1`, and preserve overrides in chained dispatches. Discovery rejects malformed and below-baseline versions before any case starts.      | L1      | compatibility         | required | workflow YAML and version selection |
 
 ## Flow
 
@@ -197,12 +197,21 @@ does not by itself establish vscuse compatibility.
 
 The shared workflow always uses APIM for Foundry, Vision, and report uploads
 across Template, Features, Samples, and Regular runs. There is no APIM switch.
-The `vscuse_version` dispatch input selects the runner, independently of the
-Docker image or template version. It defaults to `v0.2.67`, the verified CI
-baseline. Specify an exact release such as `0.2.67` or `v0.2.67`; `latest`
-and versions below the baseline are rejected. In particular, the published
-`v0.2.6` CLI lacks `--groups-dir` and its runner has no Azure Vision key
-configuration. Runs require these GitHub Actions secrets:
+The `vscuse_version` dispatch input selects one runner for all plans, independently
+of the Docker image or template version. The default and minimum is `v1.1.1`.
+A blank input also uses the default;
+an override must be an exact published version at or above the minimum.
+Run from `packages/tests/vscuse/vscode-test-cases` with `--project-path .`
+and `--groups-dir groups`. Helper paths are relative to the test project, not
+to `plans/`. Selecting the runner does not convert existing `agent: code` steps.
+
+Script steps attempt before/after screenshots, including on nonzero exit or
+timeout. A screenshot failure does not change the script result, and secret
+arguments suppress the after screenshot. Source is omitted unless the step
+sets `parameters.show_script: true`, which shows the executed source with known
+secret values masked. Reported step duration includes all attempts and retry waits.
+
+CI runs require these GitHub Actions secrets:
 
 | APIM subscription  | Actions secret                      | Step environment variable |
 | ------------------ | ----------------------------------- | ------------------------- |

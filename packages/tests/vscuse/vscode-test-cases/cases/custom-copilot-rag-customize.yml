@@ -296,7 +296,7 @@ cases:
         login-m365,
         provision-arm,
         deploy,
-        f5-copilot-remote,
+        f5-copilot-remote-with-agent-card,
         open-agent,
         check-rag-customize-copilot-chat,
       ]

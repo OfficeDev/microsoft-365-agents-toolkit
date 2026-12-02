@@ -52,6 +52,24 @@ test("VCB-216: only activate an unambiguous card for the current agent", async (
   const card = (body, title = name) =>
     `<div role="dialog"><h2>${title}</h2>${body}</div>`;
   const open = '<button id="open">Open</button>';
+  await t.test("wait for a document body after navigation", async () => {
+    await fixture("<main></main>");
+    await page.evaluate(() => document.body.remove());
+    assert.equal(await inspect(), "waiting");
+  });
+  await t.test(
+    "an SVG control cannot obscure the matching HTML action",
+    async () => {
+      await fixture(
+        card(
+          '<svg role="button" aria-label="Help" width="20" height="20"></svg>' +
+            open,
+        ),
+      );
+      assert.equal(await inspect(), "open");
+      assert.deepEqual(await clicks(), ["open"]);
+    },
+  );
   await fixture(
     `<div role="dialog"><button id="add" aria-label="Add ${name}">Add</button></div>`,
   );
@@ -108,6 +126,10 @@ test("VCB-216: only activate an unambiguous card for the current agent", async (
   for (const [label, markup] of [
     ["wrong agent", card(open, name + " other")],
     ["ambiguous actions", card(open + open)],
+    [
+      "an SVG heading does not establish card identity",
+      `<div role="dialog"><svg role="heading" aria-level="2"><text>${name}</text></svg>${open}</div>`,
+    ],
     ["both actions visible", card(open + "<button>Add</button>")],
     [
       "two peer headings in an unlabelled scope",

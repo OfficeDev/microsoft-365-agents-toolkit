@@ -1,5 +1,4 @@
 const { createHash } = require("node:crypto");
-const { readFileSync } = require("node:fs");
 const path = require("node:path");
 const { format } = require("node:util");
 
@@ -3810,14 +3809,15 @@ ${mutation}`;
       if (error) return error;
     }
     if (inputs.openAgentCardIfOffered) {
+      // The MCP template's identically named remote Chrome launch uses 9223, not 9225.
+      const agentCard =
+        state.template === "da/mcp-server" &&
+        profileTitle === "Preview in Copilot (Chrome)"
+          ? { ...profile.agentCard, debugPort: "9223" }
+          : profile.agentCard;
       error = append(
         output,
-        render(state, "browser/copilot/add-if-offered.json.tpl", {
-          ...profile.agentCard,
-          scriptBase64: readFileSync(
-            path.join(componentRoot, "browser/copilot/add-if-offered.py"),
-          ).toString("base64"),
-        }),
+        render(state, "browser/copilot/add-if-offered.json.tpl", agentCard),
       );
       if (error) return error;
     }

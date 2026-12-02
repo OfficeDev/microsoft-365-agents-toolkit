@@ -909,7 +909,7 @@ test("VCB-213: local no-action preview checks for Add before requiring chat and 
   const index = local.steps.findIndex(install);
   const [signIn, check, ready] = local.steps.slice(index - 1, index + 2);
   assert.match(signIn.step_id, /confirmStaySignedIn/);
-  assert.equal(check.agent, "code");
+  assert.equal(check.agent, "script");
   assert.deepEqual(check.depends_on, [signIn.step_id]);
   assert.deepEqual(ready.depends_on, [check.step_id]);
   assert.match(ready.description, /chat open.*visible message input/i);
@@ -929,10 +929,20 @@ test("VCB-213: local no-action preview checks for Add before requiring chat and 
   }
 });
 
-test("VCB-216: only opted-in Copilot targets inspect the published agent before requiring chat", async () => {
+test("VCB-216 / VCB-220 / VCB-221 / VCB-222: only opted-in Copilot targets handle their own card before chat readiness", async () => {
   const expected = new Map([
     ["da-no-action-local-copilot", [9223, "local"]],
     ["da-typespec-oauth-without-reference-id", [9225, "dev"]],
+    ["da-typespec-no-action-remote-preview", [9225, "dev"]],
+    ["da-mcp-dcr-copilot", [9223, "dev"]],
+    ["da-mcp-remote-entra-preview", [9223, "dev"]],
+    ["da-api-plugin-from-scratch-ts", [9225, "dev"]],
+    ["da-api-plugin-from-scratch-js-local-copilot", [9223, "local"]],
+    ["general-teams-js-azure-openai-local-copilot", [9223, "local"]],
+    ["general-teams-py-azure-openai-local-copilot", [9223, "local"]],
+    ["basic-cea-js-openai-local-copilot", [9223, "local"]],
+    ["basic-cea-ts-openai-local-copilot", [9223, "local"]],
+    ["rag-customize-js-azure-openai-remote-copilot", [9223, "dev"]],
     ["rag-customize-py-openai-local-copilot", [9223, "local"]],
     ["rag-customize-ts-azure-openai-local-copilot", [9223, "local"]],
     ["rag-customize-ts-azure-openai-remote-copilot", [9223, "dev"]],
@@ -941,6 +951,12 @@ test("VCB-216: only opted-in Copilot targets inspect the published agent before 
   const seen = new Set();
   for (const file of [
     "da-typespec-oauth.yml",
+    "da-typespec-no-action.yml",
+    "da-mcp-auth-modes.yml",
+    "da-mcp-server.yml",
+    "da-api-plugin-from-scratch.yml",
+    "general-teams-agent.yml",
+    "basic-custom-engine-agent.yml",
     "custom-copilot-rag-customize.yml",
     "weather-agent.yml",
     "da-no-action.yml",
@@ -956,12 +972,14 @@ test("VCB-216: only opted-in Copilot targets inspect the published agent before 
       if (!optional.length) continue;
       const [card] = optional;
       const [port, environment] = expected.get(caseId);
-      assert.ok(
-        card.parameters.sample.includes(
-          `- '${port}' '/home/vscode/AgentsToolkitProjects/\${{var:app_name}}/appPackage/build/manifest.${environment}.json'`,
-        ),
-        caseId,
-      );
+      const manifest = `/home/vscode/AgentsToolkitProjects/\${{var:app_name}}/appPackage/build/manifest.${environment}.json`;
+      assert.equal(card.agent, "script", caseId);
+      assert.equal(card.continue_on_error, "false", caseId);
+      assert.equal(card.tool, "python", caseId);
+      assert.deepEqual(card.parameters, {
+        path: "components/browser/copilot/add-if-offered.py",
+        args: [String(port), manifest],
+      });
       const i = steps.indexOf(card);
       assert.match(steps[i - 1].step_id, /confirmStaySignedIn/);
       assert.deepEqual(card.depends_on, [steps[i - 1].step_id]);
@@ -971,12 +989,14 @@ test("VCB-216: only opted-in Copilot targets inspect the published agent before 
         steps[i + 1].description,
         /chat open.*visible message input/,
       );
-      assert.ok(
+      assert.equal(
         steps
           .slice(i + 2)
           .some((step) =>
             step.step_id.startsWith("step_sendCopilotMessage_send_"),
           ),
+        caseId !== "da-mcp-remote-entra-preview",
+        caseId,
       );
       seen.add(caseId);
     }

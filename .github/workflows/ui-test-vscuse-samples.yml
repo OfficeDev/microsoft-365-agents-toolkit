@@ -12,9 +12,9 @@ on:
         required: true
         default: "latest"
       vscuse_version:
-        description: "Exact vscuse runner release (v0.2.67 or newer)"
+        description: "Exact vscuse runner release (v1.1.1 or newer)"
         type: string
-        default: "v0.2.67"
+        default: "v1.1.1"
       template_version:
         description: "Template version to inject into VSCUSE config.yaml. Version of the template used in the image, e.g. 0.0.0-rc."
         required: false

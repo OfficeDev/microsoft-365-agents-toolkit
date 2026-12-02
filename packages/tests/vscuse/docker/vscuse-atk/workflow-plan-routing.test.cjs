@@ -184,9 +184,9 @@ test("VTR-10: APIM uses distinct runner keys and preserves test-case config", (c
   });
 });
 
-test("VTR-14: select an exact APIM-compatible runner before dispatching cases", (context) => {
+test("VTR-14: select one script-capable runner before dispatching cases", (context) => {
   const workflow = readWorkflow("ui-test-vscuse-common.yml");
-  const baseline = "v0.2.67";
+  const baseline = "v1.1.1";
   assert.equal(
     workflow.on.workflow_call.inputs.vscuse_version?.default,
     baseline,
@@ -220,6 +220,11 @@ test("VTR-14: select an exact APIM-compatible runner before dispatching cases", 
     "${{ needs.discover-test-plans.outputs.runner_tag }}",
   );
   assert.match(download.run, /node download-vscuse-python\.js "\$RUNNER_TAG" /);
+  const run = workflow.jobs.main.steps.find((step) => step.name === "Run test");
+  assert.match(
+    run.run,
+    /vscuse execute [^\n]*--project-path \. --groups-dir groups/,
+  );
 
   const dir = reportFixture(context);
   const bash =
@@ -228,12 +233,14 @@ test("VTR-14: select an exact APIM-compatible runner before dispatching cases", 
       : "bash";
   for (const [input, expected] of [
     ["", baseline],
-    ["0.2.67", baseline],
+    ["1.1.1", baseline],
     [baseline, baseline],
-    ["v0.2.100", "v0.2.100"],
-    ["0.2.6", null],
+    ["v1.10.0", "v1.10.0"],
+    ["v0.2.67", null],
+    ["v1.1.0", null],
+    ["auto", null],
     ["latest", null],
-    ["0.2", null],
+    ["1.1", null],
   ]) {
     const output = "version.txt";
     fs.writeFileSync(path.join(dir, output), "");

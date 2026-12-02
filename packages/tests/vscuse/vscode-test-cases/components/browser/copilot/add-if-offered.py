@@ -11,7 +11,7 @@ from websockets.sync.client import connect
 COPILOT_HOSTS = {"copilot.cloud.microsoft", "m365.cloud.microsoft"}
 
 CHECK = r"""((agentName, clicked) => {
-  if (document.visibilityState !== 'visible') return 'waiting';
+  if (document.visibilityState !== 'visible' || !document.body) return 'waiting';
   const visible = el => el.checkVisibility({opacityProperty: true, visibilityProperty: true});
   const all = (root, selector) => [...root.querySelectorAll(selector)].filter(visible);
   if (/\bchat\s+(?:isn['’]t|is not)\s+available\b/i.test(document.body.innerText)) return 'unavailable';
@@ -35,7 +35,7 @@ CHECK = r"""((agentName, clicked) => {
       const firstLevel = Math.min(...titles.map(level));
       const primary = titles.filter(h => level(h) === firstLevel);
       if (primary.length !== 1) return false;
-      names.push(primary[0].innerText.trim());
+      names.push(primary[0].innerText?.trim());
     }
     return names.length ? names.every(value => value === agentName) : undefined;
   };
@@ -51,6 +51,7 @@ CHECK = r"""((agentName, clicked) => {
         !names.some(value => /^search\b/i.test(value)))) return 'waiting';
   }
   const candidates = all(root, 'button,[role="button"]').filter(button => {
+    if (!(button instanceof HTMLElement)) return false;
     const action = button.innerText.trim();
     if (!['Add', 'Open'].includes(action) || clicked.includes(action.toLowerCase()) ||
         button.closest(':disabled,[aria-disabled="true"],[inert]')) return false;
@@ -64,7 +65,7 @@ CHECK = r"""((agentName, clicked) => {
       // Do not let a generic button inherit a page title across an unrelated card.
       const parent = button.parentElement;
       const siblings = all(parent, ':scope > :is(' + headings + ')');
-      const nextToTitle = siblings.length === 1 && siblings[0].innerText.trim() === agentName;
+      const nextToTitle = siblings.length === 1 && siblings[0].innerText?.trim() === agentName;
       if (!nextToTitle && !(parent === scope && [title(scope), label(scope)].includes(agentName))) return false;
     }
     const rect = button.getBoundingClientRect();
@@ -100,8 +101,20 @@ def try_add_or_open(port, agent_name):
                 ws.send(json.dumps({"id": 1, "method": "Runtime.evaluate",
                                     "params": {"expression": expression, "returnByValue": True}}))
                 reply = json.loads(ws.recv(timeout=3))
-                if "error" in reply or "exceptionDetails" in reply["result"]:
-                    raise RuntimeError("Could not inspect the Copilot preview")
+                if "error" in reply:
+                    raise RuntimeError(
+                        f"Could not inspect the Copilot preview: Runtime.evaluate CDP error {reply['error']['code']:d}"
+                    )
+                if "exceptionDetails" in reply["result"]:
+                    details = reply["result"]["exceptionDetails"]
+                    # Exception descriptions, stacks and URLs may contain page or account data.
+                    kind = details.get("exception", {}).get("className")
+                    if kind not in ("Error", "TypeError", "ReferenceError", "SyntaxError", "RangeError", "EvalError", "DOMException"):
+                        kind = "JavaScript exception"
+                    raise RuntimeError(
+                        f"Could not inspect the Copilot preview: Runtime.evaluate raised {kind} "
+                        f"at line {details['lineNumber'] + 1}, column {details['columnNumber'] + 1}"
+                    )
                 outcome = reply["result"]["result"]["value"]
                 if outcome in ("add", "open"):
                     clicked.append(outcome)

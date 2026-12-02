@@ -256,19 +256,21 @@ Get-ChildItem packages/tests/vscuse -Recurse -Filter *.whl | Select-Object FullN
 py -0p
 ```
 
-If the wheel is not local but GitHub access is available, download it from the authenticated `microsoft/vscuse-doc` release:
+For CI parity, install the same release used by the workflow. All plans default to `v1.1.1`, including plans without `agent: script`.
 
 ```powershell
 $toolsDir = Join-Path $env:USERPROFILE ".local\vscuse"
 New-Item -ItemType Directory -Force -Path $toolsDir | Out-Null
-gh release download v0.2.67 --repo microsoft/vscuse-doc --pattern "vscuse-*.whl" --dir $toolsDir --clobber
+$runnerTag = "v1.1.1"
+$wheelName = "vscuse-$($runnerTag.Substring(1))-py3-none-any.whl"
+gh release download $runnerTag --repo microsoft/vscuse-doc --pattern $wheelName --dir $toolsDir --clobber
 ```
 
 Install the wheel with Python 3.12 or newer. If `vscuse.exe` is installed outside PATH, call it by full path:
 
 ```powershell
 $python = Join-Path $env:USERPROFILE ".local\python312\python.exe"
-$wheelPath = (Get-ChildItem (Join-Path $env:USERPROFILE ".local\vscuse") -Filter "vscuse-*.whl" | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
+$wheelPath = Join-Path $toolsDir $wheelName
 & $python -m pip install --user --upgrade $wheelPath
 
 $vscuse = Join-Path $env:APPDATA "Python\Python312\Scripts\vscuse.exe"
@@ -337,7 +339,7 @@ $runId = "{0}-{1}" -f (Get-Date -Format "yyyyMMdd-HHmmss"), ($planName -replace 
 $artifactDir = Join-Path $repoRoot ".local\test-reports\$runId"
 New-Item -ItemType Directory -Force -Path $artifactDir | Out-Null
 
-vscuse execute --config-file .\config.yaml --groups-dir groups --report-dir $artifactDir $planPath 2>&1 |
+vscuse execute --config-file .\config.yaml --project-path . --groups-dir groups --report-dir $artifactDir $planPath 2>&1 |
    Tee-Object (Join-Path $artifactDir "run.log")
 $exitCode = $LASTEXITCODE
 Pop-Location
@@ -376,7 +378,7 @@ For CI parity, the command shape is:
 $planPath = ".\plans\<plan-name>.json"
 $runConfig = Join-Path $env:TEMP "vscuse-config.yaml"
 node .\engine\prepare-vscuse-config.cjs .\config.yaml $planPath $runConfig
-vscuse execute --config-file $runConfig --groups-dir groups $planPath
+vscuse execute --config-file $runConfig --project-path . --groups-dir groups $planPath
 ```
 
 `config.yaml` defaults `docker.image_name` to `${VSCUSE_VSCODE_IMAGE:ghcr.io/officedev/vscuse-atk-vscode:latest}`. Always set `VSCUSE_VSCODE_IMAGE` explicitly: use a branch-specific local image for the current local VSIX, or a provenance-checked published tag for a requested CI-built product version.
