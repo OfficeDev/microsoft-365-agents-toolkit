@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 126,
+    "total_steps": 127,
     "name": "general-teams-py-azure-openai-local-copilot",
     "description": {
       "owner": "",
@@ -135,8 +135,9 @@
       "step_browserM365SignIn_submitPassword_c25bdc1b6_5_3",
       "step_browserM365SignIn_assertStaySignedIn_c25bdc1b6_5_3",
       "step_browserM365SignIn_confirmStaySignedIn_c25bdc1b6_5_3",
-      "step_assertReady_assertReady_c25bdc1b6_5_4",
-      "step_zoomOut_zoomOut_c25bdc1b6_5_5",
+      "step_addAgentIfOffered_c25bdc1b6_5_4",
+      "step_assertReady_assertReady_c25bdc1b6_5_5",
+      "step_zoomOut_zoomOut_c25bdc1b6_5_6",
       "step_sendCopilotMessage_assertInput_c25bdc1b6_7_1",
       "step_sendCopilotMessage_focusInput_c25bdc1b6_7_1",
       "step_sendCopilotMessage_type_c25bdc1b6_7_1",
@@ -2771,7 +2772,35 @@
       ]
     },
     {
-      "step_id": "step_assertReady_assertReady_c25bdc1b6_5_4",
+      "step_id": "step_addAgentIfOffered_c25bdc1b6_5_4",
+      "agent": "script",
+      "tool": "python",
+      "parameters": {
+        "path": "components/browser/copilot/add-if-offered.py",
+        "args": [
+          "9223",
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}/appPackage/build/manifest.local.json"
+        ]
+      },
+      "description": "Handle Add/Open if offered for the agent named by the built manifest. Chat readiness is checked next.",
+      "content_refs": [],
+      "timeout": 40,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_browserM365SignIn_confirmStaySignedIn_c25bdc1b6_5_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "host_surface:copilot",
+        "action:add-agent-if-offered",
+        "step_retry_timeout: 0"
+      ]
+    },
+    {
+      "step_id": "step_assertReady_assertReady_c25bdc1b6_5_5",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2781,7 +2810,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_browserM365SignIn_confirmStaySignedIn_c25bdc1b6_5_3"
+        "step_addAgentIfOffered_c25bdc1b6_5_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2792,7 +2821,7 @@
       ]
     },
     {
-      "step_id": "step_zoomOut_zoomOut_c25bdc1b6_5_5",
+      "step_id": "step_zoomOut_zoomOut_c25bdc1b6_5_6",
       "agent": "interaction",
       "tool": "keyboard_shortcut",
       "parameters": {
@@ -2804,7 +2833,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertReady_assertReady_c25bdc1b6_5_4"
+        "step_assertReady_assertReady_c25bdc1b6_5_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2824,7 +2853,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_zoomOut_zoomOut_c25bdc1b6_5_5"
+        "step_zoomOut_zoomOut_c25bdc1b6_5_6"
       ],
       "preconditions": [],
       "postconditions": [],

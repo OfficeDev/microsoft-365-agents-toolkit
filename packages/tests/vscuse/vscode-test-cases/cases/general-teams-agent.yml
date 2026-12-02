@@ -151,7 +151,7 @@ cases:
         scaffold-general-js-azure-openai,
         check-general-js-azure-openai,
         login-m365,
-        f5-copilot-local,
+        f5-copilot-local-with-agent-card,
         open-agent,
         check-general-chat,
       ]
@@ -230,7 +230,7 @@ cases:
         check-general-py-azure-openai,
         create-python-environment,
         login-m365,
-        f5-copilot-local,
+        f5-copilot-local-with-agent-card,
         open-agent,
         check-general-chat,
       ]
@@ -806,6 +806,13 @@ steps:
     with:
       profile: "Debug in Copilot (Chrome)"
       profileSelection: first
+
+  f5-copilot-local-with-agent-card:
+    type: target
+    with:
+      profile: "Debug in Copilot (Chrome)"
+      profileSelection: first
+      openAgentCardIfOffered: true
 
   open-app:
     type: open

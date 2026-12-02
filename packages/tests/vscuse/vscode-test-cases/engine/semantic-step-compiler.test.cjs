@@ -929,10 +929,20 @@ test("VCB-213: local no-action preview checks for Add before requiring chat and 
   }
 });
 
-test("VCB-216 / VCB-220: only the DA pilots use the script executor for Copilot Add/Open", async () => {
+test("VCB-216 / VCB-220 / VCB-221: only opted-in Copilot targets handle their own card before chat readiness", async () => {
   const expected = new Map([
     ["da-no-action-local-copilot", [9223, "local", "script"]],
     ["da-typespec-oauth-without-reference-id", [9225, "dev", "script"]],
+    ["da-typespec-no-action-remote-preview", [9225, "dev", "script"]],
+    ["da-mcp-dcr-copilot", [9223, "dev", "script"]],
+    ["da-mcp-remote-entra-preview", [9223, "dev", "script"]],
+    ["da-api-plugin-from-scratch-ts", [9225, "dev", "script"]],
+    ["da-api-plugin-from-scratch-js-local-copilot", [9223, "local", "script"]],
+    ["general-teams-js-azure-openai-local-copilot", [9223, "local", "script"]],
+    ["general-teams-py-azure-openai-local-copilot", [9223, "local", "script"]],
+    ["basic-cea-js-openai-local-copilot", [9223, "local", "script"]],
+    ["basic-cea-ts-openai-local-copilot", [9223, "local", "script"]],
+    ["rag-customize-js-azure-openai-remote-copilot", [9223, "dev", "script"]],
     ["rag-customize-py-openai-local-copilot", [9223, "local", "code"]],
     ["rag-customize-ts-azure-openai-local-copilot", [9223, "local", "code"]],
     ["rag-customize-ts-azure-openai-remote-copilot", [9223, "dev", "code"]],
@@ -945,6 +955,12 @@ test("VCB-216 / VCB-220: only the DA pilots use the script executor for Copilot 
   const seen = new Set();
   for (const file of [
     "da-typespec-oauth.yml",
+    "da-typespec-no-action.yml",
+    "da-mcp-auth-modes.yml",
+    "da-mcp-server.yml",
+    "da-api-plugin-from-scratch.yml",
+    "general-teams-agent.yml",
+    "basic-custom-engine-agent.yml",
     "custom-copilot-rag-customize.yml",
     "weather-agent.yml",
     "da-no-action.yml",
@@ -986,12 +1002,14 @@ test("VCB-216 / VCB-220: only the DA pilots use the script executor for Copilot 
         steps[i + 1].description,
         /chat open.*visible message input/,
       );
-      assert.ok(
+      assert.equal(
         steps
           .slice(i + 2)
           .some((step) =>
             step.step_id.startsWith("step_sendCopilotMessage_send_"),
           ),
+        caseId !== "da-mcp-remote-entra-preview",
+        caseId,
       );
       seen.add(caseId);
     }
