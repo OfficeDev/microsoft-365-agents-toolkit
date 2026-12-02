@@ -671,6 +671,9 @@ and `da-typespec-oauth-without-reference-id`) run Add/Open as `agent: script` wi
 `tool: python`. They pass the debug port and built manifest path to the checked-in
 `components/browser/copilot/add-if-offered.py` as separate string arguments.
 RAG and Weather still use the same helper through their legacy `agent: code` sample.
+While the document has no body the helper waits; unrelated SVG controls are not
+click targets. An inspection failure reports the CDP error code or the JavaScript
+exception type and location, without logging page content, URLs or browser stacks.
 
 Each host `send-message.json.tpl` accepts `instanceSuffix` and `message`. It asserts the host's
 message input, clicks the recorded input control, types the message, and presses Enter exactly once.
