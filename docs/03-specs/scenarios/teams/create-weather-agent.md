@@ -12,6 +12,7 @@
 | SCN-CREATE-WEATHER-04 | L1 | scenario | per-PR | InMemoryRuntime | Inspect the weather agent descriptor. | The descriptor exposes TypeScript and JavaScript only. |
 | SCN-CREATE-WEATHER-05 | L1 | scenario | per-PR | InMemoryRuntime | Run the scaffold pipeline. | The only pipeline step is `require-empty-target`. |
 | SCN-CREATE-WEATHER-06 | L1 | scenario | per-PR | InMemoryRuntime | Scaffold into a target that already contains a file. | The scaffold fails with `REQUIRE_EMPTY_TARGET` before writing files. |
+| SCN-CREATE-WEATHER-08 | L1 | compatibility | per-PR | Template rendering | Generate a TypeScript or JavaScript Weather Agent with Azure OpenAI from either template generation. | Both the Azure deployment and the chat request's `model` use `AZURE_OPENAI_DEPLOYMENT_NAME` at runtime. |
 
 ## Flow
 

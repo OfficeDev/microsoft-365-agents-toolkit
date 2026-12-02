@@ -41,6 +41,7 @@ function composeCase({ compileStep, expandedCase, sourcePath }) {
     `scenario_id:${expandedCase.scenarioId}`,
     `template_id:${expandedCase.templateId}`,
     `gate:${expandedCase.gate}`,
+    ...(expandedCase.plainOpenAIEnvironment ? ["app_env:plain_openai"] : []),
     ...expandedCase.featureFlags.map(
       (featureFlag) => `feature_flag:${featureFlag}`,
     ),

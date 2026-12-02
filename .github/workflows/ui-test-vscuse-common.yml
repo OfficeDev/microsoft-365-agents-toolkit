@@ -27,9 +27,8 @@ on:
         type: string
         default: "latest"
       vscuse_version:
-        required: false
         type: string
-        default: "latest"
+        default: "v0.2.67"
       template_version:
         required: false
         type: string
@@ -84,7 +83,26 @@ jobs:
     outputs:
       test-plans: ${{ steps.get-plans.outputs.plans }}
       email-receiver: ${{ steps.set-email.outputs.email_receiver }}
+      runner_tag: ${{ steps.runner.outputs.tag }}
     steps:
+      - name: Select vscuse runner release
+        id: runner
+        shell: bash
+        env:
+          VSCUSE_VERSION: ${{ inputs.vscuse_version }}
+        run: |
+          baseline=0.2.67
+          version=${VSCUSE_VERSION:-$baseline}
+          version=${version#v}
+          if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Use an exact vscuse release (e.g. v$baseline), not latest."
+            exit 1
+          fi
+          if ! printf '%s\n' "$baseline" "$version" | sort -VC; then
+            echo "::error::vscuse v$version is below the supported CI baseline v$baseline (--groups-dir and Azure Vision key authentication)."
+            exit 1
+          fi
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
       - name: Checkout repo
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
@@ -94,7 +112,7 @@ jobs:
           INPUT_EMAIL_RECEIVER: ${{ inputs.email_receiver }}
         run: |
           if [ "${{ github.event_name }}" == "schedule" ] || [ "${{ inputs.schedule_trigger }}" == "true" ]; then
-            echo "email_receiver=zhenjiao@microsoft.com;M365AgentsToolkitEngineerTeam@microsoft.com;teamsfxqa@microsoft.com" >> $GITHUB_OUTPUT
+            echo "email_receiver=M365AgentsToolkitEngineerTeam@microsoft.com" >> $GITHUB_OUTPUT
             echo "Schedule trigger: Using default email receivers"
           elif [ -n "$INPUT_EMAIL_RECEIVER" ]; then
             echo "email_receiver=$INPUT_EMAIL_RECEIVER" >> $GITHUB_OUTPUT
@@ -138,21 +156,26 @@ jobs:
     permissions:
       contents: read
       packages: write
-      id-token: write
       security-events: write
     environment: engineering
 
     env:
       GH_APP_ID: ${{ secrets.GH_APP_ID }}
       GH_APP_PRIVATE_KEY: ${{ secrets.GH_APP_PRIVATE_KEY }}
+      # --- Azure OpenAI used by the TEST CASES (scaffolded projects) -------------
+      # Key-based endpoint; consumed via ${{env:...}} / ${{secret:...}} placeholders in
+      # the plans and forwarded into the container through docker.environment.
       AZURE_OPENAI_ENDPOINT: ${{ vars.TEST_TENANT_AZURE_OPENAI_ENDPOINT }}
       AZURE_OPENAI_API_KEY: ${{ secrets.TEST_TENANT_AZURE_OPENAI_KEY }}
       AZURE_OPENAI_MODEL: ${{ vars.TEST_TENANT_AZURE_OPENAI_MODEL }}
       AZURE_OPENAI_API_VERSION: ${{ vars.TEST_TENANT_AZURE_OPENAI_API_VERSION }}
 
-      # Vision service
-      AZURE_VISION_ENDPOINT: ${{ vars.AZURE_VISION_ENDPOINT }}
-      AZURE_VISION_KEY: ${{ secrets.AZURE_VISION_KEY }}
+      # --- Azure OpenAI + Vision used by VSCUSE ITSELF ---------------------------
+      # APIM keys are scoped to the steps that need them.
+      VSCUSE_AZURE_OPENAI_ENDPOINT: "https://apim-ai-atktest1022.azure-api.net"
+      VSCUSE_AZURE_OPENAI_MODEL: ${{ vars.VSCUSE_TEST_APIM_AZURE_OPENAI_MODEL || 'gpt-4.1' }}
+      VSCUSE_AZURE_OPENAI_API_VERSION: ${{ vars.VSCUSE_TEST_APIM_AZURE_OPENAI_API_VERSION || '2025-04-01-preview' }}
+      VSCUSE_AZURE_VISION_ENDPOINT: "https://apim-ai-atktest1022.azure-api.net/vscuse-vision"
 
       # AZURE AI search
       AZURE_OPENAI_EMBEDDING_DEPLOYMENT_NAME: "text-embedding-ada-002"
@@ -258,7 +281,11 @@ jobs:
         shell: bash
 
       - name: Run download script
-        run: node download-vscuse-python.js "${{ inputs.vscuse_version }}" "${{ github.workspace }}/packages/tests/vscuse/vscode-test-cases"
+        env:
+          RUNNER_TAG: ${{ needs.discover-test-plans.outputs.runner_tag }}
+        run: |
+          : "${RUNNER_TAG:?Missing validated vscuse runner tag}"
+          node download-vscuse-python.js "$RUNNER_TAG" "$GITHUB_WORKSPACE/packages/tests/vscuse/vscode-test-cases"
         shell: bash
         working-directory: .github/actions/setup-vscuse-environment
 
@@ -268,18 +295,27 @@ jobs:
           python -m venv .venv
           source .venv/bin/activate
           WHEEL_FILE=$(ls *.whl | head -n 1)
-          pip install "./$WHEEL_FILE"
+          pip install "./$WHEEL_FILE" "azure-ai-vision-imageanalysis==1.0.0"
         shell: bash
 
       - name: Verify Azure Configuration
+        env:
+          VSCUSE_FOUNDRY_APIM_KEY: ${{ secrets.VSCUSE_TEST_APIM_AZURE_OPENAI_KEY }}
+          VSCUSE_VISION_APIM_KEY: ${{ secrets.VSCUSE_VISION_APIM_KEY }}
+          VSCUSE_REPORT_APIM_KEY: ${{ secrets.VSCUSE_REPORT_APIM_KEY }}
         run: |
           echo "Verifying Azure configuration..."
-          if [ -z "$AZURE_OPENAI_ENDPOINT" ] || [ -z "$AZURE_OPENAI_API_KEY" ]; then
-            echo "❌ Azure OpenAI configuration missing"
+          if [ -z "$VSCUSE_FOUNDRY_APIM_KEY" ] || [ -z "$VSCUSE_VISION_APIM_KEY" ] || [ -z "$VSCUSE_REPORT_APIM_KEY" ]; then
+            echo "::error::APIM requires VSCUSE_TEST_APIM_AZURE_OPENAI_KEY, VSCUSE_VISION_APIM_KEY, and VSCUSE_REPORT_APIM_KEY"
             exit 1
-          else
-            echo "✅ Azure OpenAI configured"
           fi
+          echo "✅ vscuse APIM Foundry, Vision, and report keys configured"
+
+          if [ "$AZURE_OPENAI_ENDPOINT" != "$VSCUSE_AZURE_OPENAI_ENDPOINT" ] || [ -z "$AZURE_OPENAI_API_KEY" ]; then
+            echo "::error::Set TEST_TENANT_AZURE_OPENAI_ENDPOINT to the APIM root (no trailing slash) and TEST_TENANT_AZURE_OPENAI_KEY to the template APIM subscription key."
+            exit 1
+          fi
+
           if [ -n "$AZURE_CLIENT_ID" ] && [ -n "$AZURE_CLIENT_SECRET" ] && [ -n "$AZURE_TENANT_ID" ]; then
             echo "✅ Azure Service Principal configured - M365 Toolkit authentication enabled"
           else
@@ -340,6 +376,27 @@ jobs:
             echo "TEMPLATE_VERSION not provided; TEMPLATE_VERSION won't be added to config.yaml"
           fi
 
+      - name: Configure vscuse APIM clients
+        working-directory: packages/tests/vscuse/vscode-test-cases
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const { parseDocument } = require("yaml");
+          const configPath = "config.yaml";
+          const config = parseDocument(fs.readFileSync(configPath, "utf8"));
+          if (config.errors.length) {
+            throw new Error(`Invalid vscuse config: ${config.errors[0].message}`);
+          }
+          for (const [section, apiKey] of [
+            ["azure_openai", "${VSCUSE_FOUNDRY_APIM_KEY}"],
+            ["azure_vision", "${VSCUSE_VISION_APIM_KEY}"],
+          ]) {
+            config.setIn([section, "use_azure_credential"], false);
+            config.setIn([section, "api_key"], apiKey);
+          }
+          fs.writeFileSync(configPath, config.toString());
+          NODE
+
       - name: Prepare isolated MCP authentication fixture
         id: prepare-mcp-auth
         if: ${{ contains(fromJSON('["da-mcp-server--da-mcp-static-entra-copilot","da-mcp-server--da-mcp-dcr-copilot","da-mcp-server--da-mcp-entra-sso-copilot","da-mcp-server--da-mcp-dcr-update-copilot"]'), matrix.test_plan) }}
@@ -368,6 +425,8 @@ jobs:
       - name: Run test
         env:
           TEST_PLAN: ${{ matrix.test_plan }}
+          VSCUSE_FOUNDRY_APIM_KEY: ${{ secrets.VSCUSE_TEST_APIM_AZURE_OPENAI_KEY }}
+          VSCUSE_VISION_APIM_KEY: ${{ secrets.VSCUSE_VISION_APIM_KEY }}
         run: |
           echo "🚀 Running test plan: $TEST_PLAN"
           echo "Using image tag: ${{ inputs.image_tag }}"
@@ -487,37 +546,22 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-      - name: Login to Azure
-        if: always()
-        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2.3.1
-        with:
-          client-id: ${{secrets.DEVOPS_CLIENT_ID}}
-          tenant-id: ${{secrets.DEVOPS_TENANT_ID}}
-          subscription-id: ${{secrets.DEVOPS_SUB_ID}}
-          enable-AzPSSession: true
-
       - name: 🌐Upload files to Azure Blob Storage
         if: always()
         shell: pwsh
         run: |
           $guid = [guid]::NewGuid().ToString()
-          $account = $env:AZURE_STORAGE_ACCOUNT
           $sourcePath = "packages/tests/vscuse/vscode-test-cases/test_report/"
-          $destination = "`content/$guid"
           $storageUrl = "https://storproxy-app-voazuxhhvtgiq.azurewebsites.net/$guid/index.html"
+
+          node "$env:GITHUB_WORKSPACE/.github/scripts/upload-vscuse-report.cjs" "$sourcePath" "$guid"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           Write-Host "🌐Here is the report: $storageUrl"
 
           echo "$storageUrl" > "storage_url-${{ matrix.test_plan }}-${{ github.run_id }}.txt"
-
-          az storage blob upload-batch `
-            --account-name $account `
-            --auth-mode login `
-            --destination $destination `
-            --source "$sourcePath" `
-            --overwrite
         env:
-          AZURE_STORAGE_ACCOUNT: storproxystvoazuxhhvtgiq
+          VSCUSE_REPORT_APIM_KEY: ${{ secrets.VSCUSE_REPORT_APIM_KEY }}
 
       - name: Upload storage URL artifact
         if: always()
@@ -573,7 +617,7 @@ jobs:
     needs: [discover-test-plans, main]
     environment: engineering
     permissions:
-      id-token: write
+      actions: read
       contents: read
     runs-on: ubuntu-latest
     defaults:
@@ -582,13 +626,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-
-      - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2.3.1
-        with:
-          client-id: ${{secrets.DEVOPS_CLIENT_ID}}
-          tenant-id: ${{secrets.DEVOPS_TENANT_ID}}
-          subscription-id: ${{secrets.DEVOPS_SUB_ID}}
-          enable-AzPSSession: true
 
       - name: Download storage URLs
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
@@ -693,49 +730,15 @@ jobs:
         id: list-jobs
         working-directory: packages/tests/vscuse
         env:
-          AZURE_DEVOPS_ORG: "msazure"
-          AZURE_DEVOPS_PROJECT: "Microsoft%20Teams%20Extensibility"
           EMAIL_SUBJECT_SUFFIX: ${{ inputs.email_subject_suffix }}
           FILTER_NO_ERRORS_FOUND: ${{ inputs.filter_no_errors_found }}
         run: |
-          AZURE_DEVOPS_PAT=$(az account get-access-token --resource https://app.vssps.visualstudio.com --query accessToken -o tsv)
           page=1
           jobs="[]"
           echo "Initial jobs: $jobs"
 
           report_map_json_file_path="/tmp/url_mapping.json"
           error_map_json_file_path="/tmp/error_mapping.json"
-
-          query_bugs_by_tag() {
-            local tag="$1"
-            # Escape single quotes for WIQL string literal.
-            local escaped_tag="${tag//\'/\'\'}"
-
-            local wiql_query="{\"query\": \"SELECT [System.Id], [System.Title], [System.State] FROM WorkItems WHERE [System.WorkItemType] = 'Bug' AND [System.State] IN ('Active','New','Committed') AND [System.Tags] CONTAINS '${escaped_tag}'\"}"
-
-            local http_code
-            local response
-            response=$(curl -s -w "\n%{http_code}" -u ":${AZURE_DEVOPS_PAT}" \
-              -H "Content-Type: application/json" \
-              -X POST \
-              "https://dev.azure.com/${AZURE_DEVOPS_ORG}/${AZURE_DEVOPS_PROJECT}/_apis/wit/wiql?api-version=7.0" \
-              -d "$wiql_query")
-
-            http_code=$(echo "$response" | tail -n1)
-            response=$(echo "$response" | sed '$d')
-
-            if [ "$http_code" != "200" ]; then
-              echo "HTTP_ERROR:$http_code"
-              return 1
-            fi
-
-            if ! echo "$response" | jq empty 2>/dev/null; then
-              echo "HTTP_ERROR:INVALID_JSON"
-              return 1
-            fi
-
-            echo "$response"
-          }
 
           while :
           do
@@ -763,7 +766,7 @@ jobs:
           total_jobs=$(echo "$jobs" | jq 'length')
           echo "Total jobs fetched across all pages: $total_jobs"
 
-          cases=$(echo "$jobs" | jq -r '[.[] | select(.name | contains("Case-")) | .name] | unique | .[]')
+          cases=$(echo "$jobs" | jq -r '[.[].name | select(test("(^|/\\s*)Case-[^/]+$"))] | unique | .[]')
           echo "Extracted case names: $cases"
 
           passed=0
@@ -784,17 +787,16 @@ jobs:
               continue
             fi
 
-            name=$(echo "$case" | awk -F '|' '{print $1}')
-            case_id=$(echo "$name" | awk -F '-' '{print $2}')
+            # GitHub prefixes job names from reusable workflows with "<caller> / ".
+            case_job=${case##*/}
+            case_id=${case_job#*Case-}
 
-            title="Unknown Test Case Title"
             work_item_url="N/A"
             owner="N/A"
 
             plan_file="./vscode-test-cases/plans/${case_id}.json"
             if [ -f "$plan_file" ]; then
-              title=$(jq -r '.plan_metadata.name // "Unknown Test Case Title"' "$plan_file")
-              owner=$(jq -r '.plan_metadata.description.owner // "N/A"' "$plan_file")
+              owner=$(jq -r '(.plan_metadata.description.owner // "N/A") | @html' "$plan_file")
 
               workitem=$(jq -r '.plan_metadata.description.workitem // ""' "$plan_file")
               if [ -n "$workitem" ] && [ "$workitem" != "null" ]; then
@@ -813,11 +815,9 @@ jobs:
                 if [ -n "$work_item_links" ]; then
                   work_item_url="$work_item_links"
                 else
-                  work_item_url="$workitem"
+                  work_item_url=$(printf '%s' "$workitem" | jq -Rs '@html')
                 fi
               fi
-            else
-              title=$(echo "$case_id" | tr '_' ' ')
             fi
 
             status=$(echo "$jobs" | jq --arg case "$case" -r '[.[] | select(.name == $case)] | last | .conclusion // "unknown"')
@@ -831,10 +831,7 @@ jobs:
               report_url="<a href=\"$report_url\">Report</a>"
             fi
 
-            error_info=$(jq -r --arg key "$lookup_key" '.[$key]' "$error_map_json_file_path")
-            if [ -z "$error_info" ] || [ "$error_info" = "null" ]; then
-              error_info=""
-            fi
+            error_info=$(jq -r --arg key "$lookup_key" '(.[$key] // "") | @html' "$error_map_json_file_path")
             if [ "$FILTER_NO_ERRORS_FOUND" = "true" ] && [ "$error_info" = "No errors found" ]; then
               error_info=""
             fi
@@ -871,81 +868,10 @@ jobs:
             fi
 
             url=$(echo "$jobs" | jq --arg case "$case" -r '[.[] | select(.name == $case)] | last | .html_url')
-            display_name=$(echo "$name" | sed 's/^Case-//')
+            display_name=$(printf '%s' "$case_id" | jq -Rs '@html')
             url="<a href=\"$url\">$display_name</a>"
 
-            linked_bugs=""
-            if [ "$status" != "success" ]; then
-              bug_response=""
-              bug_ids=""
-              query_error=""
-
-              if [ -z "$AZURE_DEVOPS_PAT" ]; then
-                query_error="⚠️No ADO PAT configured"
-              else
-                # Try multiple case-name variants to avoid missing matches due to
-                # underscore/space/case differences between pipeline case name and ADO tags.
-                case_name_space=$(echo "$case_id" | tr '_' ' ')
-                case_name_hyphen=$(echo "$case_id" | sed 's/_/-/g')
-                candidate_tags=$(printf '%s\n%s\n%s\n%s\n%s' "$display_name" "$case_id" "$title" "$case_name_space" "$case_name_hyphen" | awk 'NF && !seen[$0]++')
-
-                while IFS= read -r candidate_tag; do
-                  if [ -z "$candidate_tag" ]; then
-                    continue
-                  fi
-
-                  current_response=$(query_bugs_by_tag "$candidate_tag" 2>/dev/null)
-                  query_exit_code=$?
-
-                  if [ $query_exit_code -ne 0 ]; then
-                    if [ -z "$query_error" ]; then
-                      if echo "$current_response" | grep -q "^HTTP_ERROR:"; then
-                        error_detail=$(echo "$current_response" | sed 's/^HTTP_ERROR://')
-                        query_error="⚠️ADO API error (HTTP $error_detail)"
-                      else
-                        query_error="⚠️Network issue"
-                      fi
-                    fi
-                    continue
-                  fi
-
-                  api_error=$(echo "$current_response" | jq -r '.message // empty' 2>/dev/null)
-                  if [ -n "$api_error" ]; then
-                    if [ -z "$query_error" ]; then
-                      query_error="⚠️ADO API error"
-                    fi
-                    continue
-                  fi
-
-                  current_ids=$(echo "$current_response" | jq -r '.workItems[]?.id // empty' 2>/dev/null)
-                  if [ -n "$current_ids" ]; then
-                    bug_ids=$(printf '%s\n%s\n' "$bug_ids" "$current_ids")
-                    query_error=""
-                  fi
-                done <<< "$candidate_tags"
-
-                bug_ids=$(echo "$bug_ids" | awk 'NF && !seen[$0]++')
-              fi
-
-              if [ -n "$query_error" ]; then
-                linked_bugs="$query_error"
-              else
-                if [ -n "$bug_ids" ]; then
-                  bug_links=""
-                  for bug_id in $bug_ids; do
-                    if [ -n "$bug_links" ]; then
-                      bug_links="$bug_links, "
-                    fi
-                    bug_links="$bug_links<a href=\"https://dev.azure.com/${AZURE_DEVOPS_ORG}/${AZURE_DEVOPS_PROJECT}/_workitems/edit/$bug_id\">🐞$bug_id</a>"
-                  done
-                  linked_bugs="$bug_links"
-                else
-                  linked_bugs="❌Failed but no bug yet"
-                fi
-              fi
-            fi
-
-            row="<tr style=\"$row_style\"> <td style=\"text-align:left;border:1px solid #d1d5db;padding:8px;\">$url</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$label</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$owner</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$work_item_url</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$linked_bugs</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$duration</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$report_url</td> <td style=\"text-align:left;border:1px solid #d1d5db;padding:8px;\">$error_info</td> </tr>"
+            row="<tr style=\"$row_style\"> <td style=\"text-align:left;border:1px solid #d1d5db;padding:8px;\">$url</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$label</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$owner</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$work_item_url</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$duration</td> <td style=\"text-align:center;border:1px solid #d1d5db;padding:8px;\">$report_url</td> <td style=\"text-align:left;border:1px solid #d1d5db;padding:8px;\">$error_info</td> </tr>"
 
             if [[ "$status" == "success" && $passed -lt $passedlimit ]]; then
               passedlist="$passedlist $row"
@@ -958,7 +884,7 @@ jobs:
           failedlist=$(echo "$failed_rows" | sort | sed 's/^[^|]*|||//')
           lists="$failedlist $passedlist"
 
-          body="<div style=\"font-family:Arial,sans-serif;font-size:14px;color:#111827;\"><a href=\"https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}\">Test report link</a><br/><br/><table style=\"border-collapse:collapse;width:100%;\"><tr><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">CASE</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">STATUS</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">OWNER</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">WORK ITEM</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">LINKED BUG(S)</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">DURATION</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">REPORT</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">Failed Step</th></tr>$lists</table><br/></div>"
+          body="<div style=\"font-family:Arial,sans-serif;font-size:14px;color:#111827;\"><a href=\"https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}\">Test report link</a><br/><br/><table style=\"border-collapse:collapse;width:100%;\"><tr><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">CASE</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">STATUS</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">OWNER</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">WORK ITEM</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">DURATION</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">REPORT</th><th style=\"border:1px solid #d1d5db;padding:8px;background-color:#f3f4f6;\">Failed Step</th></tr>$lists</table><br/></div>"
 
           total=$((passed+failed))
           echo "Total jobs: $total, Passed: $passed, Failed: $failed"
@@ -991,33 +917,19 @@ jobs:
       # shareable report URL. Printed marker "Report Summary URL: <url>" is parsed by
       # pr-vscuse-test.yml to render the link in its PR comment.
       - name: Upload aggregated report to Azure Blob Storage
-        if: always()
+        if: ${{ always() && steps.list-jobs.outcome == 'success' }}
         shell: pwsh
         working-directory: packages/tests/vscuse
         run: |
-          if (-not (Test-Path "email-body.html")) {
-            Write-Host "email-body.html not found; skipping aggregate upload."
-            exit 0
-          }
-
           $guid = [guid]::NewGuid().ToString()
-          $account = $env:AZURE_STORAGE_ACCOUNT
           $summaryUrl = "https://storproxy-app-voazuxhhvtgiq.azurewebsites.net/$guid/index.html"
 
-          Copy-Item "email-body.html" "index.html" -Force
-
-          az storage blob upload `
-            --account-name $account `
-            --auth-mode login `
-            --container-name 'content' `
-            --name "$guid/index.html" `
-            --file "index.html" `
-            --content-type "text/html" `
-            --overwrite
+          node "$env:GITHUB_WORKSPACE/.github/scripts/upload-vscuse-report.cjs" "email-body.html" "$guid"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
           Write-Host "Report Summary URL: $summaryUrl"
         env:
-          AZURE_STORAGE_ACCOUNT: storproxystvoazuxhhvtgiq
+          VSCUSE_REPORT_APIM_KEY: ${{ secrets.VSCUSE_REPORT_APIM_KEY }}
 
       - name: Send E-mail
         uses: ./.github/actions/send-email-report-vscuse

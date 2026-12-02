@@ -5,6 +5,10 @@ name: uitest-vscuse-template
 on:
   workflow_dispatch:
     inputs:
+      template_apim_probe_only:
+        description: "Only verify the five template model routes using the shared CI settings"
+        type: boolean
+        default: false
       test_plan:
         description: "Comma-separated list of test plan to run (e.g. DA_Regenrate_Action, Message_Extension_py_Local_Debug)"
         required: false
@@ -13,10 +17,9 @@ on:
         required: true
         default: "latest"
       vscuse_version:
-        description: "VSCUSE Python package version to use (e.g., 'latest', 'v0.2.47')"
-        required: false
+        description: "Exact vscuse runner release (v0.2.67 or newer)"
         type: string
-        default: "latest"
+        default: "v0.2.67"
       template_version:
         description: "Template version to inject into VSCUSE config.yaml. Version of the template used in the image, e.g. 0.0.0-rc."
         required: false
@@ -42,23 +45,46 @@ permissions:
 # never cancelled); feature/PR branches dispatched by the smoke pipeline are grouped per-branch
 # so a re-dispatch cancels the stale UI-test run.
 concurrency:
-  group: ${{ format('uitest-vscuse-template-{0}', (github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/heads/release/')) && github.run_id || github.ref_name) }}
+  group: ${{ format('uitest-vscuse-template-{0}', (inputs.template_apim_probe_only || github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/heads/release/')) && github.run_id || github.ref_name) }}
   cancel-in-progress: true
 
 jobs:
+  template-apim-probe:
+    name: Verify template APIM routes
+    if: ${{ inputs.template_apim_probe_only }}
+    runs-on: ubuntu-latest
+    environment: engineering
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+      - run: >-
+          python -m pip install --only-binary=:all: openai==1.102.0 httpx==0.28.1
+      - name: Run five SDK probes
+        env:
+          AZURE_OPENAI_ENDPOINT: ${{ vars.TEST_TENANT_AZURE_OPENAI_ENDPOINT }}
+          AZURE_OPENAI_API_KEY: ${{ secrets.TEST_TENANT_AZURE_OPENAI_KEY }}
+        run: python packages/tests/vscuse/check-template-apim.py
+
   run:
+    if: ${{ !inputs.template_apim_probe_only }}
     uses: ./.github/workflows/ui-test-vscuse-common.yml
     secrets: inherit
     permissions:
       contents: write
       packages: write
-      id-token: write
       security-events: write
       actions: write
     with:
       test_plan: ${{ github.event.inputs.test_plan }}
       image_tag: ${{ github.event.inputs.image_tag }}
-      vscuse_version: ${{ github.event.inputs.vscuse_version }}
+      vscuse_version: ${{ inputs.vscuse_version }}
       template_version: ${{ github.event.inputs.template_version }}
       email_receiver: ${{ github.event.inputs.email-receiver }}
       max_retries: ${{ fromJson(github.event.inputs.max_retries || '7') }}
@@ -81,10 +107,11 @@ jobs:
       - name: Trigger UI Test Features Workflow
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VSCUSE_VERSION: ${{ inputs.vscuse_version }}
         run: |
           gh workflow run ui-test-vscuse-features.yml \
             --repo ${{ github.repository }} \
             --ref ${{ github.ref }} \
             -f image_tag=${{ github.event.inputs.image_tag || 'latest' }} \
-            -f vscuse_version=${{ github.event.inputs.vscuse_version || 'latest' }} \
+            -f vscuse_version="$VSCUSE_VERSION" \
             -f schedule_trigger=${{ github.event.inputs.schedule_trigger || 'false' }}

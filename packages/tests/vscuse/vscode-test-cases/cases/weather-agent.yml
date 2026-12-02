@@ -158,7 +158,7 @@ cases:
         scaffold-weather-ts-azure-openai,
         check-weather-ts,
         login-m365,
-        f5-copilot-local,
+        f5-copilot-local-with-agent-card,
         open-agent,
         check-weather-chat,
       ]
@@ -309,7 +309,7 @@ steps:
       - type: file
         path: appPackage/manifest.json
         expect:
-          contains: ['"manifestVersion": "1.30"']
+          contains: ['"manifestVersion": "1.31"']
 
   scaffold-weather-ts-openai:
     type: scaffold
@@ -479,6 +479,13 @@ steps:
     with:
       profile: "(Preview) Debug in Copilot (Chrome)"
       profileSelection: first
+
+  f5-copilot-local-with-agent-card:
+    type: target
+    with:
+      profile: "(Preview) Debug in Copilot (Chrome)"
+      profileSelection: first
+      openAgentCardIfOffered: true
 
   f5-copilot-remote:
     type: target

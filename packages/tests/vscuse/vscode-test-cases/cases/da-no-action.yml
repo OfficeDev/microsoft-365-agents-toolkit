@@ -58,7 +58,7 @@ steps:
       - type: file
         path: appPackage/manifest.json
         expect:
-          contains: ['"manifestVersion": "1.30"', '"declarativeAgents"']
+          contains: ['"manifestVersion": "1.31"', '"declarativeAgents"']
       - type: file
         path: m365agents.yml
         expect:
@@ -90,6 +90,7 @@ steps:
     with:
       profile: "Preview Local in Copilot (Chrome)"
       profileSelection: first
+      openAgentCardIfOffered: true
 
   open-agent:
     type: open

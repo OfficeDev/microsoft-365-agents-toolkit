@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 82,
+    "total_steps": 83,
     "name": "da-no-action-local-copilot",
     "description": {
       "owner": "",
@@ -91,8 +91,9 @@
       "step_browserM365SignIn_submitPassword_cd3660e2b_4_3",
       "step_browserM365SignIn_assertStaySignedIn_cd3660e2b_4_3",
       "step_browserM365SignIn_confirmStaySignedIn_cd3660e2b_4_3",
-      "step_assertReady_assertReady_cd3660e2b_4_4",
-      "step_zoomOut_zoomOut_cd3660e2b_4_5",
+      "step_addAgentIfOffered_cd3660e2b_4_4",
+      "step_assertReady_assertReady_cd3660e2b_4_5",
+      "step_zoomOut_zoomOut_cd3660e2b_4_6",
       "step_sendCopilotMessage_assertInput_cd3660e2b_6_1",
       "step_sendCopilotMessage_focusInput_cd3660e2b_6_1",
       "step_sendCopilotMessage_type_cd3660e2b_6_1",
@@ -854,7 +855,7 @@
       "agent": "code",
       "tool": "",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6ImFwcFBhY2thZ2UvbWFuaWZlc3QuanNvbiIsImV4aXN0cyI6dHJ1ZSwiY29udGFpbnMiOlsiXCJtYW5pZmVzdFZlcnNpb25cIjogXCIxLjMwXCIiLCJcImRlY2xhcmF0aXZlQWdlbnRzXCIiXSwibm90Q29udGFpbnMiOltdfV0=\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
+        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6ImFwcFBhY2thZ2UvbWFuaWZlc3QuanNvbiIsImV4aXN0cyI6dHJ1ZSwiY29udGFpbnMiOlsiXCJtYW5pZmVzdFZlcnNpb25cIjogXCIxLjMxXCIiLCJcImRlY2xhcmF0aXZlQWdlbnRzXCIiXSwibm90Q29udGFpbnMiOltdfV0=\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
       },
       "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; verify its project-relative file assertions, project files are not VS Code .code-workspace files, do not use /workspace, and do not log file contents.",
       "content_refs": [],
@@ -1774,7 +1775,31 @@
       ]
     },
     {
-      "step_id": "step_assertReady_assertReady_cd3660e2b_4_4",
+      "step_id": "step_addAgentIfOffered_cd3660e2b_4_4",
+      "agent": "code",
+      "tool": "",
+      "parameters": {
+        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nprintf '%s' 'aW1wb3J0IGpzb24KaW1wb3J0IHN5cwppbXBvcnQgdGltZQpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKZnJvbSB1cmxsaWIucGFyc2UgaW1wb3J0IHVybHNwbGl0CmZyb20gdXJsbGliLnJlcXVlc3QgaW1wb3J0IHVybG9wZW4KCmZyb20gd2Vic29ja2V0cy5zeW5jLmNsaWVudCBpbXBvcnQgY29ubmVjdAoKCkNPUElMT1RfSE9TVFMgPSB7ImNvcGlsb3QuY2xvdWQubWljcm9zb2Z0IiwgIm0zNjUuY2xvdWQubWljcm9zb2Z0In0KCkNIRUNLID0gciIiIigoYWdlbnROYW1lLCBjbGlja2VkKSA9PiB7CiAgaWYgKGRvY3VtZW50LnZpc2liaWxpdHlTdGF0ZSAhPT0gJ3Zpc2libGUnKSByZXR1cm4gJ3dhaXRpbmcnOwogIGNvbnN0IHZpc2libGUgPSBlbCA9PiBlbC5jaGVja1Zpc2liaWxpdHkoe29wYWNpdHlQcm9wZXJ0eTogdHJ1ZSwgdmlzaWJpbGl0eVByb3BlcnR5OiB0cnVlfSk7CiAgY29uc3QgYWxsID0gKHJvb3QsIHNlbGVjdG9yKSA9PiBbLi4ucm9vdC5xdWVyeVNlbGVjdG9yQWxsKHNlbGVjdG9yKV0uZmlsdGVyKHZpc2libGUpOwogIGlmICgvXGJjaGF0XHMrKD86aXNuWyfigJlddHxpcyBub3QpXHMrYXZhaWxhYmxlXGIvaS50ZXN0KGRvY3VtZW50LmJvZHkuaW5uZXJUZXh0KSkgcmV0dXJuICd1bmF2YWlsYWJsZSc7CiAgaWYgKGFsbChkb2N1bWVudCwgJ1tyb2xlPSJhbGVydGRpYWxvZyJdJykubGVuZ3RoKSByZXR1cm4gJ3dhaXRpbmcnOwogIGNvbnN0IGRpYWxvZ3MgPSBhbGwoZG9jdW1lbnQsICdkaWFsb2csW3JvbGU9ImRpYWxvZyJdJyk7CiAgY29uc3Qgcm9vdHMgPSBkaWFsb2dzLmxlbmd0aCA/IGRpYWxvZ3MgOiBhbGwoZG9jdW1lbnQsICdtYWluLFtyb2xlPSJtYWluIl0nKTsKICBpZiAocm9vdHMubGVuZ3RoICE9PSAxKSByZXR1cm4gJ3dhaXRpbmcnOwogIGNvbnN0IHJvb3QgPSByb290c1swXTsKICBjb25zdCBsYWJlbCA9IGVsID0+IChlbC5nZXRBdHRyaWJ1dGUoJ2FyaWEtbGFiZWwnKSB8fCAnJykudHJpbSgpOwogIGNvbnN0IHRpdGxlID0gZWwgPT4gewogICAgY29uc3QgaWRzID0gKGVsLmdldEF0dHJpYnV0ZSgnYXJpYS1sYWJlbGxlZGJ5JykgfHwgJycpLnRyaW0oKS5zcGxpdCgvXHMrLyk7CiAgICByZXR1cm4gaWRzLm1hcChpZCA9PiBkb2N1bWVudC5nZXRFbGVtZW50QnlJZChpZCk/LnRleHRDb250ZW50LnRyaW0oKSkuZmlsdGVyKEJvb2xlYW4pLmpvaW4oJyAnKTsKICB9OwogIGNvbnN0IGhlYWRpbmdzID0gJ2gxLGgyLGgzLGg0LGg1LGg2LFtyb2xlPSJoZWFkaW5nIl0nOwogIGNvbnN0IHNjb3BlcyA9ICdkaWFsb2csW3JvbGU9ImRpYWxvZyJdLFtyb2xlPSJhbGVydGRpYWxvZyJdLG1haW4sW3JvbGU9Im1haW4iXSxhcnRpY2xlLFtyb2xlPSJhcnRpY2xlIl0sc2VjdGlvbixbcm9sZT0icmVnaW9uIl0nOwogIGNvbnN0IGlkZW50aXR5ID0gc2NvcGUgPT4gewogICAgY29uc3QgbmFtZXMgPSBbbGFiZWwoc2NvcGUpLCB0aXRsZShzY29wZSldLmZpbHRlcihCb29sZWFuKTsKICAgIGNvbnN0IHRpdGxlcyA9IGFsbChzY29wZSwgaGVhZGluZ3MpLmZpbHRlcihoID0+IGguY2xvc2VzdChzY29wZXMpID09PSBzY29wZSk7CiAgICBpZiAodGl0bGVzLmxlbmd0aCkgewogICAgICBjb25zdCBsZXZlbCA9IGggPT4gTnVtYmVyKGguZ2V0QXR0cmlidXRlKCdhcmlhLWxldmVsJykgfHwgaC50YWdOYW1lLnNsaWNlKDEpKSB8fCAyOwogICAgICBjb25zdCBmaXJzdExldmVsID0gTWF0aC5taW4oLi4udGl0bGVzLm1hcChsZXZlbCkpOwogICAgICBjb25zdCBwcmltYXJ5ID0gdGl0bGVzLmZpbHRlcihoID0+IGxldmVsKGgpID09PSBmaXJzdExldmVsKTsKICAgICAgaWYgKHByaW1hcnkubGVuZ3RoICE9PSAxKSByZXR1cm4gZmFsc2U7CiAgICAgIG5hbWVzLnB1c2gocHJpbWFyeVswXS5pbm5lclRleHQudHJpbSgpKTsKICAgIH0KICAgIHJldHVybiBuYW1lcy5sZW5ndGggPyBuYW1lcy5ldmVyeSh2YWx1ZSA9PiB2YWx1ZSA9PT0gYWdlbnROYW1lKSA6IHVuZGVmaW5lZDsKICB9OwogIGlmICghZGlhbG9ncy5sZW5ndGgpIHsKICAgIGNvbnN0IGZpZWxkcyA9IGFsbChyb290LCAndGV4dGFyZWEsW2NvbnRlbnRlZGl0YWJsZT0idHJ1ZSJdLFtyb2xlPSJ0ZXh0Ym94Il0nKTsKICAgIGNvbnN0IGVkaXRvcnMgPSBmaWVsZHMubWFwKGVsID0+ICh7CiAgICAgIGVsLCBuYW1lczogW2xhYmVsKGVsKSwgdGl0bGUoZWwpLCBlbC5nZXRBdHRyaWJ1dGUoJ3BsYWNlaG9sZGVyJyksIGVsLmdldEF0dHJpYnV0ZSgnYXJpYS1wbGFjZWhvbGRlcicpXS5maWx0ZXIoQm9vbGVhbikKICAgIH0pKTsKICAgIGlmIChlZGl0b3JzLnNvbWUoKHtuYW1lc30pID0+IG5hbWVzLmluY2x1ZGVzKCdNZXNzYWdlICcgKyBhZ2VudE5hbWUpIHx8CiAgICAgICAgKG5hbWVzLmluY2x1ZGVzKCdNZXNzYWdlIENvcGlsb3QnKSAmJiBpZGVudGl0eShyb290KSA9PT0gdHJ1ZSkpKSByZXR1cm4gJ2NoYXQnOwogICAgLy8gVW5rbm93biBlZGl0b3JzIG1pZ2h0IGJlIGEgY29tcG9zZXI7IG9ubHkga25vd24gc2VhcmNoIGZpZWxkcyBjYW4gY29leGlzdCB3aXRoIGEgY2FyZC4KICAgIGlmIChlZGl0b3JzLnNvbWUoKHtlbCwgbmFtZXN9KSA9PiAhZWwuY2xvc2VzdCgnc2VhcmNoLFtyb2xlPSJzZWFyY2giXSxbcm9sZT0ic2VhcmNoYm94Il0nKSAmJgogICAgICAgICFuYW1lcy5zb21lKHZhbHVlID0+IC9ec2VhcmNoXGIvaS50ZXN0KHZhbHVlKSkpKSByZXR1cm4gJ3dhaXRpbmcnOwogIH0KICBjb25zdCBjYW5kaWRhdGVzID0gYWxsKHJvb3QsICdidXR0b24sW3JvbGU9ImJ1dHRvbiJdJykuZmlsdGVyKGJ1dHRvbiA9PiB7CiAgICBjb25zdCBhY3Rpb24gPSBidXR0b24uaW5uZXJUZXh0LnRyaW0oKTsKICAgIGlmICghWydBZGQnLCAnT3BlbiddLmluY2x1ZGVzKGFjdGlvbikgfHwgY2xpY2tlZC5pbmNsdWRlcyhhY3Rpb24udG9Mb3dlckNhc2UoKSkgfHwKICAgICAgICBidXR0b24uY2xvc2VzdCgnOmRpc2FibGVkLFthcmlhLWRpc2FibGVkPSJ0cnVlIl0sW2luZXJ0XScpKSByZXR1cm4gZmFsc2U7CiAgICBjb25zdCBzY29wZSA9IGJ1dHRvbi5jbG9zZXN0KHNjb3Blcyk7CiAgICBpZiAoIXNjb3BlIHx8ICFyb290LmNvbnRhaW5zKHNjb3BlKSkgcmV0dXJuIGZhbHNlOwogICAgY29uc3Qgb3duZXIgPSBpZGVudGl0eShzY29wZSk7CiAgICBjb25zdCBhY2Nlc3NpYmxlID0gdGl0bGUoYnV0dG9uKSB8fCBsYWJlbChidXR0b24pOwogICAgaWYgKG93bmVyID09PSBmYWxzZSkgcmV0dXJuIGZhbHNlOwogICAgaWYgKGFjY2Vzc2libGUgIT09IGFjdGlvbiArICcgJyArIGFnZW50TmFtZSkgewogICAgICBpZiAob3duZXIgIT09IHRydWUgfHwgKGFjY2Vzc2libGUgJiYgYWNjZXNzaWJsZSAhPT0gYWN0aW9uKSkgcmV0dXJuIGZhbHNlOwogICAgICAvLyBEbyBub3QgbGV0IGEgZ2VuZXJpYyBidXR0b24gaW5oZXJpdCBhIHBhZ2UgdGl0bGUgYWNyb3NzIGFuIHVucmVsYXRlZCBjYXJkLgogICAgICBjb25zdCBwYXJlbnQgPSBidXR0b24ucGFyZW50RWxlbWVudDsKICAgICAgY29uc3Qgc2libGluZ3MgPSBhbGwocGFyZW50LCAnOnNjb3BlID4gOmlzKCcgKyBoZWFkaW5ncyArICcpJyk7CiAgICAgIGNvbnN0IG5leHRUb1RpdGxlID0gc2libGluZ3MubGVuZ3RoID09PSAxICYmIHNpYmxpbmdzWzBdLmlubmVyVGV4dC50cmltKCkgPT09IGFnZW50TmFtZTsKICAgICAgaWYgKCFuZXh0VG9UaXRsZSAmJiAhKHBhcmVudCA9PT0gc2NvcGUgJiYgW3RpdGxlKHNjb3BlKSwgbGFiZWwoc2NvcGUpXS5pbmNsdWRlcyhhZ2VudE5hbWUpKSkgcmV0dXJuIGZhbHNlOwogICAgfQogICAgY29uc3QgcmVjdCA9IGJ1dHRvbi5nZXRCb3VuZGluZ0NsaWVudFJlY3QoKTsKICAgIHJldHVybiBidXR0b24uY29udGFpbnMoZG9jdW1lbnQuZWxlbWVudEZyb21Qb2ludChyZWN0LnggKyByZWN0LndpZHRoIC8gMiwgcmVjdC55ICsgcmVjdC5oZWlnaHQgLyAyKSk7CiAgfSk7CiAgaWYgKGNhbmRpZGF0ZXMubGVuZ3RoICE9PSAxKSByZXR1cm4gJ3dhaXRpbmcnOwogIGNvbnN0IFtidXR0b25dID0gY2FuZGlkYXRlczsKICBjb25zdCBhY3Rpb24gPSBidXR0b24uaW5uZXJUZXh0LnRyaW0oKS50b0xvd2VyQ2FzZSgpOwogIGJ1dHRvbi5jbGljaygpOwogIHJldHVybiBhY3Rpb247Cn0pIiIiCgoKZGVmIHRyeV9hZGRfb3Jfb3Blbihwb3J0LCBhZ2VudF9uYW1lKToKICAgIGlmIHBvcnQgbm90IGluICg5MjIzLCA5MjI1KToKICAgICAgICByYWlzZSBWYWx1ZUVycm9yKCJVbnN1cHBvcnRlZCBDb3BpbG90IENocm9tZSBkZWJ1ZyBwb3J0IikKICAgIGNsaWNrZWQgPSBbXQogICAgZGVhZGxpbmUgPSB0aW1lLm1vbm90b25pYygpICsgMTUKICAgIHdoaWxlIHRpbWUubW9ub3RvbmljKCkgPCBkZWFkbGluZToKICAgICAgICB3aXRoIHVybG9wZW4oZiJodHRwOi8vMTI3LjAuMC4xOntwb3J0fS9qc29uL2xpc3QiLCB0aW1lb3V0PTMpIGFzIHJlc3BvbnNlOgogICAgICAgICAgICBwYWdlcyA9IFsKICAgICAgICAgICAgICAgIHBhZ2UgZm9yIHBhZ2UgaW4ganNvbi5sb2FkKHJlc3BvbnNlKQogICAgICAgICAgICAgICAgaWYgcGFnZVsidHlwZSJdID09ICJwYWdlIiBhbmQgdXJsc3BsaXQocGFnZVsidXJsIl0pLnNjaGVtZSA9PSAiaHR0cHMiCiAgICAgICAgICAgICAgICBhbmQgdXJsc3BsaXQocGFnZVsidXJsIl0pLmhvc3RuYW1lIGluIENPUElMT1RfSE9TVFMKICAgICAgICAgICAgXQogICAgICAgIGlmIGxlbihwYWdlcykgPT0gMToKICAgICAgICAgICAgcGFnZSA9IHBhZ2VzWzBdCiAgICAgICAgICAgIHdpdGggY29ubmVjdChmIndzOi8vMTI3LjAuMC4xOntwb3J0fS9kZXZ0b29scy9wYWdlL3twYWdlWydpZCddfSIsIG9wZW5fdGltZW91dD0zKSBhcyB3czoKICAgICAgICAgICAgICAgIGV4cHJlc3Npb24gPSAoCiAgICAgICAgICAgICAgICAgICAgIlsnaHR0cHM6Ly9jb3BpbG90LmNsb3VkLm1pY3Jvc29mdCcsJ2h0dHBzOi8vbTM2NS5jbG91ZC5taWNyb3NvZnQnXS5pbmNsdWRlcyhsb2NhdGlvbi5vcmlnaW4pIgogICAgICAgICAgICAgICAgICAgIGYiID8ge0NIRUNLfSh7anNvbi5kdW1wcyhhZ2VudF9uYW1lKX0sIHtqc29uLmR1bXBzKGNsaWNrZWQpfSkgOiAnd2FpdGluZyciCiAgICAgICAgICAgICAgICApCiAgICAgICAgICAgICAgICB3cy5zZW5kKGpzb24uZHVtcHMoeyJpZCI6IDEsICJtZXRob2QiOiAiUnVudGltZS5ldmFsdWF0ZSIsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICJwYXJhbXMiOiB7ImV4cHJlc3Npb24iOiBleHByZXNzaW9uLCAicmV0dXJuQnlWYWx1ZSI6IFRydWV9fSkpCiAgICAgICAgICAgICAgICByZXBseSA9IGpzb24ubG9hZHMod3MucmVjdih0aW1lb3V0PTMpKQogICAgICAgICAgICAgICAgaWYgImVycm9yIiBpbiByZXBseSBvciAiZXhjZXB0aW9uRGV0YWlscyIgaW4gcmVwbHlbInJlc3VsdCJdOgogICAgICAgICAgICAgICAgICAgIHJhaXNlIFJ1bnRpbWVFcnJvcigiQ291bGQgbm90IGluc3BlY3QgdGhlIENvcGlsb3QgcHJldmlldyIpCiAgICAgICAgICAgICAgICBvdXRjb21lID0gcmVwbHlbInJlc3VsdCJdWyJyZXN1bHQiXVsidmFsdWUiXQogICAgICAgICAgICAgICAgaWYgb3V0Y29tZSBpbiAoImFkZCIsICJvcGVuIik6CiAgICAgICAgICAgICAgICAgICAgY2xpY2tlZC5hcHBlbmQob3V0Y29tZSkKICAgICAgICAgICAgICAgICAgICBpZiBvdXRjb21lID09ICJvcGVuIjoKICAgICAgICAgICAgICAgICAgICAgICAgYnJlYWsKICAgICAgICAgICAgICAgICAgICAjIFRoZSB0YXJnZXQgY2FuIG9mZmVyIE9wZW4gb25seSBhZnRlciB0aGUgaW5zdGFsbGF0aW9uIGNvbXBsZXRlcy4KICAgICAgICAgICAgICAgICAgICBkZWFkbGluZSA9IHRpbWUubW9ub3RvbmljKCkgKyAxNQogICAgICAgICAgICAgICAgZWxpZiBvdXRjb21lIGluICgiY2hhdCIsICJ1bmF2YWlsYWJsZSIpOgogICAgICAgICAgICAgICAgICAgIHJldHVybiAiIC0+ICIuam9pbihbKmNsaWNrZWQsIG91dGNvbWVdKQogICAgICAgIHRpbWUuc2xlZXAoMC41KQogICAgcmV0dXJuICIgLT4gIi5qb2luKGNsaWNrZWQpIGlmIGNsaWNrZWQgZWxzZSAibm90IG9mZmVyZWQiCgoKaWYgX19uYW1lX18gPT0gIl9fbWFpbl9fIjoKICAgIG1hbmlmZXN0ID0ganNvbi5sb2FkcyhQYXRoKHN5cy5hcmd2WzJdKS5yZWFkX3RleHQoZW5jb2Rpbmc9InV0Zi04LXNpZyIpKQogICAgbmFtZSA9IG1hbmlmZXN0WyJuYW1lIl1bInNob3J0Il0KICAgIGlmIG5vdCBpc2luc3RhbmNlKG5hbWUsIHN0cikgb3Igbm90IG5hbWUuc3RyaXAoKSBvciAie3siIGluIG5hbWU6CiAgICAgICAgcmFpc2UgVmFsdWVFcnJvcigiRXhwZWN0ZWQgYSByZXNvbHZlZCBhcHAgbWFuaWZlc3Qgc2hvcnQgbmFtZSIpCiAgICBwcmludCgiQ29waWxvdCBvcHRpb25hbCBBZGQvT3BlbjoiLCB0cnlfYWRkX29yX29wZW4oaW50KHN5cy5hcmd2WzFdKSwgbmFtZS5zdHJpcCgpKSkK' | base64 -d | /usr/bin/python3 - '9223' '/home/vscode/AgentsToolkitProjects/${{var:app_name}}/appPackage/build/manifest.local.json'\n```"
+      },
+      "description": "@code execute the supplied bash script exactly as written in the vscuse container. Do not regenerate the encoded script or click by coordinates. It handles Add/Open only if offered for the agent named by the built manifest. Require exit code 0 and the 'Copilot optional Add/Open:' outcome; chat readiness is checked next.",
+      "content_refs": [],
+      "timeout": 40,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_browserM365SignIn_confirmStaySignedIn_cd3660e2b_4_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "host_surface:copilot",
+        "action:add-agent-if-offered",
+        "step_retry_timeout: 0"
+      ]
+    },
+    {
+      "step_id": "step_assertReady_assertReady_cd3660e2b_4_5",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -1784,7 +1809,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_browserM365SignIn_confirmStaySignedIn_cd3660e2b_4_3"
+        "step_addAgentIfOffered_cd3660e2b_4_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1795,7 +1820,7 @@
       ]
     },
     {
-      "step_id": "step_zoomOut_zoomOut_cd3660e2b_4_5",
+      "step_id": "step_zoomOut_zoomOut_cd3660e2b_4_6",
       "agent": "interaction",
       "tool": "keyboard_shortcut",
       "parameters": {
@@ -1807,7 +1832,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertReady_assertReady_cd3660e2b_4_4"
+        "step_assertReady_assertReady_cd3660e2b_4_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1827,7 +1852,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_zoomOut_zoomOut_cd3660e2b_4_5"
+        "step_zoomOut_zoomOut_cd3660e2b_4_6"
       ],
       "preconditions": [],
       "postconditions": [],

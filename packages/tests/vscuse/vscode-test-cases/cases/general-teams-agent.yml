@@ -323,6 +323,7 @@ cases:
   - id: general-teams-py-openai-local-teams
     scenarioId: SCN-CREATE-CUSTOM-COPILOT-BASIC-04
     workItemIds: [27178071]
+    plainOpenAIEnvironment: true
     steps:
       [
         scaffold-general-py-openai,
@@ -409,7 +410,7 @@ steps:
       - type: file
         path: appPackage/manifest.json
         expect:
-          contains: ['"manifestVersion": "1.30"']
+          contains: ['"manifestVersion": "1.31"']
 
   scaffold-general-js-azure-openai:
     type: scaffold

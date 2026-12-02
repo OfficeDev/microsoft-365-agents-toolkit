@@ -1,4 +1,5 @@
 const { createHash } = require("node:crypto");
+const { readFileSync } = require("node:fs");
 const path = require("node:path");
 const { format } = require("node:util");
 
@@ -760,6 +761,7 @@ const targetAdapters = {
     requires: ["login:azure", "login:m365", "provision", "deploy"],
   },
   "Preview in Copilot (Chrome)": {
+    agentCard: { debugPort: "9225", environment: "dev" },
     browserAuthentication: {
       component: "authentication/browser/m365-sign-in.json.tpl",
       credentials: "m365",
@@ -795,6 +797,7 @@ const targetAdapters = {
   // General Teams Agent templates expose the same custom-engine Copilot flow
   // without the preview prefix.
   "Launch Remote in Copilot (Chrome)": {
+    agentCard: { debugPort: "9223", environment: "dev" },
     browserAuthentication: {
       component: "authentication/browser/m365-sign-in.json.tpl",
       credentials: "m365",
@@ -840,6 +843,7 @@ const targetAdapters = {
     requires: ["login:m365"],
   },
   "(Preview) Debug in Copilot (Chrome)": {
+    agentCard: { debugPort: "9223", environment: "local" },
     browserAuthentication: {
       component: "authentication/browser/m365-sign-in.json.tpl",
       credentials: "m365",
@@ -853,6 +857,7 @@ const targetAdapters = {
     requires: ["login:m365"],
   },
   "Preview Local in Copilot (Chrome)": {
+    agentCard: { debugPort: "9223", environment: "local" },
     browserAuthentication: {
       component: "authentication/browser/m365-sign-in.json.tpl",
       credentials: "m365",
@@ -866,6 +871,7 @@ const targetAdapters = {
     requires: ["login:m365"],
   },
   "Debug in Copilot (Chrome)": {
+    agentCard: { debugPort: "9223", environment: "local" },
     browserAuthentication: {
       component: "authentication/browser/m365-sign-in.json.tpl",
       credentials: "m365",
@@ -3580,6 +3586,7 @@ ${mutation}`;
           "profileSelection",
           "runtimeInputs",
           "tenantMismatch",
+          "openAgentCardIfOffered",
         ]),
       )
     ) {
@@ -3608,6 +3615,15 @@ ${mutation}`;
       return failure(
         "VCB_TARGET_PROFILE_UNKNOWN",
         "The launch profile is not supported by the semantic adapter.",
+      );
+    }
+    if (
+      inputs.openAgentCardIfOffered !== undefined &&
+      (inputs.openAgentCardIfOffered !== true || !profile.agentCard)
+    ) {
+      return failure(
+        "VCB_TARGET_INPUT_INVALID",
+        "openAgentCardIfOffered requires true and a supported Copilot Chrome target.",
       );
     }
     if (
@@ -3793,6 +3809,18 @@ ${mutation}`;
       );
       if (error) return error;
     }
+    if (inputs.openAgentCardIfOffered) {
+      error = append(
+        output,
+        render(state, "browser/copilot/add-if-offered.json.tpl", {
+          ...profile.agentCard,
+          scriptBase64: readFileSync(
+            path.join(componentRoot, "browser/copilot/add-if-offered.py"),
+          ).toString("base64"),
+        }),
+      );
+      if (error) return error;
+    }
     error = append(
       output,
       render(state, "browser/assert-ready.json.tpl", {
@@ -3812,6 +3840,7 @@ ${mutation}`;
 
   function compileOpen(state, definition) {
     const destination = definition.with?.destination;
+    const entryState = definition.with?.entryState;
     const activation =
       typeof destination === "string"
         ? state.profile?.open?.[destination]
@@ -3820,6 +3849,17 @@ ${mutation}`;
       return failure(
         "VCB_OPEN_ADAPTER_UNKNOWN",
         "The authored open operation has no compatible target adapter.",
+      );
+    }
+    if (
+      entryState !== undefined &&
+      (entryState !== "fresh-local-app" ||
+        state.profile !== targetAdapters["Debug in Teams (Chrome)"] ||
+        destination !== "chat")
+    ) {
+      return failure(
+        "VCB_OPEN_ADAPTER_UNKNOWN",
+        "The requested entry state is not supported for this target and destination.",
       );
     }
     const output = [];
@@ -3849,10 +3889,16 @@ ${mutation}`;
       // when a bot was scaffolded and for a tab page when a tab was.
       error = append(
         output,
-        render(state, "browser/teams/add-and-open-app.json.tpl", {
-          convergedSubject: activation.subject,
-          destination,
-        }),
+        render(
+          state,
+          entryState === "fresh-local-app"
+            ? "browser/teams/open-fresh-local-app.json.tpl"
+            : "browser/teams/add-and-open-app.json.tpl",
+          {
+            convergedSubject: activation.subject,
+            destination,
+          },
+        ),
       );
       if (error) return error;
       if (activation.adapter === "teams-add-local-page") {

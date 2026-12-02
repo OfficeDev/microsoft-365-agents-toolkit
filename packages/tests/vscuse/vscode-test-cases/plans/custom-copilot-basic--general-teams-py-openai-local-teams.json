@@ -142,7 +142,8 @@
       "case_id:general-teams-py-openai-local-teams",
       "scenario_id:SCN-CREATE-CUSTOM-COPILOT-BASIC-04",
       "template_id:custom-copilot-basic",
-      "gate:pr"
+      "gate:pr",
+      "app_env:plain_openai"
     ]
   },
   "steps": [

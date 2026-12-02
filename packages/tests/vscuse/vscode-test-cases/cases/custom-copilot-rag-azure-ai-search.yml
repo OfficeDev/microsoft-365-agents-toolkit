@@ -78,13 +78,14 @@ cases:
         fill-python-embedding-deployment,
         login-m365,
         f5-teams-local,
-        open-app,
+        open-fresh-local-app,
         check-rag-search-chat,
       ]
 
   - id: rag-azure-ai-search-py-openai-local-teams
     scenarioId: SCN-CREATE-RAG-AZURE-SEARCH-04
     workItemIds: [27454158]
+    plainOpenAIEnvironment: true
     steps:
       [
         scaffold-rag-search-py-openai,
@@ -357,7 +358,7 @@ steps:
       - type: file
         path: appPackage/manifest.json
         expect:
-          contains: ['"manifestVersion": "1.30"']
+          contains: ['"manifestVersion": "1.31"']
 
   scaffold-rag-search-ts-openai:
     type: scaffold
@@ -922,6 +923,13 @@ steps:
     with:
       kind: app
       destination: chat
+
+  open-fresh-local-app:
+    type: open
+    with:
+      kind: app
+      destination: chat
+      entryState: fresh-local-app
 
   check-rag-search-chat:
     type: checks
