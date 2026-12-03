@@ -20,7 +20,7 @@ test("VCB-223: recorded Copilot chat previews handle the card between sign-in an
     [
       "Regular_DA_Add_Action_And_Capability_Remote_Debug",
       "step_d97366c3",
-      "step_28c1030c",
+      "step_regularDaAssertAgentChat",
       "${{var:app_name}}",
       "dev",
       "9225",

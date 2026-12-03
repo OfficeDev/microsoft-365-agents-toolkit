@@ -1619,7 +1619,7 @@
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the Command Palette input box reads >Microsoft 365 Agents: Add Configurations to Support Actions with Authentication in Declarative Agent and the highlighted command listed under it is titled Microsoft 365 Agents: Add Configurations to Support Actions with Authentication in Declarative Agent.",
+      "description": "@assertion the highlighted command in the active VS Code Command Palette has the exact title Microsoft 365 Agents: Add Configurations to Support Actions with Authentication in Declarative Agent. If the highlighted row ends in an ellipsis, its visible title must start with \"Microsoft 365 Agents: Add Configurations to Support Actions\" and all text before the ellipsis must match the command. Do not use the search input or another row as evidence.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,

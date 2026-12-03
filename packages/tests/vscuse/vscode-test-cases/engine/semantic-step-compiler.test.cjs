@@ -3318,6 +3318,111 @@ test("VCB-225: the Regular DA recording guards account and password entry withou
     assert.ok(!(step.tags ?? []).includes("force_run:true"));
 });
 
+test("VCB-226: identify the highlighted OAuth command even when the query and result are clipped", async () => {
+  const result = await compileFixture(
+    "feature-da-no-action-add-action.yml",
+    (text) => text,
+  );
+  assert.equal(result.ok, true);
+  const { steps } = result.value.find(
+    (p) => p.caseId === "feature-da-no-action-oauth-auth-remote-preview",
+  ).plan;
+  const title =
+    "Microsoft 365 Agents: Add Configurations to Support Actions with Authentication in Declarative Agent";
+  const index = steps.findIndex(
+    (s) => s.tool === "type_text" && s.parameters.text === title,
+  );
+  assert.ok(index > 0);
+  const [palette, filter, selection, enter, prompt] = steps.slice(
+    index - 1,
+    index + 4,
+  );
+  assert.match(palette.description, /> character/);
+  assert.deepEqual(filter.depends_on, [palette.step_id]);
+  const prefix = "Microsoft 365 Agents: Add Configurations to Support Actions";
+  const extension = path.join(casesDirectory, "../../../../vscode-extension");
+  const manifest = JSON.parse(
+    await fs.readFile(path.join(extension, "package.json"), "utf8"),
+  );
+  const nls = JSON.parse(
+    await fs.readFile(path.join(extension, "package.nls.json"), "utf8"),
+  );
+  const matchingCommands = manifest.contributes.commands.filter(
+    ({ category, title }) =>
+      `${category}: ${nls[title.slice(1, -1)] ?? title}`.startsWith(prefix),
+  );
+  assert.deepEqual(
+    matchingCommands.map((c) => c.command),
+    ["fx-extension.addAuthAction"],
+  );
+  assert.ok(selection.description.includes(`has the exact title ${title}.`));
+  assert.ok(selection.description.includes(`"${prefix}"`));
+  assert.match(selection.description, /ellipsis/);
+  assert.deepEqual(enter.depends_on, [selection.step_id]);
+  assert.equal(enter.parameters.key, "enter");
+  assert.match(prompt.description, /Import Manifest File/);
+  for (const { plan } of result.value) {
+    for (const [i, step] of plan.steps.entries()) {
+      if (!step.step_id.startsWith("step_executeCommand_assertCommand_"))
+        continue;
+      const command = plan.steps[i - 1].parameters.text;
+      assert.equal(
+        step.description,
+        command === title
+          ? selection.description
+          : `@assertion the Command Palette input box reads >${command} and the highlighted command listed under it is titled ${command}.`,
+        `${plan.plan_metadata.name}: ${command}`,
+      );
+    }
+  }
+});
+
+test("VCB-227: Regular DA sends only after identifying the agent chat and verifying its draft", async () => {
+  const plan = JSON.parse(
+    await fs.readFile(
+      path.join(
+        casesDirectory,
+        "../plans/Regular_DA_Add_Action_And_Capability_Remote_Debug.json",
+      ),
+      "utf8",
+    ),
+  );
+  const order = plan.plan_metadata.execution_order;
+  const tail = order
+    .slice(order.indexOf("step_addAgentIfOffered_regularDaRemote"))
+    .map((id) => plan.steps.find((s) => s.step_id === id));
+  assert.deepEqual(
+    tail.map((s) => [s.agent, s.tool]),
+    [
+      ["script", "python"],
+      ["assertion", ""],
+      ["interaction", "click"],
+      ["assertion", ""],
+      ["interaction", "type_text"],
+      ["assertion", ""],
+      ["interaction", "key_press"],
+      ["assertion", ""],
+    ],
+  );
+  const [, ready, focus, focused, type, draft, send, result] = tail;
+  for (const step of [ready, focused, draft]) {
+    assert.ok(step.description.includes("${{var:app_name}}"));
+    assert.equal(step.continue_on_error, "false");
+  }
+  assert.ok(focus.tags.includes("ocr:true"));
+  assert.match(focused.description, /focused/);
+  assert.equal(type.step_id, "step_28c1030c");
+  assert.ok(draft.description.includes(type.parameters.text));
+  assert.equal(send.step_id, "step_a9ea97c2");
+  assert.equal(send.parameters.key, "enter");
+  assert.match(result.description, /no errors/i);
+  for (const [i, step] of tail.entries()) {
+    if (i === 0) continue;
+    assert.deepEqual(step.depends_on, [tail[i - 1].step_id]);
+    assert.deepEqual(step.preconditions, []);
+  }
+});
+
 test("VCB-84: target profile selection follows the explicit case declaration", async () => {
   const existingApiResult = await compileFixture(
     "da-api-plugin-from-existing-api.yml",

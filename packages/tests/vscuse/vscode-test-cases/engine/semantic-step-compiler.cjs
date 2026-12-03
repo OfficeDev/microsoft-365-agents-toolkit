@@ -929,6 +929,13 @@ function createSuffix(caseId, occurrence, componentIndex) {
   return `c${hash}_${occurrence}_${componentIndex}`;
 }
 
+function commandSelectionSubject(title) {
+  if (title === commandTitles.addApiAuthConfiguration) {
+    return `the highlighted command in the active VS Code Command Palette has the exact title ${title}. If the highlighted row ends in an ellipsis, its visible title must start with "Microsoft 365 Agents: Add Configurations to Support Actions" and all text before the ellipsis must match the command. Do not use the search input or another row as evidence`;
+  }
+  return `the Command Palette input box reads >${title} and the highlighted command listed under it is titled ${title}`;
+}
+
 function createSemanticStepCompiler() {
   const states = new Map();
 
@@ -943,6 +950,9 @@ function createSemanticStepCompiler() {
           state.occurrence,
           state.componentIndex,
         ),
+        ...(relativePath === "command-palette/execute-command.json.tpl" && {
+          selectionSubject: commandSelectionSubject(values.commandTitle),
+        }),
         ...values,
       },
     });
