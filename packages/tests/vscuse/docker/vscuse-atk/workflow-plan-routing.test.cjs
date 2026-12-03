@@ -531,7 +531,36 @@ test("VTR-08: reports stream their original bytes to APIM and preserve report UR
   }
 });
 
-test("VTR-09: APIM uploads fail for missing inputs, oversized files, or a non-201 response", async (context) => {
+test("VTR-08: APIM uploads report files and assets larger than 100 MiB", async (context) => {
+  const {
+    uploadReport,
+  } = require("../../../../../.github/scripts/upload-vscuse-report.cjs");
+  const directory = reportFixture(context);
+  fs.writeFileSync(path.join(directory, "index.html"), "<p>report</p>");
+  const assetPath = path.join(directory, "recording.webm");
+  const size = 100 * 1024 * 1024 + 1;
+  fs.writeFileSync(assetPath, "");
+  fs.truncateSync(assetPath, size);
+
+  const { endpoint, uploads } = await captureUploads(context);
+  const guid = "16efbb47-18da-4baa-8493-20781ef8d664";
+  const options = { endpoint, key: "test-key" };
+  await uploadReport(directory, guid, options);
+  await uploadReport(assetPath, guid, options);
+
+  assert.equal(uploads.length, 3);
+  assert.deepEqual(
+    uploads
+      .filter(({ length }) => length === size)
+      .map(({ url, body }) => [url, body.length]),
+    [
+      [`/vscuse-report-upload/${guid}/recording.webm`, size],
+      [`/vscuse-report-upload/${guid}/index.html`, size],
+    ],
+  );
+});
+
+test("VTR-09: APIM uploads fail for missing inputs or a non-201 response", async (context) => {
   const {
     uploadReport,
   } = require("../../../../../.github/scripts/upload-vscuse-report.cjs");
@@ -546,8 +575,7 @@ test("VTR-09: APIM uploads fail for missing inputs, oversized files, or a non-20
   await assert.rejects(uploadReport(directory, guid, options), /index\.html/);
   const indexPath = path.join(directory, "index.html");
   fs.writeFileSync(indexPath, "");
-  fs.truncateSync(indexPath, 100 * 1024 * 1024 + 1);
-  await assert.rejects(uploadReport(directory, guid, options), /100 MiB/);
+  await assert.rejects(uploadReport(directory, guid, options), /index\.html/);
   assert.equal(uploads.length, 0);
 
   fs.writeFileSync(indexPath, "<p>report</p>");

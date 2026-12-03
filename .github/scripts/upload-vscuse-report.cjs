@@ -3,7 +3,6 @@ const path = require("node:path");
 
 const apimUploadEndpoint =
   "https://apim-ai-atktest1022.azure-api.net/vscuse-report-upload";
-const maxFileBytes = 100 * 1024 * 1024;
 const contentTypes = {
   ".css": "text/css",
   ".gif": "image/gif",
@@ -59,12 +58,6 @@ async function uploadReport(
   ) {
     throw new Error("Report has no nonempty index.html.");
   }
-  for (const { blobPath, size } of files) {
-    if (size > maxFileBytes) {
-      throw new Error(`Report file exceeds 100 MiB: ${blobPath}`);
-    }
-  }
-
   for (const { localPath, blobPath, size } of files) {
     const encodedPath = blobPath.split("/").map(encodeURIComponent).join("/");
     const body = size === 0 ? undefined : fs.createReadStream(localPath);
