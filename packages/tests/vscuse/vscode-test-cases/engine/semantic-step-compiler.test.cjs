@@ -3259,6 +3259,65 @@ test("VCB-164: Chrome target acquires input focus with OCR before account entry"
   );
 });
 
+test("VCB-225: the Regular DA recording guards account and password entry without relying on Next coordinates", async () => {
+  const plan = JSON.parse(
+    await fs.readFile(
+      path.join(
+        casesDirectory,
+        "../plans/Regular_DA_Add_Action_And_Capability_Remote_Debug.json",
+      ),
+      "utf8",
+    ),
+  );
+  const order = plan.plan_metadata.execution_order;
+  const steps = order
+    .slice(order.indexOf("step_21e8ad28") + 1, order.indexOf("step_8af34b7b"))
+    .map((id) => plan.steps.find((s) => s.step_id === id));
+  assert.deepEqual(
+    steps.map((s) => [s.agent, s.tool]),
+    [
+      ["assertion", ""],
+      ["interaction", "click"],
+      ["assertion", ""],
+      ["interaction", "keyboard_shortcut"],
+      ["interaction", "type_text"],
+      ["assertion", ""],
+      ["interaction", "key_press"],
+      ["assertion", ""],
+      ["interaction", "type_text"],
+      ["interaction", "key_press"],
+    ],
+  );
+  const [
+    page,
+    focus,
+    focused,
+    selectAccount,
+    account,
+    entered,
+    next,
+    passwordForm,
+    password,
+    submit,
+  ] = steps;
+  assert.match(page.description, /login\.microsoftonline\.com/);
+  assert.ok(focus.tags.includes("ocr:true"));
+  assert.deepEqual(focus.preconditions, []);
+  assert.match(focused.description, /focused/);
+  assert.equal(selectAccount.parameters.keys, "ctrl+a");
+  assert.deepEqual(selectAccount.depends_on, [focused.step_id]);
+  assert.equal(account.parameters.text, "${{env:M365_ACCOUNT_NAME}}");
+  assert.ok(entered.description.includes(account.parameters.text));
+  assert.equal(next.parameters.key, "enter");
+  assert.deepEqual(next.preconditions, []);
+  assert.ok(passwordForm.description.includes(account.parameters.text));
+  assert.match(passwordForm.description, /focused/);
+  assert.equal(password.parameters.text, "${{secret:M365_ACCOUNT_PASSWORD}}");
+  assert.equal(submit.parameters.key, "enter");
+  for (const step of steps)
+    assert.ok(!(step.tags ?? []).includes("force_run:true"));
+});
+
 test("VCB-84: target profile selection follows the explicit case declaration", async () => {
   const existingApiResult = await compileFixture(
     "da-api-plugin-from-existing-api.yml",
@@ -4642,6 +4701,74 @@ test("VCB-75: a local environment operation writes the variable into the local l
   );
   assert.equal(step.parameters.sample.includes("m365agents.local.yml"), true);
   assert.equal(step.parameters.sample.includes('"envs:"'), true);
+});
+
+test("VCB-224: verify the project environment on disk instead of reading a terminal screenshot", async (t) => {
+  const result = await compileFixture(
+    "feature-da-no-action-add-action.yml",
+    (source) => source,
+  );
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  const plan = result.value.find(
+    ({ caseId }) => caseId === "feature-da-no-action-entra-auth-remote-preview",
+  ).plan;
+  const mutation = plan.steps.filter((s) =>
+    s.tags?.includes("operation:project-environment"),
+  );
+  assert.equal(mutation.length, 1);
+  const [step] = mutation;
+  assert.equal(step.agent, "script");
+  assert.equal(step.tool, "python");
+  assert.equal(step.continue_on_error, "false");
+  assert.deepEqual(step.parameters.args, [
+    "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+    "AGENT_SCOPE",
+    "personal",
+  ]);
+  const project = await fs.mkdtemp(
+    path.join(os.tmpdir(), "vscuse-project-env-"),
+  );
+  t.after(() => fs.rm(project, { recursive: true, force: true }));
+  const envFile = path.join(project, "env", ".env.dev");
+  await fs.mkdir(path.dirname(envFile));
+  const run = (value) =>
+    require("node:child_process").spawnSync(
+      process.platform === "win32" ? "python" : "python3",
+      [
+        path.join(casesDirectory, "..", step.parameters.path),
+        project,
+        step.parameters.args[1],
+        value,
+      ],
+      { encoding: "utf8" },
+    );
+  assert.notEqual(
+    run("personal").status,
+    0,
+    "missing file must not be created",
+  );
+  const valid = "OTHER=one\nAGENT_SCOPE=shared\n# keep me\n";
+  await fs.writeFile(envFile, valid);
+  const applied = run(step.parameters.args[2]);
+  assert.equal(applied.status, 0, applied.stderr);
+  assert.equal(
+    await fs.readFile(envFile, "utf8"),
+    valid.replace("=shared", "='personal'"),
+  );
+  for (const [before, value] of [
+    ["OTHER=one\n", "personal"],
+    [valid + "AGENT_SCOPE=two\n", "personal"],
+    [valid, "sensitive-canary\nEXTRA=x"],
+  ]) {
+    await fs.writeFile(envFile, before);
+    const invalid = run(value);
+    assert.notEqual(invalid.status, 0);
+    assert.doesNotMatch(
+      invalid.stdout + invalid.stderr,
+      /sensitive-canary|VSCUSE_PROJECT_ENVIRONMENT_UPDATED/,
+    );
+    assert.equal(await fs.readFile(envFile, "utf8"), before);
+  }
 });
 
 test("VCB-107: local user environment values update the fixed project file", async () => {

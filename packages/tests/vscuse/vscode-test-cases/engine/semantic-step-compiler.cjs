@@ -88,34 +88,6 @@ const userEnvironmentMutationScriptBase64 = Buffer.from(
   userEnvironmentMutationScript,
   "utf8",
 ).toString("base64");
-const projectEnvironmentMutationScript = String.raw`import os
-from pathlib import Path
-
-project_dir = Path(os.environ["PROJECT_DIR"]).resolve()
-environment_file = project_dir / "env" / ".env.dev"
-if not environment_file.is_file():
-  raise AssertionError("The project environment file must already exist")
-name = os.environ["VARIABLE_NAME"]
-value = os.environ["VARIABLE_VALUE"]
-if not value:
-  raise AssertionError("The variable value resolved to nothing")
-lines = environment_file.read_text(encoding="utf-8").splitlines()
-prefix = name + "="
-matches = [index for index, line in enumerate(lines) if line.startswith(prefix)]
-if len(matches) != 1:
-  raise AssertionError("The project environment variable must already exist exactly once")
-expected = name + "='" + value + "'"
-lines[matches[0]] = expected
-environment_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
-written = [line for line in environment_file.read_text(encoding="utf-8").splitlines() if line.startswith(prefix)]
-if written != [expected]:
-  raise AssertionError("The project environment variable was not written exactly once with its value")
-`;
-const projectEnvironmentMutationScriptBase64 = Buffer.from(
-  projectEnvironmentMutationScript,
-  "utf8",
-).toString("base64");
-
 const armJsonTemplatesMutationScriptBase64 = Buffer.from(
   String.raw`import json
 import os
@@ -1910,7 +1882,6 @@ function createSemanticStepCompiler() {
       const error = append(
         output,
         render(state, "workspace/project-environment-variable.json.tpl", {
-          mutationScriptBase64: projectEnvironmentMutationScriptBase64,
           variableName: name,
           variableValue: variables[name],
         }),

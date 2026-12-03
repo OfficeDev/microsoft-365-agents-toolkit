@@ -9,7 +9,7 @@
       "precondition_retry_interval": 2,
       "step_retry_timeout": 0
     },
-    "total_steps": 30,
+    "total_steps": 35,
     "created_at": "2026-03-23T03:53:37.905332",
     "name": "Feature DA Add Action And Capability Remote Debug",
     "description": {
@@ -43,9 +43,14 @@
       "step_e2f0a16e",
       "step_6a32b09b",
       "step_21e8ad28",
+      "step_regularDaAssertBrowserAccountForm",
       "step_a1b33d3d",
+      "step_regularDaAssertBrowserAccountFocus",
+      "step_regularDaSelectAccountValue",
       "step_c32dea05",
+      "step_regularDaAssertEnteredBrowserAccount",
       "step_196ba700",
+      "step_regularDaAssertBrowserPasswordForm",
       "step_88cddf83",
       "step_731ee5b6",
       "step_8af34b7b",
@@ -526,6 +531,15 @@
       "plan_id": "plan_79bf4b1e"
     },
     {
+      "step_id": "step_regularDaAssertBrowserAccountForm",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion Chrome is on login.microsoftonline.com and shows the Microsoft sign-in page with an email or username input and a Next button.",
+      "depends_on": ["step_21e8ad28"],
+      "tags": ["step_retry_timeout: 180"]
+    },
+    {
       "step_id": "step_a1b33d3d",
       "agent": "interaction",
       "tool": "click",
@@ -534,22 +548,36 @@
         "x": 383,
         "y": 349
       },
-      "description": "Click on the \"Email or phone\" input field in the Microsoft sign-in page to focus and begin entering login credentials.",
+      "description": "Click the \"Email, phone, or Skype\" input (also labelled \"Email or phone\") on the Microsoft sign-in page above Next, not the passkey suggestion.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
-      "depends_on": [],
-      "preconditions": [
-        "dhash:383:349:16:5:001044992b2b2b9b",
-        "dhash:383:349:96:5:363600b2b2449264",
-        "dhash:383:349:0:10:0b28d0d9e7e6dae4"
-      ],
+      "depends_on": ["step_regularDaAssertBrowserAccountForm"],
+      "preconditions": [],
       "postconditions": [],
-      "tags": [],
+      "tags": ["ocr:true"],
       "screenshot": "step_a1b33d3d",
       "created_at": "2026-03-23T07:19:44.215199",
       "plan_id": "plan_79bf4b1e"
+    },
+    {
+      "step_id": "step_regularDaAssertBrowserAccountFocus",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the email or username input is focused on the Microsoft sign-in page in Chrome.",
+      "depends_on": ["step_a1b33d3d"],
+      "tags": ["step_retry_timeout: 60"]
+    },
+    {
+      "step_id": "step_regularDaSelectAccountValue",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": { "keys": "ctrl+a" },
+      "description": "Select any prefilled value in the focused account field before entering the registered account.",
+      "depends_on": ["step_regularDaAssertBrowserAccountFocus"],
+      "tags": []
     },
     {
       "step_id": "step_c32dea05",
@@ -563,10 +591,8 @@
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
-      "depends_on": [],
-      "preconditions": [
-        "dhash:512:384:0:20:1b28f0d9e7c69ee4"
-      ],
+      "depends_on": ["step_regularDaSelectAccountValue"],
+      "preconditions": [],
       "postconditions": [],
       "tags": [],
       "screenshot": "step_c32dea05",
@@ -574,30 +600,42 @@
       "plan_id": "plan_79bf4b1e"
     },
     {
+      "step_id": "step_regularDaAssertEnteredBrowserAccount",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the focused email or username field on the Microsoft sign-in page in Chrome contains the complete account ${{env:M365_ACCOUNT_NAME}}.",
+      "depends_on": ["step_c32dea05"],
+      "tags": ["step_retry_timeout: 60"]
+    },
+    {
       "step_id": "step_196ba700",
       "agent": "interaction",
-      "tool": "click",
+      "tool": "key_press",
       "parameters": {
-        "button": "left",
-        "x": 672,
-        "y": 482
+        "key": "enter"
       },
-      "description": "Click the \"Next\" button on the Microsoft login screen after entering the email address to proceed with the sign-in process.",
+      "description": "Press Enter to submit the verified account on the Microsoft sign-in page.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
-      "depends_on": [],
-      "preconditions": [
-        "dhash:672:482:16:5:0000000000000000",
-        "dhash:672:482:96:5:04006e0e8e6e0004",
-        "dhash:672:482:0:10:1b28f0d9e7e6dae4"
-      ],
+      "depends_on": ["step_regularDaAssertEnteredBrowserAccount"],
+      "preconditions": [],
       "postconditions": [],
       "tags": [],
       "screenshot": "step_196ba700",
       "created_at": "2026-03-23T07:19:44.240465",
       "plan_id": "plan_79bf4b1e"
+    },
+    {
+      "step_id": "step_regularDaAssertBrowserPasswordForm",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion Chrome is on login.microsoftonline.com and the Microsoft sign-in password field for ${{env:M365_ACCOUNT_NAME}} is visible and focused.",
+      "depends_on": ["step_196ba700"],
+      "tags": ["step_retry_timeout: 120"]
     },
     {
       "step_id": "step_88cddf83",
@@ -606,12 +644,12 @@
       "parameters": {
         "text": "${{secret:M365_ACCOUNT_PASSWORD}}"
       },
-      "description": "Type ${{secret:M365_ACCOUNT_PASSWORD}} into the 'Password' input field on the Microsoft sign-in page for the user.",
+      "description": "Enter the registered password in the verified Microsoft sign-in password field.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
-      "depends_on": [],
+      "depends_on": ["step_regularDaAssertBrowserPasswordForm"],
       "preconditions": [],
       "postconditions": [],
       "tags": [],
@@ -622,23 +660,17 @@
     {
       "step_id": "step_731ee5b6",
       "agent": "interaction",
-      "tool": "click",
+      "tool": "key_press",
       "parameters": {
-        "button": "left",
-        "x": 644,
-        "y": 517
+        "key": "enter"
       },
-      "description": "Click the \"Sign in\" button on the Microsoft login page after entering the password, located below the password input field.",
+      "description": "Press Enter to submit the Microsoft sign-in password form.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
-      "depends_on": [],
-      "preconditions": [
-        "dhash:644:517:16:5:2ad91abaaa9a986c",
-        "dhash:644:517:96:5:010035c1c1150001",
-        "dhash:644:517:0:10:1b08f0d9d5e6e6e4"
-      ],
+      "depends_on": ["step_88cddf83"],
+      "preconditions": [],
       "postconditions": [],
       "tags": [],
       "screenshot": "step_731ee5b6",

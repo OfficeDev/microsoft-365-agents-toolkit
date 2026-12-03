@@ -284,7 +284,7 @@ cases:
 ```
 
 V1 step types are `scaffold`, `login`, `provision`, `deploy`, `pythonEnvironment`,
-`localEnvironment`, `playgroundEnvironment`, `localUserEnvironment`, `removeWorkspaceFile`,
+`localEnvironment`, `playgroundEnvironment`, `localUserEnvironment`, `projectEnvironment`, `removeWorkspaceFile`,
 `workflowVersion`, `configureTypeSpecAction`, `addDaSkill`, `share`, `target`, `open`, and `checks`.
 `scaffold` accepts `template` and `answers`; `login`, `provision`, and `target` accept their
 same-named operation input. `deploy` has no semantic input, although current validation ignores an
@@ -299,6 +299,9 @@ Playground launches, which do not consume the local lifecycle's `.localConfigs` 
 `localUserEnvironment` accepts the same closed mapping shape but replaces an existing variable in
 `env/.env.local.user`, so a profile-owned local provision can resolve the value before it writes
 runtime configuration. It accepts no authored path and never creates a missing variable.
+`projectEnvironment.with.variables` updates existing entries in `env/.env.dev`.
+A container script verifies each saved value without printing it. The exit status,
+not the rendering of a success line in a terminal, gates the next step.
 `removeWorkspaceFile` requires exactly one input, `with.path`, and deletes that project-relative
 file after the post-scaffold file check has proven it exists. It exists so a case can observe a
 later operation recreating a file the template ships, which cannot be observed while the scaffolded
@@ -1679,6 +1682,8 @@ external-service reply is not required by this workflow.
 | VCB-221 | L1      | surface/compatibility | PR   | semantic compiler and browser fixture | The ten cases that stopped at the Copilot details card in attempts 2 or 3 of [run 46775214534](https://github.com/OfficeDev/microsoft-365-agents-toolkit/actions/runs/46775214534) run one optional Add/Open script after sign-in and before required chat readiness. Use the actual target's debug port and environment-specific built manifest. Preserve sibling behavior and downstream checks, including the preview-only MCP Entra case.                                                                                                                            |
 | VCB-222 | L1      | compatibility         | PR   | semantic compiler                     | All Copilot Chrome targets, including the local RAG/Weather and remote TypeScript RAG cases, emit one `script`/`python` Add/Open step. A nonzero helper exit fails that step before chat readiness; a successful exit does not replace the required chat assertion.                                                                                                                                                                                                                                                                                                      |
 | VCB-223 | L1      | surface/compatibility | PR   | compiler and recorded plans           | Every local or remote Chrome preview targeting a Copilot agent chat handles that agent's optional card exactly once before requiring chat, without a case opt-in or an account-specific branch. Direct chat needs no click. Other targets, tool consent and reply assertions are unchanged.                                                                                                                                                                                                                                                                              |
+| VCB-224 | L1      | operation-integration | PR   | semantic compiler and filesystem      | `projectEnvironment` uses a checked-in script to update the existing dev environment entry and read it back before continuing. Missing files, missing or duplicate keys, and invalid values fail without a success marker or value disclosure. Terminal layout is not evidence of persistence.                                                                                                                                                                                                                                                                           |
+| VCB-225 | L1      | surface/compatibility | PR   | recorded plan                         | The Regular DA action/capability preview waits for the Microsoft sign-in page, locates and verifies the account input, and submits the verified account with Enter instead of clicking a recorded Next coordinate. Password entry requires the focused password form for that account; sign-in failure is not skipped.                                                                                                                                                                                                                                                   |
 
 On November 4, 2026, the requester explicitly approved retiring the hand-recorded
 Add Skill plan after compiler/parity validation even though trustworthy fresh
