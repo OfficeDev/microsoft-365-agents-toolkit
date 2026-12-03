@@ -3,7 +3,7 @@
     "version": 1,
     "uiSurface": "commandPalette",
     "id": "executeCommand",
-    "parameters": ["instanceSuffix", "commandTitle"]
+    "parameters": ["instanceSuffix", "commandTitle", "selectionSubject"]
   },
   "steps": [
     {
@@ -64,7 +64,7 @@
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the Command Palette input box reads >{{text:commandTitle}} and the highlighted command listed under it is titled {{text:commandTitle}}.",
+      "description": "@assertion {{text:selectionSubject}}.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,

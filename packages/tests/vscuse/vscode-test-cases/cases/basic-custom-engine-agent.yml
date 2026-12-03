@@ -206,7 +206,7 @@ cases:
         use-gpt-4o-mini-ts,
         configure-openai-local,
         login-m365,
-        f5-copilot-local-with-agent-card,
+        f5-copilot-local,
         open-agent,
         check-basic-cea-chat,
       ]
@@ -272,7 +272,7 @@ cases:
         use-gpt-4o-mini-js,
         configure-openai-local,
         login-m365,
-        f5-copilot-local-with-agent-card,
+        f5-copilot-local,
         open-agent,
         check-basic-cea-chat,
       ]
@@ -682,13 +682,6 @@ steps:
     with:
       profile: "(Preview) Debug in Copilot (Chrome)"
       profileSelection: first
-
-  f5-copilot-local-with-agent-card:
-    type: target
-    with:
-      profile: "(Preview) Debug in Copilot (Chrome)"
-      profileSelection: first
-      openAgentCardIfOffered: true
 
   open-app:
     type: open

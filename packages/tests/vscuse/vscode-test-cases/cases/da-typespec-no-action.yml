@@ -66,7 +66,6 @@ steps:
     with:
       profile: "Preview in Copilot (Chrome)"
       profileSelection: second
-      openAgentCardIfOffered: true
 
   open-agent:
     type: open

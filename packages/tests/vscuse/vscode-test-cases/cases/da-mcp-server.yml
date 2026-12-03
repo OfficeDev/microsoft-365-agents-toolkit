@@ -42,7 +42,7 @@ cases:
         check-mcp-entra,
         login-m365,
         provision,
-        f5-copilot-remote-with-agent-card,
+        f5-copilot-remote,
       ]
 
 steps:
@@ -229,13 +229,6 @@ steps:
     with:
       profile: "Preview in Copilot (Chrome)"
       profileSelection: first
-
-  f5-copilot-remote-with-agent-card:
-    type: target
-    with:
-      profile: "Preview in Copilot (Chrome)"
-      profileSelection: first
-      openAgentCardIfOffered: true
 
   open-agent:
     type: open
