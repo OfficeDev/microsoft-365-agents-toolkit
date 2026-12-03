@@ -781,6 +781,7 @@ const targetAdapters = {
   // deployed bot behind it. The declarative-agent preview above needs only
   // provision, because the toolkit uploads the agent definition itself.
   "(Preview) Launch Remote in Copilot (Chrome)": {
+    agentCard: { debugPort: "9223", environment: "dev" },
     browserAuthentication: {
       component: "authentication/browser/m365-sign-in.json.tpl",
       credentials: "m365",
@@ -3808,7 +3809,7 @@ ${mutation}`;
       );
       if (error) return error;
     }
-    if (inputs.openAgentCardIfOffered) {
+    if (profile.host === "copilot") {
       // The MCP template's identically named remote Chrome launch uses 9223, not 9225.
       const agentCard =
         state.template === "da/mcp-server" &&

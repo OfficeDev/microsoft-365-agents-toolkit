@@ -1,8 +1,112 @@
 const assert = require("node:assert/strict");
-const { existsSync, readFileSync } = require("node:fs");
+const { execFileSync } = require("node:child_process");
+const {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const test = require("node:test");
 const { chromium } = require("playwright");
+
+test("VCB-223: recorded Copilot chat previews handle the card between sign-in and the first chat interaction", (t) => {
+  const plans = path.join(__dirname, "../plans");
+  const tmp = mkdtempSync(path.join(os.tmpdir(), "copilot-card-"));
+  t.after(() => rmSync(tmp, { recursive: true, force: true }));
+  for (const [file, signedIn, chat, project, env, port] of [
+    [
+      "Regular_DA_Add_Action_And_Capability_Remote_Debug",
+      "step_d97366c3",
+      "step_28c1030c",
+      "${{var:app_name}}",
+      "dev",
+      "9225",
+    ],
+    [
+      "Sample_Da_Ristorante_Api_Local_Debug",
+      "step_373fa827",
+      "step_5aca54bb",
+      "da-ristorante-api",
+      "local",
+      "9223",
+    ],
+    [
+      "Sample_Da_Ristorante_Api_Remote_Debug",
+      "step_e135b1dd",
+      "step_14ed8d85",
+      "da-ristorante-api",
+      "dev",
+      "9225",
+    ],
+  ]) {
+    const plan = JSON.parse(
+      readFileSync(path.join(plans, `${file}.json`), "utf8"),
+    );
+    const cards = plan.steps.filter((step) =>
+      step.tags.includes("action:add-agent-if-offered"),
+    );
+    assert.equal(cards.length, 1, file);
+    const [card] = cards;
+    const order = plan.plan_metadata.execution_order;
+    const start = order.indexOf(signedIn);
+    assert.deepEqual(
+      order.slice(start, start + 3),
+      [signedIn, card.step_id, chat],
+      file,
+    );
+    assert.equal(card.agent, "script");
+    assert.equal(card.tool, "python");
+    assert.deepEqual(card.parameters, {
+      path: "components/browser/copilot/add-if-offered.py",
+      args: [
+        port,
+        `/home/vscode/AgentsToolkitProjects/${project}/appPackage/build/manifest.${env}.json`,
+      ],
+    });
+    if (project === "da-ristorante-api") {
+      const prepare = plan.steps.find((s) =>
+        s.parameters.path?.endsWith("/prepare-ristorante-launch.py"),
+      );
+      assert.equal(prepare.agent, "script");
+      assert.ok(order.indexOf(prepare.step_id) < start);
+      assert.deepEqual(prepare.parameters.args, [
+        `/home/vscode/AgentsToolkitProjects/${project}/.vscode/launch.json`,
+        env,
+      ]);
+      const launch = path.join(tmp, "launch.json");
+      const configurations = [
+        "Launch App in Teams (Chrome)",
+        "Preview in Copilot (Chrome)",
+      ].map((name) => ({
+        name,
+        type: "chrome",
+        request: "launch",
+        url: "https://www.office.com/chat?auth=2",
+      }));
+      writeFileSync(launch, JSON.stringify({ configurations }));
+      execFileSync(process.platform === "win32" ? "python" : "python3", [
+        path.join(plans, "..", prepare.parameters.path),
+        launch,
+        env,
+      ]);
+      const updated = JSON.parse(readFileSync(launch, "utf8")).configurations;
+      const index = env === "local" ? 0 : 1;
+      assert.ok(
+        updated[index].url.includes(
+          env === "local" ? "${local:agent-hint}" : "${agent-hint}",
+        ),
+      );
+      assert.deepEqual(updated[index].runtimeArgs, [
+        `--remote-debugging-port=${port}`,
+        "--remote-debugging-address=127.0.0.1",
+      ]);
+      assert.equal(updated[1 - index].runtimeArgs, undefined);
+    }
+  }
+});
 
 test("VCB-216: only activate an unambiguous card for the current agent", async (t) => {
   const executablePath = [

@@ -923,89 +923,90 @@ test("VCB-213: local no-action preview checks for Add before requiring chat and 
         ),
       ),
   );
-  for (const { caseId, plan } of result.value) {
-    if (caseId !== "da-no-action-local-copilot")
-      assert.ok(!plan.steps.some(install));
-  }
 });
 
-test("VCB-216 / VCB-220 / VCB-221 / VCB-222: only opted-in Copilot targets handle their own card before chat readiness", async () => {
-  const expected = new Map([
-    ["da-no-action-local-copilot", [9223, "local"]],
-    ["da-typespec-oauth-without-reference-id", [9225, "dev"]],
-    ["da-typespec-no-action-remote-preview", [9225, "dev"]],
-    ["da-mcp-dcr-copilot", [9223, "dev"]],
-    ["da-mcp-remote-entra-preview", [9223, "dev"]],
-    ["da-api-plugin-from-scratch-ts", [9225, "dev"]],
-    ["da-api-plugin-from-scratch-js-local-copilot", [9223, "local"]],
-    ["general-teams-js-azure-openai-local-copilot", [9223, "local"]],
-    ["general-teams-py-azure-openai-local-copilot", [9223, "local"]],
-    ["basic-cea-js-openai-local-copilot", [9223, "local"]],
-    ["basic-cea-ts-openai-local-copilot", [9223, "local"]],
-    ["rag-customize-js-azure-openai-remote-copilot", [9223, "dev"]],
-    ["rag-customize-py-openai-local-copilot", [9223, "local"]],
-    ["rag-customize-ts-azure-openai-local-copilot", [9223, "local"]],
-    ["rag-customize-ts-azure-openai-remote-copilot", [9223, "dev"]],
-    ["weather-ts-azure-openai-local-copilot", [9223, "local"]],
-  ]);
-  const seen = new Set();
-  for (const file of [
-    "da-typespec-oauth.yml",
-    "da-typespec-no-action.yml",
-    "da-mcp-auth-modes.yml",
-    "da-mcp-server.yml",
-    "da-api-plugin-from-scratch.yml",
-    "general-teams-agent.yml",
-    "basic-custom-engine-agent.yml",
-    "custom-copilot-rag-customize.yml",
-    "weather-agent.yml",
-    "da-no-action.yml",
-  ]) {
-    const result = await compileFixture(file, (source) => source);
+test("VCB-216 / VCB-220 / VCB-221 / VCB-222 / VCB-223: every Copilot Chrome target handles its own card before chat readiness", async () => {
+  for (const file of (await fs.readdir(casesDirectory)).filter((name) =>
+    name.endsWith(".yml"),
+  )) {
+    const source = await fs.readFile(path.join(casesDirectory, file), "utf8");
+    const bundle = require("yaml").parse(source);
+    const result = compileInlineSource(source, file);
     assert.ok(result.ok, JSON.stringify(result.diagnostics));
-    for (const { caseId, plan } of result.value) {
+    for (const { caseId, plan, templateId } of result.value) {
       const { steps } = plan;
-      const optional = steps.filter((step) =>
-        step.tags.includes("action:add-agent-if-offered"),
+      const authored = bundle.cases
+        .find((c) => c.id === caseId)
+        .steps.map((key) => bundle.steps[key]);
+      const targets = authored.filter(
+        (step) =>
+          step.type === "target" &&
+          step.with.profile.endsWith("Copilot (Chrome)"),
       );
-      assert.equal(optional.length, expected.has(caseId) ? 1 : 0, caseId);
-      if (!optional.length) continue;
-      const [card] = optional;
-      const [port, environment] = expected.get(caseId);
-      const manifest = `/home/vscode/AgentsToolkitProjects/\${{var:app_name}}/appPackage/build/manifest.${environment}.json`;
-      assert.equal(card.agent, "script", caseId);
-      assert.equal(card.continue_on_error, "false", caseId);
-      assert.equal(card.tool, "python", caseId);
-      assert.deepEqual(card.parameters, {
-        path: "components/browser/copilot/add-if-offered.py",
-        args: [String(port), manifest],
-      });
-      const i = steps.indexOf(card);
-      assert.match(steps[i - 1].step_id, /confirmStaySignedIn/);
-      assert.deepEqual(card.depends_on, [steps[i - 1].step_id]);
-      assert.deepEqual(steps[i + 1].depends_on, [card.step_id]);
-      assert.equal(steps[i + 1].continue_on_error, "false");
-      assert.match(
-        steps[i + 1].description,
-        /chat open.*visible message input/,
+      const cards = steps.filter((step) =>
+        step.tags?.includes("action:add-agent-if-offered"),
       );
-      assert.equal(
-        steps
-          .slice(i + 2)
-          .some((step) =>
-            step.step_id.startsWith("step_sendCopilotMessage_send_"),
-          ),
-        caseId !== "da-mcp-remote-entra-preview",
-        caseId,
-      );
-      seen.add(caseId);
+      assert.equal(cards.length, targets.length, caseId);
+      for (const [index, card] of cards.entries()) {
+        const profile = targets[index].with.profile;
+        const remoteDA = profile === "Preview in Copilot (Chrome)";
+        const port =
+          remoteDA && templateId !== "da/mcp-server" ? "9225" : "9223";
+        const environment =
+          remoteDA || profile.includes("Remote") ? "dev" : "local";
+        assert.equal(card.agent, "script", caseId);
+        assert.equal(card.continue_on_error, "false", caseId);
+        assert.equal(card.tool, "python", caseId);
+        assert.deepEqual(
+          card.parameters,
+          {
+            path: "components/browser/copilot/add-if-offered.py",
+            args: [
+              port,
+              `/home/vscode/AgentsToolkitProjects/\${{var:app_name}}/appPackage/build/manifest.${environment}.json`,
+            ],
+          },
+          caseId,
+        );
+        const i = steps.indexOf(card);
+        assert.match(steps[i - 1].step_id, /confirmStaySignedIn/);
+        assert.deepEqual(card.depends_on, [steps[i - 1].step_id]);
+        assert.deepEqual(steps[i + 1].depends_on, [card.step_id]);
+        assert.equal(steps[i + 1].continue_on_error, "false");
+        assert.match(
+          steps[i + 1].description,
+          /chat open.*visible message input/,
+        );
+        if (
+          authored.some(
+            (step) =>
+              step.type === "checks" &&
+              step.with.some((check) => check.type === "chat"),
+          )
+        ) {
+          assert.ok(
+            steps
+              .slice(i + 2)
+              .some((step) =>
+                step.step_id?.startsWith("step_sendCopilotMessage_send_"),
+              ),
+            caseId,
+          );
+        }
+      }
     }
   }
-  assert.deepEqual(seen, new Set(expected.keys()));
+  const legacyFlag = "\n      openAgentCardIfOffered: true";
+  const localProfile = 'profile: "Preview Local in Copilot (Chrome)"';
+  const implicit = await compileFixture("da-no-action.yml", (source) => source);
+  const explicit = await compileFixture("da-no-action.yml", (source) =>
+    source.replace(localProfile, localProfile + legacyFlag),
+  );
+  assert.deepEqual(explicit, implicit);
   const teams = await compileFixture("da-no-action.yml", (source) =>
     source.replace(
-      'profile: "Preview Local in Copilot (Chrome)"',
-      'profile: "Debug in Teams (Chrome)"',
+      localProfile,
+      'profile: "Debug in Teams (Chrome)"' + legacyFlag,
     ),
   );
   assert.equal(teams.ok, false);

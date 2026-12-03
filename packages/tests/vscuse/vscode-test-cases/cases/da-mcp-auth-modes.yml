@@ -29,7 +29,7 @@ cases:
         configure-dcr,
         login-m365,
         provision,
-        preview-copilot-with-agent-card,
+        preview-copilot,
         open-agent,
         check-whoami-oauth,
         check-probe,
@@ -164,13 +164,6 @@ steps:
     with:
       profile: "Preview in Copilot (Chrome)"
       profileSelection: first
-
-  preview-copilot-with-agent-card:
-    type: target
-    with:
-      profile: "Preview in Copilot (Chrome)"
-      profileSelection: first
-      openAgentCardIfOffered: true
 
   open-agent:
     type: open

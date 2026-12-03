@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 103,
+    "total_steps": 104,
     "name": "da-no-action-remote-preview",
     "description": {
       "owner": "",
@@ -111,8 +111,9 @@
       "step_browserM365SignIn_submitPassword_c60abcc38_5_3",
       "step_browserM365SignIn_assertStaySignedIn_c60abcc38_5_3",
       "step_browserM365SignIn_confirmStaySignedIn_c60abcc38_5_3",
-      "step_assertReady_assertReady_c60abcc38_5_4",
-      "step_zoomOut_zoomOut_c60abcc38_5_5",
+      "step_addAgentIfOffered_c60abcc38_5_4",
+      "step_assertReady_assertReady_c60abcc38_5_5",
+      "step_zoomOut_zoomOut_c60abcc38_5_6",
       "step_sendCopilotMessage_assertInput_c60abcc38_7_1",
       "step_sendCopilotMessage_focusInput_c60abcc38_7_1",
       "step_sendCopilotMessage_type_c60abcc38_7_1",
@@ -2234,7 +2235,35 @@
       ]
     },
     {
-      "step_id": "step_assertReady_assertReady_c60abcc38_5_4",
+      "step_id": "step_addAgentIfOffered_c60abcc38_5_4",
+      "agent": "script",
+      "tool": "python",
+      "parameters": {
+        "path": "components/browser/copilot/add-if-offered.py",
+        "args": [
+          "9225",
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}/appPackage/build/manifest.dev.json"
+        ]
+      },
+      "description": "Handle Add/Open if offered for the agent named by the built manifest. Chat readiness is checked next.",
+      "content_refs": [],
+      "timeout": 40,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_browserM365SignIn_confirmStaySignedIn_c60abcc38_5_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "host_surface:copilot",
+        "action:add-agent-if-offered",
+        "step_retry_timeout: 0"
+      ]
+    },
+    {
+      "step_id": "step_assertReady_assertReady_c60abcc38_5_5",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2244,7 +2273,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_browserM365SignIn_confirmStaySignedIn_c60abcc38_5_3"
+        "step_addAgentIfOffered_c60abcc38_5_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2255,7 +2284,7 @@
       ]
     },
     {
-      "step_id": "step_zoomOut_zoomOut_c60abcc38_5_5",
+      "step_id": "step_zoomOut_zoomOut_c60abcc38_5_6",
       "agent": "interaction",
       "tool": "keyboard_shortcut",
       "parameters": {
@@ -2267,7 +2296,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertReady_assertReady_c60abcc38_5_4"
+        "step_assertReady_assertReady_c60abcc38_5_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2287,7 +2316,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_zoomOut_zoomOut_c60abcc38_5_5"
+        "step_zoomOut_zoomOut_c60abcc38_5_6"
       ],
       "preconditions": [],
       "postconditions": [],
