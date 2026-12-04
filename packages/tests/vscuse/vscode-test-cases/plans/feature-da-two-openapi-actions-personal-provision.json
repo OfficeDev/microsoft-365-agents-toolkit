@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 142,
+    "total_steps": 152,
     "name": "feature-da-two-openapi-actions-personal-provision",
     "description": {
       "owner": "",
@@ -111,16 +111,26 @@
       "step_executeCommand_filter_c73c7cfcf_6_1",
       "step_executeCommand_assertCommand_c73c7cfcf_6_1",
       "step_executeCommand_execute_c73c7cfcf_6_1",
-      "step_setProjectEnvironmentVariable_dismissNotifications_c73c7cfcf_6_2",
-      "step_setProjectEnvironmentVariable_openTerminal_c73c7cfcf_6_2",
-      "step_setProjectEnvironmentVariable_assertTerminal_c73c7cfcf_6_2",
-      "step_setProjectEnvironmentVariable_typeCommand_c73c7cfcf_6_2",
-      "step_setProjectEnvironmentVariable_runCommand_c73c7cfcf_6_2",
-      "step_setProjectEnvironmentVariable_typeValue_c73c7cfcf_6_2",
-      "step_setProjectEnvironmentVariable_submitValue_c73c7cfcf_6_2",
-      "step_setProjectEnvironmentVariable_assertUpdated_c73c7cfcf_6_2",
-      "step_setProjectEnvironmentVariable_closeTerminal_c73c7cfcf_6_2",
-      "step_setProjectEnvironmentVariable_assertClosed_c73c7cfcf_6_2",
+      "step_executeCommand_open_c73c7cfcf_6_2",
+      "step_executeCommand_assertPalette_c73c7cfcf_6_2",
+      "step_executeCommand_filter_c73c7cfcf_6_2",
+      "step_executeCommand_assertCommand_c73c7cfcf_6_2",
+      "step_executeCommand_execute_c73c7cfcf_6_2",
+      "step_executeCommand_open_c73c7cfcf_6_3",
+      "step_executeCommand_assertPalette_c73c7cfcf_6_3",
+      "step_executeCommand_filter_c73c7cfcf_6_3",
+      "step_executeCommand_assertCommand_c73c7cfcf_6_3",
+      "step_executeCommand_execute_c73c7cfcf_6_3",
+      "step_setProjectEnvironmentVariable_dismissNotifications_c73c7cfcf_6_4",
+      "step_setProjectEnvironmentVariable_openTerminal_c73c7cfcf_6_4",
+      "step_setProjectEnvironmentVariable_assertTerminal_c73c7cfcf_6_4",
+      "step_setProjectEnvironmentVariable_typeCommand_c73c7cfcf_6_4",
+      "step_setProjectEnvironmentVariable_runCommand_c73c7cfcf_6_4",
+      "step_setProjectEnvironmentVariable_typeValue_c73c7cfcf_6_4",
+      "step_setProjectEnvironmentVariable_submitValue_c73c7cfcf_6_4",
+      "step_setProjectEnvironmentVariable_assertUpdated_c73c7cfcf_6_4",
+      "step_setProjectEnvironmentVariable_closeTerminal_c73c7cfcf_6_4",
+      "step_setProjectEnvironmentVariable_assertClosed_c73c7cfcf_6_4",
       "step_executeCommand_open_c73c7cfcf_7_1",
       "step_executeCommand_assertPalette_c73c7cfcf_7_1",
       "step_executeCommand_filter_c73c7cfcf_7_1",
@@ -2284,7 +2294,223 @@
       ]
     },
     {
-      "step_id": "step_setProjectEnvironmentVariable_dismissNotifications_c73c7cfcf_6_2",
+      "step_id": "step_executeCommand_open_c73c7cfcf_6_2",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "f1"
+      },
+      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_execute_c73c7cfcf_6_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertPalette_c73c7cfcf_6_2",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_open_c73c7cfcf_6_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_filter_c73c7cfcf_6_2",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Notifications: Show Notifications"
+      },
+      "description": "Type the resolved command title into the active Command Palette.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertPalette_c73c7cfcf_6_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertCommand_c73c7cfcf_6_2",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Command Palette input box reads >Notifications: Show Notifications and the highlighted command listed under it is titled Notifications: Show Notifications.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_filter_c73c7cfcf_6_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_execute_c73c7cfcf_6_2",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to execute the selected Command Palette command.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertCommand_c73c7cfcf_6_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_open_c73c7cfcf_6_3",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "f1"
+      },
+      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_execute_c73c7cfcf_6_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertPalette_c73c7cfcf_6_3",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_open_c73c7cfcf_6_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_filter_c73c7cfcf_6_3",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Notifications: Hide Notifications"
+      },
+      "description": "Type the resolved command title into the active Command Palette.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertPalette_c73c7cfcf_6_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertCommand_c73c7cfcf_6_3",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Command Palette input box reads >Notifications: Hide Notifications and the highlighted command listed under it is titled Notifications: Hide Notifications.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_filter_c73c7cfcf_6_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_execute_c73c7cfcf_6_3",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to execute the selected Command Palette command.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertCommand_c73c7cfcf_6_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_setProjectEnvironmentVariable_dismissNotifications_c73c7cfcf_6_4",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -2296,7 +2522,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_execute_c73c7cfcf_6_1"
+        "step_executeCommand_execute_c73c7cfcf_6_3"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2306,7 +2532,7 @@
       ]
     },
     {
-      "step_id": "step_setProjectEnvironmentVariable_openTerminal_c73c7cfcf_6_2",
+      "step_id": "step_setProjectEnvironmentVariable_openTerminal_c73c7cfcf_6_4",
       "agent": "interaction",
       "tool": "keyboard_shortcut",
       "parameters": {
@@ -2318,7 +2544,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_setProjectEnvironmentVariable_dismissNotifications_c73c7cfcf_6_2"
+        "step_setProjectEnvironmentVariable_dismissNotifications_c73c7cfcf_6_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2328,7 +2554,7 @@
       ]
     },
     {
-      "step_id": "step_setProjectEnvironmentVariable_assertTerminal_c73c7cfcf_6_2",
+      "step_id": "step_setProjectEnvironmentVariable_assertTerminal_c73c7cfcf_6_4",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2338,7 +2564,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_setProjectEnvironmentVariable_openTerminal_c73c7cfcf_6_2"
+        "step_setProjectEnvironmentVariable_openTerminal_c73c7cfcf_6_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2349,7 +2575,7 @@
       ]
     },
     {
-      "step_id": "step_setProjectEnvironmentVariable_typeCommand_c73c7cfcf_6_2",
+      "step_id": "step_setProjectEnvironmentVariable_typeCommand_c73c7cfcf_6_4",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
@@ -2361,7 +2587,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_setProjectEnvironmentVariable_assertTerminal_c73c7cfcf_6_2"
+        "step_setProjectEnvironmentVariable_assertTerminal_c73c7cfcf_6_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2371,7 +2597,7 @@
       ]
     },
     {
-      "step_id": "step_setProjectEnvironmentVariable_runCommand_c73c7cfcf_6_2",
+      "step_id": "step_setProjectEnvironmentVariable_runCommand_c73c7cfcf_6_4",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -2383,7 +2609,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_setProjectEnvironmentVariable_typeCommand_c73c7cfcf_6_2"
+        "step_setProjectEnvironmentVariable_typeCommand_c73c7cfcf_6_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2393,7 +2619,7 @@
       ]
     },
     {
-      "step_id": "step_setProjectEnvironmentVariable_typeValue_c73c7cfcf_6_2",
+      "step_id": "step_setProjectEnvironmentVariable_typeValue_c73c7cfcf_6_4",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
@@ -2405,7 +2631,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_setProjectEnvironmentVariable_runCommand_c73c7cfcf_6_2"
+        "step_setProjectEnvironmentVariable_runCommand_c73c7cfcf_6_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2415,7 +2641,7 @@
       ]
     },
     {
-      "step_id": "step_setProjectEnvironmentVariable_submitValue_c73c7cfcf_6_2",
+      "step_id": "step_setProjectEnvironmentVariable_submitValue_c73c7cfcf_6_4",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -2427,7 +2653,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_setProjectEnvironmentVariable_typeValue_c73c7cfcf_6_2"
+        "step_setProjectEnvironmentVariable_typeValue_c73c7cfcf_6_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2437,7 +2663,7 @@
       ]
     },
     {
-      "step_id": "step_setProjectEnvironmentVariable_assertUpdated_c73c7cfcf_6_2",
+      "step_id": "step_setProjectEnvironmentVariable_assertUpdated_c73c7cfcf_6_4",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2447,7 +2673,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_setProjectEnvironmentVariable_submitValue_c73c7cfcf_6_2"
+        "step_setProjectEnvironmentVariable_submitValue_c73c7cfcf_6_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2458,7 +2684,7 @@
       ]
     },
     {
-      "step_id": "step_setProjectEnvironmentVariable_closeTerminal_c73c7cfcf_6_2",
+      "step_id": "step_setProjectEnvironmentVariable_closeTerminal_c73c7cfcf_6_4",
       "agent": "interaction",
       "tool": "keyboard_shortcut",
       "parameters": {
@@ -2470,7 +2696,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_setProjectEnvironmentVariable_assertUpdated_c73c7cfcf_6_2"
+        "step_setProjectEnvironmentVariable_assertUpdated_c73c7cfcf_6_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2480,7 +2706,7 @@
       ]
     },
     {
-      "step_id": "step_setProjectEnvironmentVariable_assertClosed_c73c7cfcf_6_2",
+      "step_id": "step_setProjectEnvironmentVariable_assertClosed_c73c7cfcf_6_4",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2490,7 +2716,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_setProjectEnvironmentVariable_closeTerminal_c73c7cfcf_6_2"
+        "step_setProjectEnvironmentVariable_closeTerminal_c73c7cfcf_6_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2513,7 +2739,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_setProjectEnvironmentVariable_assertClosed_c73c7cfcf_6_2"
+        "step_setProjectEnvironmentVariable_assertClosed_c73c7cfcf_6_4"
       ],
       "preconditions": [],
       "postconditions": [],
