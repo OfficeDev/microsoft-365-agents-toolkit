@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 158,
+    "total_steps": 159,
     "name": "feature-da-two-openapi-actions-personal-provision",
     "description": {
       "owner": "",
@@ -133,6 +133,7 @@
       "step_setProjectEnvironmentVariable_filterNotifications_c73c7cfcf_6_4",
       "step_setProjectEnvironmentVariable_assertNotificationsCommand_c73c7cfcf_6_4",
       "step_setProjectEnvironmentVariable_focusNotifications_c73c7cfcf_6_4",
+      "step_setProjectEnvironmentVariable_assertNotificationsVisible_c73c7cfcf_6_4",
       "step_setProjectEnvironmentVariable_hideNotifications_c73c7cfcf_6_4",
       "step_setProjectEnvironmentVariable_assertUpdated_c73c7cfcf_6_4",
       "step_setProjectEnvironmentVariable_closeTerminal_c73c7cfcf_6_4",
@@ -2777,19 +2778,42 @@
       ]
     },
     {
-      "step_id": "step_setProjectEnvironmentVariable_hideNotifications_c73c7cfcf_6_4",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "esc"
-      },
-      "description": "Press Escape while Notification Center has focus to hide it and uncover the terminal completion marker.",
+      "step_id": "step_setProjectEnvironmentVariable_assertNotificationsVisible_c73c7cfcf_6_4",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Visual Studio Code Notification Center is visible above the status bar, ready to be closed with the notification bell.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
         "step_setProjectEnvironmentVariable_focusNotifications_c73c7cfcf_6_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:workspace",
+        "operation:project-environment",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_setProjectEnvironmentVariable_hideNotifications_c73c7cfcf_6_4",
+      "agent": "interaction",
+      "tool": "click",
+      "parameters": {
+        "button": "left",
+        "x": 1003,
+        "y": 751
+      },
+      "description": "Click the notification bell at the far right of the VS Code status bar to close the visible Notification Center and uncover the terminal completion marker.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setProjectEnvironmentVariable_assertNotificationsVisible_c73c7cfcf_6_4"
       ],
       "preconditions": [],
       "postconditions": [],

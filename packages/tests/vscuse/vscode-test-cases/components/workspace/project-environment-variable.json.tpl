@@ -7,7 +7,15 @@
       "mutationScriptBase64",
       "variableName",
       "variableValue"
-    ]
+    ],
+    "recording": {
+      "stepId": "step_setProjectEnvironmentVariable_assertUpdated_ccf982c7f_7_1",
+      "screenshot": "screenshot_20261203_175428_160.jpg",
+      "preconditions": [
+        "dhash:1003:751:16:5:26e19da5ada4a4e0",
+        "dhash:1003:751:96:5:20900c003dcccc5d"
+      ]
+    }
   },
   "steps": [
     {
@@ -243,19 +251,42 @@
       "tags": ["component:workspace", "operation:project-environment"]
     },
     {
-      "step_id": "step_setProjectEnvironmentVariable_hideNotifications_{{text:instanceSuffix}}",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "esc"
-      },
-      "description": "Press Escape while Notification Center has focus to hide it and uncover the terminal completion marker.",
+      "step_id": "step_setProjectEnvironmentVariable_assertNotificationsVisible_{{text:instanceSuffix}}",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Visual Studio Code Notification Center is visible above the status bar, ready to be closed with the notification bell.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
         "step_setProjectEnvironmentVariable_focusNotifications_{{text:instanceSuffix}}"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:workspace",
+        "operation:project-environment",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_setProjectEnvironmentVariable_hideNotifications_{{text:instanceSuffix}}",
+      "agent": "interaction",
+      "tool": "click",
+      "parameters": {
+        "button": "left",
+        "x": 1003,
+        "y": 751
+      },
+      "description": "Click the notification bell at the far right of the VS Code status bar to close the visible Notification Center and uncover the terminal completion marker.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setProjectEnvironmentVariable_assertNotificationsVisible_{{text:instanceSuffix}}"
       ],
       "preconditions": [],
       "postconditions": [],
