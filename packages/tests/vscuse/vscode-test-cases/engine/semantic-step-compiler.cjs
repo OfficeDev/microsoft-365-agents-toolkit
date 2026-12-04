@@ -1906,7 +1906,14 @@ function createSemanticStepCompiler() {
     }
     const output = [];
     for (const name of names) {
-      const error = append(
+      let error = append(
+        output,
+        render(state, "command-palette/execute-command.json.tpl", {
+          commandTitle: commandTitles.clearNotifications,
+        }),
+      );
+      if (error) return error;
+      error = append(
         output,
         render(state, "workspace/project-environment-variable.json.tpl", {
           mutationScriptBase64: projectEnvironmentMutationScriptBase64,
