@@ -255,7 +255,7 @@
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the Visual Studio Code Notification Center is visible above the status bar, ready to be closed with the notification bell.",
+      "description": "@assertion the Visual Studio Code Notification Center is visible above the status bar, ready to be hidden through the Command Palette.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -272,21 +272,99 @@
       ]
     },
     {
-      "step_id": "step_setProjectEnvironmentVariable_hideNotifications_{{text:instanceSuffix}}",
+      "step_id": "step_setProjectEnvironmentVariable_openHideNotificationsPalette_{{text:instanceSuffix}}",
       "agent": "interaction",
-      "tool": "click",
+      "tool": "key_press",
       "parameters": {
-        "button": "left",
-        "x": 1003,
-        "y": 751
+        "key": "f1"
       },
-      "description": "Click the notification bell at the far right of the VS Code status bar to close the visible Notification Center and uncover the terminal completion marker.",
+      "description": "Press F1 to open the Command Palette while Notification Center is visible.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
         "step_setProjectEnvironmentVariable_assertNotificationsVisible_{{text:instanceSuffix}}"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": ["component:workspace", "operation:project-environment"]
+    },
+    {
+      "step_id": "step_setProjectEnvironmentVariable_assertHideNotificationsPalette_{{text:instanceSuffix}}",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setProjectEnvironmentVariable_openHideNotificationsPalette_{{text:instanceSuffix}}"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:workspace",
+        "operation:project-environment",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_setProjectEnvironmentVariable_filterHideNotifications_{{text:instanceSuffix}}",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Notifications: Hide Notifications"
+      },
+      "description": "Type Notifications: Hide Notifications into the active Command Palette.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setProjectEnvironmentVariable_assertHideNotificationsPalette_{{text:instanceSuffix}}"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": ["component:workspace", "operation:project-environment"]
+    },
+    {
+      "step_id": "step_setProjectEnvironmentVariable_assertHideNotificationsCommand_{{text:instanceSuffix}}",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Command Palette input box reads >Notifications: Hide Notifications and the highlighted command listed under it is titled Notifications: Hide Notifications.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setProjectEnvironmentVariable_filterHideNotifications_{{text:instanceSuffix}}"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:workspace",
+        "operation:project-environment",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_setProjectEnvironmentVariable_hideNotifications_{{text:instanceSuffix}}",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to execute Notifications: Hide Notifications and uncover the terminal completion marker.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setProjectEnvironmentVariable_assertHideNotificationsCommand_{{text:instanceSuffix}}"
       ],
       "preconditions": [],
       "postconditions": [],
