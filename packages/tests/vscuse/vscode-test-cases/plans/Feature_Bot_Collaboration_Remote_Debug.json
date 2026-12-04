@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 44,
+    "total_steps": 45,
     "created_at": "2026-06-16T00:23:52.020366",
     "name": "Feature Bot Collaboration Remote Debug",
     "description": {
@@ -58,10 +58,11 @@
       "step_5a9d1234",
       "step_4599eaa8",
       "step_5d7fab40",
-      "step_c9488dde",
       "step_4e592564",
       "step_1358ff10",
+      "step_c9488dde",
       "step_3166bb77",
+      "step_assert_admin_password",
       "step_ed20a3e6",
       "step_ec0df1d1",
       "step_3d44cc95",
@@ -840,23 +841,21 @@
     },
     {
       "step_id": "step_c9488dde",
-      "agent": "interaction",
-      "tool": "keyboard_shortcut",
-      "parameters": {
-        "keys": "ctrl+v"
-      },
-      "description": "Paste clipboard content into the \"Email or phone\" input field on the Microsoft sign-in page within Google Chrome.",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the \"Email or phone\" input field on the Microsoft sign-in page contains ${{env:M365_ACCOUNT_ADMIN_ACCOUNT}}.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [],
-      "preconditions": [
-        "dhash:512:384:0:20:1b18e0d0c5e6dae4"
-      ],
+      "preconditions": [],
       "postconditions": [],
-      "tags": [],
-      "screenshot": "step_c9488dde",
+      "tags": [
+        "step_retry_timeout:30"
+      ],
+      "screenshot": null,
       "created_at": "2026-06-16T00:23:52.332673",
       "plan_id": "plan_52912e24"
     },
@@ -867,7 +866,7 @@
       "parameters": {
         "button": "left",
         "x": 453,
-        "y": 373
+        "y": 350
       },
       "description": "Click on the \"Email or phone\" input field in the Microsoft sign-in form on the login.microsoftonline.com page within Google Chrome.",
       "content_refs": [],
@@ -875,11 +874,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [],
-      "preconditions": [
-        "dhash:453:373:16:5:0000000000000000",
-        "dhash:453:373:96:5:8080006060800442",
-        "dhash:453:373:0:10:1b18e0d0c5e6dae4"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": [],
       "screenshot": "step_4e592564",
@@ -899,9 +894,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [],
-      "preconditions": [
-        "dhash:512:384:0:20:1b18e0d8c5e6dae4"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": [],
       "screenshot": "step_1358ff10",
@@ -911,27 +904,40 @@
     {
       "step_id": "step_3166bb77",
       "agent": "interaction",
-      "tool": "click",
+      "tool": "key_press",
       "parameters": {
-        "button": "left",
-        "x": 630,
-        "y": 510
+        "key": "enter"
       },
-      "description": "Click the \"Next\" button on the Microsoft sign-in page, positioned to the right of the \"Back\" button after entering the username ${{env:M365_ACCOUNT_ADMIN_ACCOUNT}} in Google Chrome.",
+      "description": "Press Enter in the focused \"Email or phone\" input to submit ${{env:M365_ACCOUNT_ADMIN_ACCOUNT}} and continue to the Microsoft password page in Google Chrome.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [],
-      "preconditions": [
-        "dhash:630:510:16:5:6225aaca686c976a",
-        "dhash:630:510:96:5:00008eb131060000",
-        "dhash:630:510:0:10:1b18f0d8c5e6dae4"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": [],
       "screenshot": "step_3166bb77",
       "created_at": "2026-06-16T00:23:52.361825",
+      "plan_id": "plan_52912e24"
+    },
+    {
+      "step_id": "step_assert_admin_password",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Microsoft sign-in page shows the \"Enter password\" form for ${{env:M365_ACCOUNT_ADMIN_ACCOUNT}}.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "step_retry_timeout:60"
+      ],
+      "screenshot": null,
       "plan_id": "plan_52912e24"
     },
     {
@@ -947,9 +953,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [],
-      "preconditions": [
-        "dhash:512:384:0:20:1b18e0d8d9f6e6e4"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": [],
       "screenshot": "step_ed20a3e6",
@@ -959,23 +963,17 @@
     {
       "step_id": "step_ec0df1d1",
       "agent": "interaction",
-      "tool": "click",
+      "tool": "key_press",
       "parameters": {
-        "button": "left",
-        "x": 609,
-        "y": 548
+        "key": "enter"
       },
-      "description": "Click the \"Sign in\" button on the Microsoft login page in Google Chrome after entering the password for the account ${{env:M365_ACCOUNT_ADMIN_ACCOUNT}}.",
+      "description": "Press Enter in the focused password input to submit the Microsoft sign-in form for ${{env:M365_ACCOUNT_ADMIN_ACCOUNT}} in Google Chrome.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [],
-      "preconditions": [
-        "dhash:609:548:16:5:1b15160f28264905",
-        "dhash:609:548:96:5:00002a3d2d220000",
-        "dhash:609:548:0:10:1b18e0d8d9f6e6e4"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": [],
       "screenshot": "step_ec0df1d1",
