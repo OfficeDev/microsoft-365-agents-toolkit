@@ -1905,6 +1905,13 @@ function createSemanticStepCompiler() {
       );
     }
     const output = [];
+    const clearingError = append(
+      output,
+      render(state, "command-palette/execute-command.json.tpl", {
+        commandTitle: commandTitles.clearNotifications,
+      }),
+    );
+    if (clearingError) return clearingError;
     for (const name of names) {
       const error = append(
         output,
