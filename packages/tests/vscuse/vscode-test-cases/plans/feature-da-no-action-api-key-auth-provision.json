@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 147,
+    "total_steps": 148,
     "name": "feature-da-no-action-api-key-auth-provision",
     "description": {
       "owner": "",
@@ -118,6 +118,7 @@
       "step_setProjectEnvironmentVariable_runCommand_c6172b2cc_7_2",
       "step_setProjectEnvironmentVariable_typeValue_c6172b2cc_7_2",
       "step_setProjectEnvironmentVariable_submitValue_c6172b2cc_7_2",
+      "step_setProjectEnvironmentVariable_hideNotifications_c6172b2cc_7_2",
       "step_setProjectEnvironmentVariable_assertUpdated_c6172b2cc_7_2",
       "step_setProjectEnvironmentVariable_closeTerminal_c6172b2cc_7_2",
       "step_setProjectEnvironmentVariable_assertClosed_c6172b2cc_7_2",
@@ -2422,6 +2423,28 @@
       ]
     },
     {
+      "step_id": "step_setProjectEnvironmentVariable_hideNotifications_c6172b2cc_7_2",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "esc"
+      },
+      "description": "Press Escape to hide Notification Center before reading the verified integrated terminal output.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setProjectEnvironmentVariable_submitValue_c6172b2cc_7_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:workspace",
+        "operation:project-environment"
+      ]
+    },
+    {
       "step_id": "step_setProjectEnvironmentVariable_assertUpdated_c6172b2cc_7_2",
       "agent": "assertion",
       "tool": "",
@@ -2432,7 +2455,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_setProjectEnvironmentVariable_submitValue_c6172b2cc_7_2"
+        "step_setProjectEnvironmentVariable_hideNotifications_c6172b2cc_7_2"
       ],
       "preconditions": [],
       "postconditions": [],

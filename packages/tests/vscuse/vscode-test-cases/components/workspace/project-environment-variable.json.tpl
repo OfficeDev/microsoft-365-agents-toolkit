@@ -125,6 +125,25 @@
       "tags": ["component:workspace", "operation:project-environment"]
     },
     {
+      "step_id": "step_setProjectEnvironmentVariable_hideNotifications_{{text:instanceSuffix}}",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "esc"
+      },
+      "description": "Press Escape to hide Notification Center before reading the verified integrated terminal output.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setProjectEnvironmentVariable_submitValue_{{text:instanceSuffix}}"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": ["component:workspace", "operation:project-environment"]
+    },
+    {
       "step_id": "step_setProjectEnvironmentVariable_assertUpdated_{{text:instanceSuffix}}",
       "agent": "assertion",
       "tool": "",
@@ -135,7 +154,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_setProjectEnvironmentVariable_submitValue_{{text:instanceSuffix}}"
+        "step_setProjectEnvironmentVariable_hideNotifications_{{text:instanceSuffix}}"
       ],
       "preconditions": [],
       "postconditions": [],
