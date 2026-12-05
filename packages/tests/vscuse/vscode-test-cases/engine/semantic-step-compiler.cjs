@@ -271,6 +271,7 @@ const commandTitles = {
     "Microsoft 365 Agents: Add Configurations to Support Actions with Authentication in Declarative Agent",
   addDaCapability: "Microsoft 365 Agents: Add Capability",
   clearNotifications: "Notifications: Clear All Notifications",
+  hideNotifications: "Notifications: Hide Notifications",
   create: "Microsoft 365 Agents: Create New Agent/App",
   deploy: "Microsoft 365 Agents: Deploy",
   // The toolkit contributes one side bar view per section and VS Code generates
@@ -1913,13 +1914,31 @@ function createSemanticStepCompiler() {
     );
     if (clearingError) return clearingError;
     for (const name of names) {
-      const error = append(
+      let error = append(
         output,
         render(state, "workspace/project-environment-variable.json.tpl", {
           mutationScriptBase64: projectEnvironmentMutationScriptBase64,
           variableName: name,
           variableValue: variables[name],
         }),
+      );
+      if (error) return error;
+      // Hide Notifications is offered only while the center is visible.
+      for (const commandTitle of [
+        commandTitles.notifications,
+        commandTitles.hideNotifications,
+      ]) {
+        error = append(
+          output,
+          render(state, "command-palette/execute-command.json.tpl", {
+            commandTitle,
+          }),
+        );
+        if (error) return error;
+      }
+      error = append(
+        output,
+        render(state, "workspace/project-environment-updated.json.tpl"),
       );
       if (error) return error;
     }
