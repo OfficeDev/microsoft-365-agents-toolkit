@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 130,
+    "total_steps": 150,
     "name": "feature-local-debug-ai-search-without-openai-keys",
     "description": {
       "owner": "",
@@ -94,58 +94,78 @@
       "step_pythonDependencies_restoreFocus_c474953b6_6_4",
       "step_pythonDependencies_confirm_c474953b6_6_4",
       "step_verifyPythonRequirements_c474953b6_6_5",
-      "step_setLocalEnvironmentVariable_c474953b6_7_1",
+      "step_executeCommand_open_c474953b6_7_1",
+      "step_executeCommand_assertPalette_c474953b6_7_1",
+      "step_executeCommand_filter_c474953b6_7_1",
+      "step_executeCommand_assertCommand_c474953b6_7_1",
+      "step_executeCommand_execute_c474953b6_7_1",
+      "step_signInM365_assertOption_c474953b6_7_2",
+      "step_signInM365_selectOption_c474953b6_7_2",
+      "step_signInM365_confirmSignIn_c474953b6_7_2",
+      "step_signInM365_assertAccount_c474953b6_7_2",
+      "step_signInM365_focusAccount_c474953b6_7_2",
+      "step_signInM365_assertFocusedAccount_c474953b6_7_2",
+      "step_signInM365_typeAccount_c474953b6_7_2",
+      "step_signInM365_assertEnteredAccount_c474953b6_7_2",
+      "step_signInM365_next_c474953b6_7_2",
+      "step_signInM365_assertPassword_c474953b6_7_2",
+      "step_signInM365_typePassword_c474953b6_7_2",
+      "step_signInM365_submit_c474953b6_7_2",
+      "step_signInM365_closeBrowser_c474953b6_7_2",
+      "step_signInM365_assertReady_c474953b6_7_2",
       "step_executeCommand_open_c474953b6_8_1",
       "step_executeCommand_assertPalette_c474953b6_8_1",
       "step_executeCommand_filter_c474953b6_8_1",
       "step_executeCommand_assertCommand_c474953b6_8_1",
       "step_executeCommand_execute_c474953b6_8_1",
-      "step_signInM365_assertOption_c474953b6_8_2",
-      "step_signInM365_selectOption_c474953b6_8_2",
-      "step_signInM365_confirmSignIn_c474953b6_8_2",
-      "step_signInM365_assertAccount_c474953b6_8_2",
-      "step_signInM365_focusAccount_c474953b6_8_2",
-      "step_signInM365_assertFocusedAccount_c474953b6_8_2",
-      "step_signInM365_typeAccount_c474953b6_8_2",
-      "step_signInM365_assertEnteredAccount_c474953b6_8_2",
-      "step_signInM365_next_c474953b6_8_2",
-      "step_signInM365_assertPassword_c474953b6_8_2",
-      "step_signInM365_typePassword_c474953b6_8_2",
-      "step_signInM365_submit_c474953b6_8_2",
-      "step_signInM365_closeBrowser_c474953b6_8_2",
-      "step_signInM365_assertReady_c474953b6_8_2",
-      "step_executeCommand_open_c474953b6_9_1",
-      "step_executeCommand_assertPalette_c474953b6_9_1",
-      "step_executeCommand_filter_c474953b6_9_1",
-      "step_executeCommand_assertCommand_c474953b6_9_1",
-      "step_executeCommand_execute_c474953b6_9_1",
-      "step_filterOption_filter_c474953b6_9_2",
-      "step_filterOption_assertOption_c474953b6_9_2",
-      "step_filterOption_confirm_c474953b6_9_2",
-      "step_deferredTextInput_assertQuestion_c474953b6_9_3",
-      "step_deferredTextInput_input_c474953b6_9_3",
-      "step_deferredTextInput_confirm_c474953b6_9_3",
-      "step_deferredTextInput_assertQuestion_c474953b6_9_4",
-      "step_deferredTextInput_input_c474953b6_9_4",
-      "step_deferredTextInput_confirm_c474953b6_9_4",
-      "step_browserM365PasswordSignIn_assertPassword_c474953b6_9_5",
-      "step_browserM365PasswordSignIn_focusPassword_c474953b6_9_5",
-      "step_browserM365PasswordSignIn_enterPassword_c474953b6_9_5",
-      "step_browserM365PasswordSignIn_submitPassword_c474953b6_9_5",
-      "step_browserM365PasswordSignIn_assertStaySignedIn_c474953b6_9_5",
-      "step_browserM365PasswordSignIn_confirmStaySignedIn_c474953b6_9_5",
-      "step_assertReady_assertReady_c474953b6_9_6",
-      "step_addAndOpenApp_assertAdd_c474953b6_10_1",
-      "step_addAndOpenApp_add_c474953b6_10_1",
-      "step_addAndOpenApp_assertAdded_c474953b6_10_1",
-      "step_addAndOpenApp_open_c474953b6_10_1",
-      "step_addAndOpenApp_assertReady_c474953b6_10_1",
-      "step_sendTeamsMessage_assertInput_c474953b6_11_1",
-      "step_sendTeamsMessage_focusInput_c474953b6_11_1",
-      "step_sendTeamsMessage_type_c474953b6_11_1",
-      "step_sendTeamsMessage_send_c474953b6_11_1",
-      "step_assertChatReplied_assert_c474953b6_11_2",
-      "step_assertChatNotContains_assert_c474953b6_11_3"
+      "step_filterOption_filter_c474953b6_8_2",
+      "step_filterOption_assertOption_c474953b6_8_2",
+      "step_filterOption_confirm_c474953b6_8_2",
+      "step_emptyRuntimeKey_assertQuestion_c474953b6_8_3",
+      "step_emptyRuntimeKey_confirm_c474953b6_8_3",
+      "step_emptyRuntimeKey_assertAccepted_c474953b6_8_3",
+      "step_deferredTextInput_assertQuestion_c474953b6_8_4",
+      "step_deferredTextInput_input_c474953b6_8_4",
+      "step_deferredTextInput_confirm_c474953b6_8_4",
+      "step_browserM365PasswordSignIn_assertPassword_c474953b6_8_5",
+      "step_browserM365PasswordSignIn_focusPassword_c474953b6_8_5",
+      "step_browserM365PasswordSignIn_enterPassword_c474953b6_8_5",
+      "step_browserM365PasswordSignIn_submitPassword_c474953b6_8_5",
+      "step_browserM365PasswordSignIn_assertStaySignedIn_c474953b6_8_5",
+      "step_browserM365PasswordSignIn_confirmStaySignedIn_c474953b6_8_5",
+      "step_assertReady_assertReady_c474953b6_8_6",
+      "step_addAndOpenApp_assertAdd_c474953b6_9_1",
+      "step_addAndOpenApp_add_c474953b6_9_1",
+      "step_addAndOpenApp_assertAdded_c474953b6_9_1",
+      "step_addAndOpenApp_open_c474953b6_9_1",
+      "step_addAndOpenApp_assertReady_c474953b6_9_1",
+      "step_sendTeamsMessage_assertInput_c474953b6_10_1",
+      "step_sendTeamsMessage_focusInput_c474953b6_10_1",
+      "step_sendTeamsMessage_type_c474953b6_10_1",
+      "step_sendTeamsMessage_send_c474953b6_10_1",
+      "step_focusAppWorkbench_switch_c474953b6_10_2",
+      "step_focusAppWorkbench_assert_c474953b6_10_2",
+      "step_executeCommand_open_c474953b6_10_3",
+      "step_executeCommand_assertPalette_c474953b6_10_3",
+      "step_executeCommand_filter_c474953b6_10_3",
+      "step_executeCommand_assertCommand_c474953b6_10_3",
+      "step_executeCommand_execute_c474953b6_10_3",
+      "step_executeCommand_open_c474953b6_10_4",
+      "step_executeCommand_assertPalette_c474953b6_10_4",
+      "step_executeCommand_filter_c474953b6_10_4",
+      "step_executeCommand_assertCommand_c474953b6_10_4",
+      "step_executeCommand_execute_c474953b6_10_4",
+      "step_filterOption_filter_c474953b6_10_5",
+      "step_filterOption_assertOption_c474953b6_10_5",
+      "step_filterOption_confirm_c474953b6_10_5",
+      "step_executeCommand_open_c474953b6_10_6",
+      "step_executeCommand_assertPalette_c474953b6_10_6",
+      "step_executeCommand_filter_c474953b6_10_6",
+      "step_executeCommand_assertCommand_c474953b6_10_6",
+      "step_executeCommand_execute_c474953b6_10_6",
+      "step_appTerminal_assertSelected_c474953b6_10_7",
+      "step_appTerminal_waitForRequest_c474953b6_10_7",
+      "step_appTerminal_assertDiagnostic_c474953b6_10_7"
     ],
     "tags": [
       "case_id:feature-local-debug-ai-search-without-openai-keys",
@@ -1860,13 +1880,13 @@
       ]
     },
     {
-      "step_id": "step_setLocalEnvironmentVariable_c474953b6_7_1",
-      "agent": "code",
-      "tool": "",
+      "step_id": "step_executeCommand_open_c474953b6_7_1",
+      "agent": "interaction",
+      "tool": "key_press",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" VARIABLE_NAME=\"OPENAI_BASE_URL\" VARIABLE_VALUE=\"${{env:AZURE_OPENAI_ENDPOINT}}/openai/v1\" python3 - <<'PY'\nimport os\nfrom pathlib import Path\n\nlifecycle = Path(os.environ[\"PROJECT_DIR\"]).resolve() / \"m365agents.local.yml\"\nname = os.environ[\"VARIABLE_NAME\"]\nvalue = os.environ[\"VARIABLE_VALUE\"]\nif not value:\n    raise AssertionError(\"The variable value resolved to nothing\")\nlines = lifecycle.read_text(encoding=\"utf-8\").splitlines()\ntargets = (\"target: ./.localConfigs\", \"target: ./.env\")\ntarget = next((index for index, line in enumerate(lines) if line.strip() in targets), None)\nif target is None:\n    raise AssertionError(\"The local lifecycle writes no runtime environment file\")\nheader = next((index for index in range(target + 1, len(lines)) if lines[index].strip() == \"envs:\"), None)\nif header is None:\n    raise AssertionError(\"The runtime environment file declares no envs mapping\")\nindent = \" \" * (len(lines[header]) - len(lines[header].lstrip()) + 2)\nend = header + 1\nwhile end < len(lines) and lines[end].startswith(indent) and lines[end].strip():\n    end += 1\nkept = [line for line in lines[header + 1 : end] if not line.strip().startswith(name + \":\")]\nlines[header + 1 : end] = kept + [indent + name + \": \" + value]\nlifecycle.write_text(\"\\n\".join(lines) + \"\\n\", encoding=\"utf-8\")\nwritten = [line for line in lifecycle.read_text(encoding=\"utf-8\").splitlines() if line.strip().startswith(name + \":\")]\nif written != [indent + name + \": \" + value]:\n    raise AssertionError(\"The variable was not written exactly once with its value\")\nPY\n```"
+        "key": "f1"
       },
-      "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; set OPENAI_BASE_URL in the envs mapping the local lifecycle writes into the project's runtime environment file to exactly the value the script assigns, do not reinterpret or regenerate the script, do not use /workspace, and do not log that value.",
+      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -1877,9 +1897,427 @@
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:workspace",
-        "operation:local-environment",
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertPalette_c474953b6_7_1",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_open_c474953b6_7_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_filter_c474953b6_7_1",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "View: Show Microsoft 365 Agents Toolkit"
+      },
+      "description": "Type the resolved command title into the active Command Palette.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertPalette_c474953b6_7_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertCommand_c474953b6_7_1",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Command Palette input box reads >View: Show Microsoft 365 Agents Toolkit and the highlighted command listed under it is titled View: Show Microsoft 365 Agents Toolkit.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_filter_c474953b6_7_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_execute_c474953b6_7_1",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to execute the selected Command Palette command.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertCommand_c474953b6_7_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_signInM365_assertOption_c474953b6_7_2",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the ACCOUNTS section of the side bar lists an entry whose label begins with Sign in to Microsoft.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_execute_c474953b6_7_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365",
+        "entry_state:toolkit-side-bar-visible",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_signInM365_selectOption_c474953b6_7_2",
+      "agent": "interaction",
+      "tool": "click",
+      "parameters": {
+        "button": "left",
+        "x": 213,
+        "y": 102
+      },
+      "description": "Click the entry whose label begins with \"Sign in to Microsoft\" in the ACCOUNTS section of the side bar.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365_assertOption_c474953b6_7_2"
+      ],
+      "preconditions": [
+        "dhash:213:102:16:5:9c63d67674d4c718",
+        "dhash:213:102:96:5:8c512758d92c2cce",
+        "dhash:213:102:0:10:92c86223a3622421"
+      ],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365"
+      ]
+    },
+    {
+      "step_id": "step_signInM365_confirmSignIn_c474953b6_7_2",
+      "agent": "interaction",
+      "tool": "click",
+      "parameters": {
+        "button": "left",
+        "x": 762,
+        "y": 97
+      },
+      "description": "Click the \"Sign in\" button within the Microsoft 365 developer sandbox modal.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365_selectOption_c474953b6_7_2"
+      ],
+      "preconditions": [
+        "dhash:762:97:16:5:24b1a72ba9aba343",
+        "dhash:762:97:96:5:0008304b0f344900",
+        "dhash:762:97:0:10:9c68332223232421"
+      ],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365"
+      ]
+    },
+    {
+      "step_id": "step_signInM365_assertAccount_c474953b6_7_2",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Microsoft Sign in page is visible in Chrome with an email or username input and a Next button.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365_confirmSignIn_c474953b6_7_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365",
+        "step_retry_timeout: 60"
+      ]
+    },
+    {
+      "step_id": "step_signInM365_focusAccount_c474953b6_7_2",
+      "agent": "interaction",
+      "tool": "click",
+      "parameters": {
+        "button": "left",
+        "x": 369,
+        "y": 350
+      },
+      "description": "Click the email or username input above the Next button on the Microsoft Sign in page in Chrome, not the Use passkey from another device suggestion.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365_assertAccount_c474953b6_7_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365",
+        "ocr:true"
+      ]
+    },
+    {
+      "step_id": "step_signInM365_assertFocusedAccount_c474953b6_7_2",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Microsoft Sign in page is visible in Chrome with an email or username input that is focused and a Next button; input focus is evidenced by a visible caret, an active underline, or Chrome's \"Use passkey from another device\" suggestion anchored below that input.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365_focusAccount_c474953b6_7_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365",
+        "step_retry_timeout: 60"
+      ]
+    },
+    {
+      "step_id": "step_signInM365_typeAccount_c474953b6_7_2",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "${{env:M365_ACCOUNT_NAME}}"
+      },
+      "description": "Enter the resolved Microsoft 365 account name into the email or username input field on the Microsoft Sign in page.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365_assertFocusedAccount_c474953b6_7_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365",
+        "delay: 3"
+      ]
+    },
+    {
+      "step_id": "step_signInM365_assertEnteredAccount_c474953b6_7_2",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Microsoft Sign in page in Chrome shows ${{env:M365_ACCOUNT_NAME}} in the account input and a Next button.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365_typeAccount_c474953b6_7_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365",
+        "step_retry_timeout: 60"
+      ]
+    },
+    {
+      "step_id": "step_signInM365_next_c474953b6_7_2",
+      "agent": "interaction",
+      "tool": "click",
+      "parameters": {
+        "button": "left",
+        "x": 629,
+        "y": 484
+      },
+      "description": "Click the blue Next button on the Microsoft Sign in page in Chrome to continue with the entered account.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365_assertEnteredAccount_c474953b6_7_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365",
+        "delay:3",
+        "ocr:true"
+      ]
+    },
+    {
+      "step_id": "step_signInM365_assertPassword_c474953b6_7_2",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Microsoft Sign in page in Chrome shows ${{env:M365_ACCOUNT_NAME}} and a password input that is visible and focused.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365_next_c474953b6_7_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365",
         "step_retry_timeout: 120"
+      ]
+    },
+    {
+      "step_id": "step_signInM365_typePassword_c474953b6_7_2",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "${{secret:M365_ACCOUNT_PASSWORD}}"
+      },
+      "description": "Type the resolved Microsoft 365 account password into the Password field on the Microsoft login page.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365_assertPassword_c474953b6_7_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365",
+        "delay: 3"
+      ]
+    },
+    {
+      "step_id": "step_signInM365_submit_c474953b6_7_2",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to submit the Microsoft 365 login form from the password entry screen.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365_typePassword_c474953b6_7_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365",
+        "delay: 3"
+      ]
+    },
+    {
+      "step_id": "step_signInM365_closeBrowser_c474953b6_7_2",
+      "agent": "interaction",
+      "tool": "click",
+      "parameters": {
+        "button": "left",
+        "x": 1004,
+        "y": 19
+      },
+      "description": "Click the \"Close\" button (red cross icon) in the browser tab bar to close the \"M365 Account - Sign In\" page.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365_submit_c474953b6_7_2"
+      ],
+      "preconditions": [
+        "dhash:1004:19:16:5:aac833964c9633cc",
+        "dhash:1004:19:96:5:d2232323c200e6e6",
+        "dhash:1004:19:0:10:0b01410169414141"
+      ],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365",
+        "delay: 3"
+      ]
+    },
+    {
+      "step_id": "step_signInM365_assertReady_c474953b6_7_2",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the \"ACCOUNTS\" section lists an entry whose label is ${{env:M365_ACCOUNT_NAME}} or that name cut short by the side bar with a trailing ellipsis.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365_closeBrowser_c474953b6_7_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365",
+        "readiness:account-visible",
+        "step_retry_timeout: 180"
       ]
     },
     {
@@ -1895,7 +2333,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_setLocalEnvironmentVariable_c474953b6_7_1"
+        "step_signInM365_assertReady_c474953b6_7_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1930,7 +2368,7 @@
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "View: Show Microsoft 365 Agents Toolkit"
+        "text": "Debug: Select and Start Debugging"
       },
       "description": "Type the resolved command title into the active Command Palette.",
       "content_refs": [],
@@ -1952,7 +2390,7 @@
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the Command Palette input box reads >View: Show Microsoft 365 Agents Toolkit and the highlighted command listed under it is titled View: Show Microsoft 365 Agents Toolkit.",
+      "description": "@assertion the Command Palette input box reads >Debug: Select and Start Debugging and the highlighted command listed under it is titled Debug: Select and Start Debugging.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -1991,448 +2429,7 @@
       ]
     },
     {
-      "step_id": "step_signInM365_assertOption_c474953b6_8_2",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the ACCOUNTS section of the side bar lists an entry whose label begins with Sign in to Microsoft.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_execute_c474953b6_8_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "entry_state:toolkit-side-bar-visible",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_selectOption_c474953b6_8_2",
-      "agent": "interaction",
-      "tool": "click",
-      "parameters": {
-        "button": "left",
-        "x": 213,
-        "y": 102
-      },
-      "description": "Click the entry whose label begins with \"Sign in to Microsoft\" in the ACCOUNTS section of the side bar.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_assertOption_c474953b6_8_2"
-      ],
-      "preconditions": [
-        "dhash:213:102:16:5:9c63d67674d4c718",
-        "dhash:213:102:96:5:8c512758d92c2cce",
-        "dhash:213:102:0:10:92c86223a3622421"
-      ],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_confirmSignIn_c474953b6_8_2",
-      "agent": "interaction",
-      "tool": "click",
-      "parameters": {
-        "button": "left",
-        "x": 762,
-        "y": 97
-      },
-      "description": "Click the \"Sign in\" button within the Microsoft 365 developer sandbox modal.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_selectOption_c474953b6_8_2"
-      ],
-      "preconditions": [
-        "dhash:762:97:16:5:24b1a72ba9aba343",
-        "dhash:762:97:96:5:0008304b0f344900",
-        "dhash:762:97:0:10:9c68332223232421"
-      ],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_assertAccount_c474953b6_8_2",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Microsoft Sign in page is visible in Chrome with an email or username input and a Next button.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_confirmSignIn_c474953b6_8_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "step_retry_timeout: 60"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_focusAccount_c474953b6_8_2",
-      "agent": "interaction",
-      "tool": "click",
-      "parameters": {
-        "button": "left",
-        "x": 369,
-        "y": 350
-      },
-      "description": "Click the email or username input above the Next button on the Microsoft Sign in page in Chrome, not the Use passkey from another device suggestion.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_assertAccount_c474953b6_8_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "ocr:true"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_assertFocusedAccount_c474953b6_8_2",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Microsoft Sign in page is visible in Chrome with an email or username input that is focused and a Next button; input focus is evidenced by a visible caret, an active underline, or Chrome's \"Use passkey from another device\" suggestion anchored below that input.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_focusAccount_c474953b6_8_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "step_retry_timeout: 60"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_typeAccount_c474953b6_8_2",
-      "agent": "interaction",
-      "tool": "type_text",
-      "parameters": {
-        "text": "${{env:M365_ACCOUNT_NAME}}"
-      },
-      "description": "Enter the resolved Microsoft 365 account name into the email or username input field on the Microsoft Sign in page.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_assertFocusedAccount_c474953b6_8_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "delay: 3"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_assertEnteredAccount_c474953b6_8_2",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Microsoft Sign in page in Chrome shows ${{env:M365_ACCOUNT_NAME}} in the account input and a Next button.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_typeAccount_c474953b6_8_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "step_retry_timeout: 60"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_next_c474953b6_8_2",
-      "agent": "interaction",
-      "tool": "click",
-      "parameters": {
-        "button": "left",
-        "x": 629,
-        "y": 484
-      },
-      "description": "Click the blue Next button on the Microsoft Sign in page in Chrome to continue with the entered account.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_assertEnteredAccount_c474953b6_8_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "delay:3",
-        "ocr:true"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_assertPassword_c474953b6_8_2",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Microsoft Sign in page in Chrome shows ${{env:M365_ACCOUNT_NAME}} and a password input that is visible and focused.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_next_c474953b6_8_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "step_retry_timeout: 120"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_typePassword_c474953b6_8_2",
-      "agent": "interaction",
-      "tool": "type_text",
-      "parameters": {
-        "text": "${{secret:M365_ACCOUNT_PASSWORD}}"
-      },
-      "description": "Type the resolved Microsoft 365 account password into the Password field on the Microsoft login page.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_assertPassword_c474953b6_8_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "delay: 3"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_submit_c474953b6_8_2",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "enter"
-      },
-      "description": "Press Enter to submit the Microsoft 365 login form from the password entry screen.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_typePassword_c474953b6_8_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "delay: 3"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_closeBrowser_c474953b6_8_2",
-      "agent": "interaction",
-      "tool": "click",
-      "parameters": {
-        "button": "left",
-        "x": 1004,
-        "y": 19
-      },
-      "description": "Click the \"Close\" button (red cross icon) in the browser tab bar to close the \"M365 Account - Sign In\" page.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_submit_c474953b6_8_2"
-      ],
-      "preconditions": [
-        "dhash:1004:19:16:5:aac833964c9633cc",
-        "dhash:1004:19:96:5:d2232323c200e6e6",
-        "dhash:1004:19:0:10:0b01410169414141"
-      ],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "delay: 3"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_assertReady_c474953b6_8_2",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the \"ACCOUNTS\" section lists an entry whose label is ${{env:M365_ACCOUNT_NAME}} or that name cut short by the side bar with a trailing ellipsis.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_closeBrowser_c474953b6_8_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "readiness:account-visible",
-        "step_retry_timeout: 180"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_open_c474953b6_9_1",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "f1"
-      },
-      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_assertReady_c474953b6_8_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_assertPalette_c474953b6_9_1",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_open_c474953b6_9_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_filter_c474953b6_9_1",
-      "agent": "interaction",
-      "tool": "type_text",
-      "parameters": {
-        "text": "Debug: Select and Start Debugging"
-      },
-      "description": "Type the resolved command title into the active Command Palette.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_assertPalette_c474953b6_9_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_assertCommand_c474953b6_9_1",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Command Palette input box reads >Debug: Select and Start Debugging and the highlighted command listed under it is titled Debug: Select and Start Debugging.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_filter_c474953b6_9_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_execute_c474953b6_9_1",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "enter"
-      },
-      "description": "Press Enter to execute the selected Command Palette command.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_assertCommand_c474953b6_9_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command"
-      ]
-    },
-    {
-      "step_id": "step_filterOption_filter_c474953b6_9_2",
+      "step_id": "step_filterOption_filter_c474953b6_8_2",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
@@ -2444,7 +2441,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_execute_c474953b6_9_1"
+        "step_executeCommand_execute_c474953b6_8_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2454,7 +2451,7 @@
       ]
     },
     {
-      "step_id": "step_filterOption_assertOption_c474953b6_9_2",
+      "step_id": "step_filterOption_assertOption_c474953b6_8_2",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2464,7 +2461,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_filterOption_filter_c474953b6_9_2"
+        "step_filterOption_filter_c474953b6_8_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2475,7 +2472,7 @@
       ]
     },
     {
-      "step_id": "step_filterOption_confirm_c474953b6_9_2",
+      "step_id": "step_filterOption_confirm_c474953b6_8_2",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -2487,7 +2484,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_filterOption_assertOption_c474953b6_9_2"
+        "step_filterOption_assertOption_c474953b6_8_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2497,17 +2494,17 @@
       ]
     },
     {
-      "step_id": "step_deferredTextInput_assertQuestion_c474953b6_9_3",
+      "step_id": "step_emptyRuntimeKey_assertQuestion_c474953b6_8_3",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the active prompt titled OpenAI Key is visible.",
+      "description": "@assertion the active prompt titled OpenAI Key is visible and its text input is empty.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_filterOption_confirm_c474953b6_9_2"
+        "step_filterOption_confirm_c474953b6_8_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2518,41 +2515,19 @@
       ]
     },
     {
-      "step_id": "step_deferredTextInput_input_c474953b6_9_3",
-      "agent": "interaction",
-      "tool": "type_text",
-      "parameters": {
-        "text": "${{secret:AZURE_OPENAI_API_KEY}}"
-      },
-      "description": "Type the authored value into the active text prompt.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_deferredTextInput_assertQuestion_c474953b6_9_3"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:quick-input",
-        "answer_type:text"
-      ]
-    },
-    {
-      "step_id": "step_deferredTextInput_confirm_c474953b6_9_3",
+      "step_id": "step_emptyRuntimeKey_confirm_c474953b6_8_3",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
         "key": "enter"
       },
-      "description": "Press Enter to submit the accepted text input.",
+      "description": "Press Enter with the OpenAI Key input empty. Do not enter a key, placeholder credential, or any runner credential.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_deferredTextInput_input_c474953b6_9_3"
+        "step_emptyRuntimeKey_assertQuestion_c474953b6_8_3"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2562,7 +2537,28 @@
       ]
     },
     {
-      "step_id": "step_deferredTextInput_assertQuestion_c474953b6_9_4",
+      "step_id": "step_emptyRuntimeKey_assertAccepted_c474953b6_8_3",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the OpenAI Key prompt has closed after empty submission and launch has advanced. If the prompt remains with \"OpenAI key cannot be empty.\" or another required-input diagnostic, report that exact blocker and fail; it is not the expected application 401 and no credential may be supplied to bypass it.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_emptyRuntimeKey_confirm_c474953b6_8_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "expectation:no-key-launch",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_deferredTextInput_assertQuestion_c474953b6_8_4",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2572,7 +2568,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_deferredTextInput_confirm_c474953b6_9_3"
+        "step_emptyRuntimeKey_assertAccepted_c474953b6_8_3"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2583,7 +2579,7 @@
       ]
     },
     {
-      "step_id": "step_deferredTextInput_input_c474953b6_9_4",
+      "step_id": "step_deferredTextInput_input_c474953b6_8_4",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
@@ -2595,7 +2591,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_deferredTextInput_assertQuestion_c474953b6_9_4"
+        "step_deferredTextInput_assertQuestion_c474953b6_8_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2605,7 +2601,7 @@
       ]
     },
     {
-      "step_id": "step_deferredTextInput_confirm_c474953b6_9_4",
+      "step_id": "step_deferredTextInput_confirm_c474953b6_8_4",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -2617,7 +2613,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_deferredTextInput_input_c474953b6_9_4"
+        "step_deferredTextInput_input_c474953b6_8_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2627,7 +2623,7 @@
       ]
     },
     {
-      "step_id": "step_browserM365PasswordSignIn_assertPassword_c474953b6_9_5",
+      "step_id": "step_browserM365PasswordSignIn_assertPassword_c474953b6_8_5",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2637,7 +2633,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_deferredTextInput_confirm_c474953b6_9_4"
+        "step_deferredTextInput_confirm_c474953b6_8_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2648,7 +2644,7 @@
       ]
     },
     {
-      "step_id": "step_browserM365PasswordSignIn_focusPassword_c474953b6_9_5",
+      "step_id": "step_browserM365PasswordSignIn_focusPassword_c474953b6_8_5",
       "agent": "interaction",
       "tool": "click",
       "parameters": {
@@ -2662,7 +2658,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_browserM365PasswordSignIn_assertPassword_c474953b6_9_5"
+        "step_browserM365PasswordSignIn_assertPassword_c474953b6_8_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2672,7 +2668,7 @@
       ]
     },
     {
-      "step_id": "step_browserM365PasswordSignIn_enterPassword_c474953b6_9_5",
+      "step_id": "step_browserM365PasswordSignIn_enterPassword_c474953b6_8_5",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
@@ -2684,7 +2680,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_browserM365PasswordSignIn_focusPassword_c474953b6_9_5"
+        "step_browserM365PasswordSignIn_focusPassword_c474953b6_8_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2694,7 +2690,7 @@
       ]
     },
     {
-      "step_id": "step_browserM365PasswordSignIn_submitPassword_c474953b6_9_5",
+      "step_id": "step_browserM365PasswordSignIn_submitPassword_c474953b6_8_5",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -2706,7 +2702,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_browserM365PasswordSignIn_enterPassword_c474953b6_9_5"
+        "step_browserM365PasswordSignIn_enterPassword_c474953b6_8_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2716,7 +2712,7 @@
       ]
     },
     {
-      "step_id": "step_browserM365PasswordSignIn_assertStaySignedIn_c474953b6_9_5",
+      "step_id": "step_browserM365PasswordSignIn_assertStaySignedIn_c474953b6_8_5",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2726,7 +2722,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_browserM365PasswordSignIn_submitPassword_c474953b6_9_5"
+        "step_browserM365PasswordSignIn_submitPassword_c474953b6_8_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2737,7 +2733,7 @@
       ]
     },
     {
-      "step_id": "step_browserM365PasswordSignIn_confirmStaySignedIn_c474953b6_9_5",
+      "step_id": "step_browserM365PasswordSignIn_confirmStaySignedIn_c474953b6_8_5",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -2749,7 +2745,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_browserM365PasswordSignIn_assertStaySignedIn_c474953b6_9_5"
+        "step_browserM365PasswordSignIn_assertStaySignedIn_c474953b6_8_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2760,7 +2756,7 @@
       ]
     },
     {
-      "step_id": "step_assertReady_assertReady_c474953b6_9_6",
+      "step_id": "step_assertReady_assertReady_c474953b6_8_6",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2770,7 +2766,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_browserM365PasswordSignIn_confirmStaySignedIn_c474953b6_9_5"
+        "step_browserM365PasswordSignIn_confirmStaySignedIn_c474953b6_8_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2781,7 +2777,7 @@
       ]
     },
     {
-      "step_id": "step_addAndOpenApp_assertAdd_c474953b6_10_1",
+      "step_id": "step_addAndOpenApp_assertAdd_c474953b6_9_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2791,7 +2787,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertReady_assertReady_c474953b6_9_6"
+        "step_assertReady_assertReady_c474953b6_8_6"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2803,7 +2799,7 @@
       ]
     },
     {
-      "step_id": "step_addAndOpenApp_add_c474953b6_10_1",
+      "step_id": "step_addAndOpenApp_add_c474953b6_9_1",
       "agent": "interaction",
       "tool": "click",
       "parameters": {
@@ -2817,7 +2813,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_addAndOpenApp_assertAdd_c474953b6_10_1"
+        "step_addAndOpenApp_assertAdd_c474953b6_9_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2829,7 +2825,7 @@
       ]
     },
     {
-      "step_id": "step_addAndOpenApp_assertAdded_c474953b6_10_1",
+      "step_id": "step_addAndOpenApp_assertAdded_c474953b6_9_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2839,7 +2835,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_addAndOpenApp_add_c474953b6_10_1"
+        "step_addAndOpenApp_add_c474953b6_9_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2851,7 +2847,7 @@
       ]
     },
     {
-      "step_id": "step_addAndOpenApp_open_c474953b6_10_1",
+      "step_id": "step_addAndOpenApp_open_c474953b6_9_1",
       "agent": "interaction",
       "tool": "click",
       "parameters": {
@@ -2865,7 +2861,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_addAndOpenApp_assertAdded_c474953b6_10_1"
+        "step_addAndOpenApp_assertAdded_c474953b6_9_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2877,7 +2873,7 @@
       ]
     },
     {
-      "step_id": "step_addAndOpenApp_assertReady_c474953b6_10_1",
+      "step_id": "step_addAndOpenApp_assertReady_c474953b6_9_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2887,7 +2883,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_addAndOpenApp_open_c474953b6_10_1"
+        "step_addAndOpenApp_open_c474953b6_9_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2899,7 +2895,7 @@
       ]
     },
     {
-      "step_id": "step_sendTeamsMessage_assertInput_c474953b6_11_1",
+      "step_id": "step_sendTeamsMessage_assertInput_c474953b6_10_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2909,7 +2905,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_addAndOpenApp_assertReady_c474953b6_10_1"
+        "step_addAndOpenApp_assertReady_c474953b6_9_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2922,7 +2918,7 @@
       ]
     },
     {
-      "step_id": "step_sendTeamsMessage_focusInput_c474953b6_11_1",
+      "step_id": "step_sendTeamsMessage_focusInput_c474953b6_10_1",
       "agent": "interaction",
       "tool": "click",
       "parameters": {
@@ -2936,7 +2932,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_sendTeamsMessage_assertInput_c474953b6_11_1"
+        "step_sendTeamsMessage_assertInput_c474953b6_10_1"
       ],
       "preconditions": [
         "dhash:200:712:16:5:258c421e0d2c2d1c",
@@ -2952,7 +2948,7 @@
       ]
     },
     {
-      "step_id": "step_sendTeamsMessage_type_c474953b6_11_1",
+      "step_id": "step_sendTeamsMessage_type_c474953b6_10_1",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
@@ -2964,7 +2960,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_sendTeamsMessage_focusInput_c474953b6_11_1"
+        "step_sendTeamsMessage_focusInput_c474953b6_10_1"
       ],
       "preconditions": [
         "dhash:512:384:0:20:24b4b08e8e8c80a9"
@@ -2978,7 +2974,7 @@
       ]
     },
     {
-      "step_id": "step_sendTeamsMessage_send_c474953b6_11_1",
+      "step_id": "step_sendTeamsMessage_send_c474953b6_10_1",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -2990,7 +2986,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_sendTeamsMessage_type_c474953b6_11_1"
+        "step_sendTeamsMessage_type_c474953b6_10_1"
       ],
       "preconditions": [
         "dhash:512:384:0:20:24b4b08e8e8c80b9"
@@ -3004,46 +3000,493 @@
       ]
     },
     {
-      "step_id": "step_assertChatReplied_assert_c474953b6_11_2",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the current assistant turn is complete and contains a non-empty response.",
+      "step_id": "step_focusAppWorkbench_switch_c474953b6_10_2",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "alt+tab"
+      },
+      "description": "Switch from the Teams browser back to the VS Code window running the application, without closing the browser or stopping debugging.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_sendTeamsMessage_send_c474953b6_11_1"
+        "step_sendTeamsMessage_send_c474953b6_10_1"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:browser",
-        "action:assert-chat-response",
-        "expectation:replied",
+        "component:terminal"
+      ]
+    },
+    {
+      "step_id": "step_focusAppWorkbench_assert_c474953b6_10_2",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion VS Code is the foreground window with the current application's project open and debugging still running. No provisioning, sign-in or required-input prompt blocks the workbench; report any such prompt's exact diagnostic as a blocker, not as the expected application 401.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_focusAppWorkbench_switch_c474953b6_10_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:terminal",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_open_c474953b6_10_3",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "f1"
+      },
+      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_focusAppWorkbench_assert_c474953b6_10_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertPalette_c474953b6_10_3",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_open_c474953b6_10_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_filter_c474953b6_10_3",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Terminal: Focus Terminal"
+      },
+      "description": "Type the resolved command title into the active Command Palette.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertPalette_c474953b6_10_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertCommand_c474953b6_10_3",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Command Palette input box reads >Terminal: Focus Terminal and the highlighted command listed under it is titled Terminal: Focus Terminal.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_filter_c474953b6_10_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_execute_c474953b6_10_3",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to execute the selected Command Palette command.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertCommand_c474953b6_10_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_open_c474953b6_10_4",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "f1"
+      },
+      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_execute_c474953b6_10_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertPalette_c474953b6_10_4",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_open_c474953b6_10_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_filter_c474953b6_10_4",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Terminal: Switch Active Terminal"
+      },
+      "description": "Type the resolved command title into the active Command Palette.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertPalette_c474953b6_10_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertCommand_c474953b6_10_4",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Command Palette input box reads >Terminal: Switch Active Terminal and the highlighted command listed under it is titled Terminal: Switch Active Terminal.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_filter_c474953b6_10_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_execute_c474953b6_10_4",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to execute the selected Command Palette command.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertCommand_c474953b6_10_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_filterOption_filter_c474953b6_10_5",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Python Debug Console"
+      },
+      "description": "Type the resolved option label into the active option picker.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_execute_c474953b6_10_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect"
+      ]
+    },
+    {
+      "step_id": "step_filterOption_assertOption_c474953b6_10_5",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the option Python Debug Console is visible and selectable in the filtered option picker.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_filterOption_filter_c474953b6_10_5"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_filterOption_confirm_c474953b6_10_5",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to confirm the filtered option.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_filterOption_assertOption_c474953b6_10_5"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_open_c474953b6_10_6",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "f1"
+      },
+      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_filterOption_confirm_c474953b6_10_5"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertPalette_c474953b6_10_6",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_open_c474953b6_10_6"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_filter_c474953b6_10_6",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Terminal: Scroll to Bottom"
+      },
+      "description": "Type the resolved command title into the active Command Palette.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertPalette_c474953b6_10_6"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertCommand_c474953b6_10_6",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Command Palette input box reads >Terminal: Scroll to Bottom and the highlighted command listed under it is titled Terminal: Scroll to Bottom.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_filter_c474953b6_10_6"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_execute_c474953b6_10_6",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to execute the selected Command Palette command.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertCommand_c474953b6_10_6"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_appTerminal_assertSelected_c474953b6_10_7",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the VS Code integrated TERMINAL tab is active, not Output or Debug Console. Its selected terminal is Python Debug Console running the current project's src/app.py under Start Python, with the application's server output visible; a task, provisioning, login or Search terminal is not acceptable.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_execute_c474953b6_10_6"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:terminal",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_appTerminal_waitForRequest_c474953b6_10_7",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the selected application's integrated Terminal visibly contains fresh output from the Teams request just sent, including \"Existing messages before sending to prompt:\". Wait for that request's output; a successful chat reply is not required.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_appTerminal_assertSelected_c474953b6_10_7"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:terminal",
         "step_retry_timeout: 120"
       ]
     },
     {
-      "step_id": "step_assertChatNotContains_assert_c474953b6_11_3",
+      "step_id": "step_appTerminal_assertDiagnostic_c474953b6_10_7",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the current assistant response does not contain \"error\".",
+      "description": "@assertion the running application's integrated Terminal, not Output or Debug Console, visibly contains the application-emitted diagnostic prefix \"Error code: 401 - {'error': {'message': 'Incorrect API key provided\" from the Teams request just sent. Match only through the word provided; do not require or disclose a key suffix, credential, or exact JSON closing punctuation. A generic 401, a chat error, echoed text, or a provisioning, login or Search error does not satisfy this assertion. Never type or echo the expected diagnostic into the terminal, manufacture it, or skip this assertion.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertChatReplied_assert_c474953b6_11_2"
+        "step_appTerminal_waitForRequest_c474953b6_10_7"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:browser",
-        "action:assert-chat-response",
-        "expectation:not-contains",
+        "component:terminal",
+        "expectation:application-diagnostic",
         "step_retry_timeout: 120"
       ]
     }
