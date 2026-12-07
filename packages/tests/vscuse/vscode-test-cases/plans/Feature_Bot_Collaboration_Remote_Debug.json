@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 44,
+    "total_steps": 57,
     "created_at": "2026-06-16T00:23:52.020366",
     "name": "Feature Bot Collaboration Remote Debug",
     "description": {
@@ -62,6 +62,19 @@
       "step_4e592564",
       "step_1358ff10",
       "step_3166bb77",
+      "step_admin_security_key_ready",
+      "step_admin_cancel_security_key",
+      "step_admin_alternative_signin_ready",
+      "step_admin_find_alternative_signin",
+      "step_admin_locate_alternative_signin",
+      "step_admin_focus_alternative_signin",
+      "step_admin_open_alternative_signin",
+      "step_admin_password_method_ready",
+      "step_admin_find_password_method",
+      "step_admin_locate_password_method",
+      "step_admin_focus_password_method",
+      "step_admin_select_password_method",
+      "step_admin_password_ready",
       "step_ed20a3e6",
       "step_ec0df1d1",
       "step_3d44cc95",
@@ -919,6 +932,268 @@
       "plan_id": "plan_52912e24"
     },
     {
+      "step_id": "step_admin_security_key_ready",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion Chrome shows the \"Use your security key with login.microsoft.com\" prompt with a visible \"Cancel\" button.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "step_retry_timeout:60"
+      ],
+      "screenshot": null,
+      "created_at": "2026-12-07T10:54:03.409000",
+      "plan_id": "plan_52912e24"
+    },
+    {
+      "step_id": "step_admin_cancel_security_key",
+      "agent": "interaction",
+      "tool": "click",
+      "parameters": {
+        "button": "left",
+        "x": 675,
+        "y": 346
+      },
+      "description": "Click \"Cancel\" in Chrome's \"Use your security key with login.microsoft.com\" prompt to return to Microsoft's sign-in options without a hardware key.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [],
+      "screenshot": null,
+      "created_at": "2026-12-07T10:54:03.409000",
+      "plan_id": "plan_52912e24"
+    },
+    {
+      "step_id": "step_admin_alternative_signin_ready",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Microsoft sign-in page in Chrome shows the \"Other ways to sign in\" link and the native security-key prompt is closed.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "step_retry_timeout:60"
+      ],
+      "screenshot": null,
+      "created_at": "2026-12-07T10:54:03.409000",
+      "plan_id": "plan_52912e24"
+    },
+    {
+      "step_id": "step_admin_find_alternative_signin",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "ctrl+f"
+      },
+      "description": "Open Chrome's Find bar to locate the alternative sign-in link by its visible text.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [],
+      "screenshot": null,
+      "created_at": "2026-12-07T10:54:03.409000",
+      "plan_id": "plan_52912e24"
+    },
+    {
+      "step_id": "step_admin_locate_alternative_signin",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Other ways to sign in"
+      },
+      "description": "Find the \"Other ways to sign in\" link on the Microsoft sign-in page using Chrome's Find bar.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [],
+      "screenshot": null,
+      "created_at": "2026-12-07T10:54:03.409000",
+      "plan_id": "plan_52912e24"
+    },
+    {
+      "step_id": "step_admin_focus_alternative_signin",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "esc"
+      },
+      "description": "Close Chrome's Find bar, leaving the matched \"Other ways to sign in\" link focused.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [],
+      "screenshot": null,
+      "created_at": "2026-12-07T10:54:03.409000",
+      "plan_id": "plan_52912e24"
+    },
+    {
+      "step_id": "step_admin_open_alternative_signin",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Activate the focused \"Other ways to sign in\" link to open Microsoft's sign-in method picker.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [],
+      "screenshot": null,
+      "created_at": "2026-12-07T10:54:03.409000",
+      "plan_id": "plan_52912e24"
+    },
+    {
+      "step_id": "step_admin_password_method_ready",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Microsoft sign-in method picker in Chrome lists \"Use my password\".",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "step_retry_timeout:60"
+      ],
+      "screenshot": null,
+      "created_at": "2026-12-07T10:54:03.409000",
+      "plan_id": "plan_52912e24"
+    },
+    {
+      "step_id": "step_admin_find_password_method",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "ctrl+f"
+      },
+      "description": "Open Chrome's Find bar to locate the password sign-in method by its visible text.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [],
+      "screenshot": null,
+      "created_at": "2026-12-07T10:54:03.409000",
+      "plan_id": "plan_52912e24"
+    },
+    {
+      "step_id": "step_admin_locate_password_method",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Use my password"
+      },
+      "description": "Find \"Use my password\" in Microsoft's sign-in method picker using Chrome's Find bar.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [],
+      "screenshot": null,
+      "created_at": "2026-12-07T10:54:03.409000",
+      "plan_id": "plan_52912e24"
+    },
+    {
+      "step_id": "step_admin_focus_password_method",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "esc"
+      },
+      "description": "Close Chrome's Find bar, leaving the matched \"Use my password\" option focused.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [],
+      "screenshot": null,
+      "created_at": "2026-12-07T10:54:03.409000",
+      "plan_id": "plan_52912e24"
+    },
+    {
+      "step_id": "step_admin_select_password_method",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Activate the focused \"Use my password\" option instead of the passkey or security-key sign-in method.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [],
+      "screenshot": null,
+      "created_at": "2026-12-07T10:54:03.409000",
+      "plan_id": "plan_52912e24"
+    },
+    {
+      "step_id": "step_admin_password_ready",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Microsoft sign-in page in Chrome shows \"Enter password\" for ${{env:M365_ACCOUNT_ADMIN_ACCOUNT}} with a visible and focused password input, and no security-key prompt.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "step_retry_timeout:60"
+      ],
+      "screenshot": null,
+      "created_at": "2026-12-07T10:54:03.409000",
+      "plan_id": "plan_52912e24"
+    },
+    {
       "step_id": "step_ed20a3e6",
       "agent": "interaction",
       "tool": "type_text",
@@ -931,9 +1206,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [],
-      "preconditions": [
-        "dhash:512:384:0:20:1b18e0d8d9f6e6e4"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": [],
       "screenshot": "step_ed20a3e6",
