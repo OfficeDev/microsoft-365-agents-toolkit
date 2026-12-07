@@ -859,7 +859,7 @@
       "parameters": {
         "button": "left",
         "x": 453,
-        "y": 373
+        "y": 350
       },
       "description": "Click on the \"Email or phone\" input field in the Microsoft sign-in form on the login.microsoftonline.com page within Google Chrome.",
       "content_refs": [],
@@ -867,11 +867,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [],
-      "preconditions": [
-        "dhash:453:373:16:5:0000000000000000",
-        "dhash:453:373:96:5:8080006060800442",
-        "dhash:453:373:0:10:1b18e0d0c5e6dae4"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": [],
       "screenshot": "step_4e592564",
@@ -907,7 +903,7 @@
       "parameters": {
         "button": "left",
         "x": 630,
-        "y": 510
+        "y": 483
       },
       "description": "Click the \"Next\" button on the Microsoft sign-in page, positioned to the right of the \"Back\" button after entering the username ${{env:M365_ACCOUNT_ADMIN_ACCOUNT}} in Google Chrome.",
       "content_refs": [],
@@ -915,11 +911,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [],
-      "preconditions": [
-        "dhash:630:510:16:5:6225aaca686c976a",
-        "dhash:630:510:96:5:00008eb131060000",
-        "dhash:630:510:0:10:1b18f0d8c5e6dae4"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": [],
       "screenshot": "step_3166bb77",
@@ -955,7 +947,7 @@
       "parameters": {
         "button": "left",
         "x": 609,
-        "y": 548
+        "y": 517
       },
       "description": "Click the \"Sign in\" button on the Microsoft login page in Google Chrome after entering the password for the account ${{env:M365_ACCOUNT_ADMIN_ACCOUNT}}.",
       "content_refs": [],
@@ -963,11 +955,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [],
-      "preconditions": [
-        "dhash:609:548:16:5:1b15160f28264905",
-        "dhash:609:548:96:5:00002a3d2d220000",
-        "dhash:609:548:0:10:1b18e0d8d9f6e6e4"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": [],
       "screenshot": "step_ec0df1d1",
