@@ -158,7 +158,7 @@ cases:
         scaffold-weather-ts-azure-openai,
         check-weather-ts,
         login-m365,
-        f5-copilot-local-with-agent-card,
+        f5-copilot-local,
         open-agent,
         check-weather-chat,
       ]
@@ -479,13 +479,6 @@ steps:
     with:
       profile: "(Preview) Debug in Copilot (Chrome)"
       profileSelection: first
-
-  f5-copilot-local-with-agent-card:
-    type: target
-    with:
-      profile: "(Preview) Debug in Copilot (Chrome)"
-      profileSelection: first
-      openAgentCardIfOffered: true
 
   f5-copilot-remote:
     type: target

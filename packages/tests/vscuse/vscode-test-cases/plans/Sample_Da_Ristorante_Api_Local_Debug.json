@@ -9,7 +9,7 @@
       "precondition_retry_interval": 2.0,
       "step_retry_timeout": 0.0
     },
-    "total_steps": 17,
+    "total_steps": 18,
     "created_at": "2026-05-13T05:14:45.531565",
     "name": "Sample Da Ristorante Api Local Debug",
     "description": {
@@ -36,6 +36,7 @@
       "step_6b0beb7b",
       "plan_dcd3b7c4",
       "step_373fa827",
+      "step_addAgentIfOffered_ristoranteLocal",
       "step_5aca54bb",
       "step_7b7da1fc",
       "step_84e8ba69",
@@ -117,12 +118,13 @@
     },
     {
       "step_id": "step_7e063f60",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: python\n\n```python\nimport json\nimport os\n\ninput_path = '/home/vscode/AgentsToolkitProjects/da-ristorante-api/.vscode/launch.json'\nbackup_path = input_path + '.bak'\n\n# Verify file exists\nif not os.path.isfile(input_path):\n    print(f'File not found: {input_path}')\n    exit(1)\n\n# Read file as text (preserving formatting)\nwith open(input_path, 'r', encoding='utf-8') as f:\n    content = f.read()\n\n# Make the replacement\nold_url = 'https://www.office.com/chat?auth=2'\nnew_url = ('https://m365.cloud.microsoft/chat/entity1-d870f6cd-4aa5-4d42-9626-ab690c041429/'\n           '${local:agent-hint}?auth=2&developerMode=Basic')\n\nif old_url not in content:\n    print('No replacement made: old URL not found.')\nelse:\n    # Backup original file\n    with open(backup_path, 'w', encoding='utf-8') as bf:\n        bf.write(content)\n    # Write updated content\n    updated = content.replace(old_url, new_url)\n    with open(input_path, 'w', encoding='utf-8') as of:\n        of.write(updated)\n    print('Replacement successful.')\n    print(f'Backup saved to {backup_path}')\n```\n\n=== Execution Results ===\nExit Code: 0\n\n=== STDOUT ===\nReplacement successful.\nBackup saved to /home/vscode/AgentsToolkitProjects/da-ristorante-api/.vscode/launch.json.bak\n\n✓ Script executed successfully"
+        "path": "components/browser/copilot/prepare-ristorante-launch.py",
+        "args": ["/home/vscode/AgentsToolkitProjects/da-ristorante-api/.vscode/launch.json", "local"]
       },
-      "description": "@code open json file `/home/vscode/AgentsToolkitProjects/da-ristorante-api/.vscode/launch.json`, Update the json file.\nReplace all places:\n`https://www.office.com/chat?auth=2`\nWith:\n`https://m365.cloud.microsoft/chat/entity1-d870f6cd-4aa5-4d42-9626-ab690c041429/${local:agent-hint}?auth=2&developerMode=Basic`\nPreserve all formatting.",
+      "description": "Set the sample's local Copilot preview URL and loopback Chrome debug port.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -324,6 +326,21 @@
       "screenshot": "step_373fa827",
       "created_at": "2026-05-13T06:16:35.365061",
       "plan_id": "plan_b0d5be76"
+    },
+    {
+      "step_id": "step_addAgentIfOffered_ristoranteLocal",
+      "agent": "script",
+      "tool": "python",
+      "parameters": {
+        "path": "components/browser/copilot/add-if-offered.py",
+        "args": ["9223", "/home/vscode/AgentsToolkitProjects/da-ristorante-api/appPackage/build/manifest.local.json"]
+      },
+      "description": "Handle Add/Open if offered for the agent named by the built manifest.",
+      "timeout": 40,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": ["step_373fa827"],
+      "tags": ["action:add-agent-if-offered", "step_retry_timeout: 0"]
     },
     {
       "step_id": "step_5aca54bb",

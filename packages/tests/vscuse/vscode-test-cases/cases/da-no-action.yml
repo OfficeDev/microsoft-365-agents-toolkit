@@ -90,7 +90,6 @@ steps:
     with:
       profile: "Preview Local in Copilot (Chrome)"
       profileSelection: first
-      openAgentCardIfOffered: true
 
   open-agent:
     type: open

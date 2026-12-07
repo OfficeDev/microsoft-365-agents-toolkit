@@ -9,7 +9,7 @@
       "precondition_retry_interval": 2.0,
       "step_retry_timeout": 0.0
     },
-    "total_steps": 15,
+    "total_steps": 16,
     "created_at": "2026-05-13T07:47:17.983555",
     "name": "Sample Da Ristorante Api Remote Debug",
     "description": {
@@ -37,6 +37,7 @@
       "step_9d01e727",
       "plan_dcd3b7c4",
       "step_e135b1dd",
+      "step_addAgentIfOffered_ristoranteRemote",
       "step_14ed8d85",
       "step_8af6f541",
       "step_74a001d3",
@@ -98,12 +99,13 @@
     },
     {
       "step_id": "step_ad364851",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: python\n\n```python\nimport json\nimport re\nfrom pathlib import Path\n\nfile_path = '/home/vscode/AgentsToolkitProjects/da-ristorante-api/.vscode/launch.json'\nif not Path(file_path).exists():\n    print(f\"File not found: {file_path}\")\n    exit(1)\n\nwith open(file_path, 'r', encoding='utf-8') as f:\n    content = f.read()\n\npattern = r'https://www\\.office\\.com/chat\\?auth=2'\nreplacement = 'https://m365.cloud.microsoft/chat/entity1-d870f6cd-4aa5-4d42-9626-ab690c041429/${agent-hint}?auth=2&developerMode=Basic'\n\nnew_content = re.sub(pattern, replacement, content)\n\nif new_content != content:\n    with open(file_path, 'w', encoding='utf-8') as f:\n        f.write(new_content)\n    print('File updated successfully.')\nelse:\n    print('No changes made: pattern not found.')\n```\n\n=== Execution Results ===\nExit Code: 0\n\n=== STDOUT ===\nFile updated successfully.\n\n✓ Script executed successfully"
+        "path": "components/browser/copilot/prepare-ristorante-launch.py",
+        "args": ["/home/vscode/AgentsToolkitProjects/da-ristorante-api/.vscode/launch.json", "dev"]
       },
-      "description": "@code open json file `/home/vscode/AgentsToolkitProjects/da-ristorante-api/.vscode/launch.json`, Update the json file.\nReplace all places:\n`https://www.office.com/chat?auth=2`\nWith:\n`https://m365.cloud.microsoft/chat/entity1-d870f6cd-4aa5-4d42-9626-ab690c041429/${agent-hint}?auth=2&developerMode=Basic`\nPreserve all formatting.",
+      "description": "Set the sample's remote Copilot preview URL and loopback Chrome debug port.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -279,6 +281,21 @@
       "screenshot": "step_e135b1dd",
       "created_at": "2026-05-13T07:47:18.057354",
       "plan_id": "plan_cbfdb837"
+    },
+    {
+      "step_id": "step_addAgentIfOffered_ristoranteRemote",
+      "agent": "script",
+      "tool": "python",
+      "parameters": {
+        "path": "components/browser/copilot/add-if-offered.py",
+        "args": ["9225", "/home/vscode/AgentsToolkitProjects/da-ristorante-api/appPackage/build/manifest.dev.json"]
+      },
+      "description": "Handle Add/Open if offered for the agent named by the built manifest.",
+      "timeout": 40,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": ["step_e135b1dd"],
+      "tags": ["action:add-agent-if-offered", "step_retry_timeout: 0"]
     },
     {
       "step_id": "step_14ed8d85",
