@@ -46,13 +46,11 @@
     {
       "step_id": "step_developerPortalSignIn_submit_{{text:instanceSuffix}}",
       "agent": "interaction",
-      "tool": "click",
+      "tool": "key_press",
       "parameters": {
-        "button": "left",
-        "x": 640,
-        "y": 567
+        "key": "enter"
       },
-      "description": "Click the recorded Sign in button.",
+      "description": "Press Enter to submit the Microsoft 365 password on the Developer Portal sign-in page.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -60,11 +58,7 @@
       "depends_on": [
         "step_developerPortalSignIn_password_{{text:instanceSuffix}}"
       ],
-      "preconditions": [
-        "dhash:640:567:16:5:8ea2a2a667509040",
-        "dhash:640:567:96:5:000016e868140000",
-        "dhash:640:567:0:10:1b18e0d8d9f6e6e4"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": ["component:authentication", "provider:m365"]
     },
