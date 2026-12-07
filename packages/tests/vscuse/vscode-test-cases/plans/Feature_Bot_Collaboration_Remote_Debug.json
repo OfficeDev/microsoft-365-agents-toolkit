@@ -525,17 +525,13 @@
         "x": 298,
         "y": 100
       },
-      "description": "Click the \"app YHP\" option in the selection dropdown within the \"Select the app for which you want to manage collaborators\" dialog in Visual Studio Code, under the Microsoft 365 Agents extension panel.",
+      "description": "Click the \"app Your app\" option in the selection dropdown within the \"Select the app for which you want to manage collaborators\" dialog in Visual Studio Code, under the Microsoft 365 Agents extension panel.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [],
-      "preconditions": [
-        "dhash:298:100:16:5:2491d1d5d5954a81",
-        "dhash:298:100:96:5:8b74662c2c161438",
-        "dhash:298:100:0:10:e4822323b0646401"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": [],
       "screenshot": "step_2689b53a",
