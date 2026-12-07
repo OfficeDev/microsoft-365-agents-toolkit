@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 125,
+    "total_steps": 127,
     "name": "feature-simple-bot-ts-publish-developer-portal",
     "description": {
       "owner": "",
@@ -135,6 +135,8 @@
       "step_developerPortalSignIn_submit_c63929ef2_7_6",
       "step_developerPortalSignIn_assertStaySignedIn_c63929ef2_7_6",
       "step_developerPortalSignIn_staySignedIn_c63929ef2_7_6",
+      "step_publishDeveloperPortal_assertRedirected_c63929ef2_7_7",
+      "step_publishDeveloperPortal_reload_c63929ef2_7_7",
       "step_publishDeveloperPortal_assertReady_c63929ef2_7_7",
       "step_publishDeveloperPortal_publish_c63929ef2_7_7",
       "step_publishDeveloperPortal_assertSubmitted_c63929ef2_7_7",
@@ -2808,6 +2810,49 @@
       ]
     },
     {
+      "step_id": "step_publishDeveloperPortal_assertRedirected_c63929ef2_7_7",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion Chrome's active tab is titled Developer Portal and its address bar shows dev.teams.cloud.microsoft/apps/ with the /distributions/app-catalog path, rather than a Microsoft sign-in page.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_developerPortalSignIn_staySignedIn_c63929ef2_7_6"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "surface:developer-portal",
+        "step_retry_timeout: 60"
+      ]
+    },
+    {
+      "step_id": "step_publishDeveloperPortal_reload_c63929ef2_7_7",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "ctrl+r"
+      },
+      "description": "Press Ctrl+R to reload the redirected Developer Portal app-catalog page after sign-in, preserving the current app URL.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_publishDeveloperPortal_assertRedirected_c63929ef2_7_7"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "surface:developer-portal"
+      ]
+    },
+    {
       "step_id": "step_publishDeveloperPortal_assertReady_c63929ef2_7_7",
       "agent": "assertion",
       "tool": "",
@@ -2818,7 +2863,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_developerPortalSignIn_staySignedIn_c63929ef2_7_6"
+        "step_publishDeveloperPortal_reload_c63929ef2_7_7"
       ],
       "preconditions": [],
       "postconditions": [],
