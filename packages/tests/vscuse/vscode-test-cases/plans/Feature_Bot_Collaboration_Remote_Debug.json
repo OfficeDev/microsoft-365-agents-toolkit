@@ -225,7 +225,11 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [],
-      "preconditions": [],
+      "preconditions": [
+        "dhash:259:289:16:5:0000000000000000",
+        "dhash:259:289:96:5:0101010101010101",
+        "dhash:259:289:0:10:a6932722b3646021"
+      ],
       "postconditions": [],
       "tags": [],
       "screenshot": "step_cf9409de",
@@ -539,7 +543,11 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [],
-      "preconditions": [],
+      "preconditions": [
+        "dhash:298:100:16:5:0050269c63634a0a",
+        "dhash:298:100:96:5:8930644828921629",
+        "dhash:298:100:0:10:e4822323a83c2222"
+      ],
       "postconditions": [],
       "tags": [],
       "screenshot": "step_2689b53a",
@@ -875,7 +883,11 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [],
-      "preconditions": [],
+      "preconditions": [
+        "dhash:453:350:16:5:0000000000000000",
+        "dhash:453:350:96:5:a0c0006060820047",
+        "dhash:453:350:0:10:1b28d0d1e7e6dae4"
+      ],
       "postconditions": [],
       "tags": [],
       "screenshot": "step_4e592564",
@@ -919,7 +931,11 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [],
-      "preconditions": [],
+      "preconditions": [
+        "dhash:630:483:16:5:64632c8aca682c93",
+        "dhash:630:483:96:5:00004eb131460000",
+        "dhash:630:483:0:10:1b28f0cbc6e6dae4"
+      ],
       "postconditions": [],
       "tags": [],
       "screenshot": "step_3166bb77",
@@ -1101,7 +1117,11 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [],
-      "preconditions": [],
+      "preconditions": [
+        "dhash:512:384:16:5:0000000000000000",
+        "dhash:512:384:96:5:00b4b40020000000",
+        "dhash:512:384:0:10:1308f8d9d9e6e6e4"
+      ],
       "postconditions": [],
       "tags": [],
       "screenshot": "step_ed20a3e6",
@@ -1123,7 +1143,11 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [],
-      "preconditions": [],
+      "preconditions": [
+        "dhash:609:536:16:5:1413062b1b160e2c",
+        "dhash:609:536:96:5:440026393d220000",
+        "dhash:609:536:0:10:1308f8d9d9e6e6e4"
+      ],
       "postconditions": [],
       "tags": [],
       "screenshot": "step_ec0df1d1",
