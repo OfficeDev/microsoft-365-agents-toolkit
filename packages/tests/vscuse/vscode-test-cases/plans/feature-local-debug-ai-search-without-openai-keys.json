@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 130,
+    "total_steps": 151,
     "name": "feature-local-debug-ai-search-without-openai-keys",
     "description": {
       "owner": "",
@@ -144,8 +144,29 @@
       "step_sendTeamsMessage_focusInput_c474953b6_11_1",
       "step_sendTeamsMessage_type_c474953b6_11_1",
       "step_sendTeamsMessage_send_c474953b6_11_1",
-      "step_assertChatReplied_assert_c474953b6_11_2",
-      "step_assertChatNotContains_assert_c474953b6_11_3"
+      "step_focusAppWorkbench_switch_c474953b6_12_1",
+      "step_focusAppWorkbench_assert_c474953b6_12_1",
+      "step_executeCommand_open_c474953b6_12_2",
+      "step_executeCommand_assertPalette_c474953b6_12_2",
+      "step_executeCommand_filter_c474953b6_12_2",
+      "step_executeCommand_assertCommand_c474953b6_12_2",
+      "step_executeCommand_execute_c474953b6_12_2",
+      "step_executeCommand_open_c474953b6_12_3",
+      "step_executeCommand_assertPalette_c474953b6_12_3",
+      "step_executeCommand_filter_c474953b6_12_3",
+      "step_executeCommand_assertCommand_c474953b6_12_3",
+      "step_executeCommand_execute_c474953b6_12_3",
+      "step_filterOption_filter_c474953b6_12_4",
+      "step_filterOption_assertOption_c474953b6_12_4",
+      "step_filterOption_confirm_c474953b6_12_4",
+      "step_executeCommand_open_c474953b6_12_5",
+      "step_executeCommand_assertPalette_c474953b6_12_5",
+      "step_executeCommand_filter_c474953b6_12_5",
+      "step_executeCommand_assertCommand_c474953b6_12_5",
+      "step_executeCommand_execute_c474953b6_12_5",
+      "step_appTerminal_assertSelected_c474953b6_12_6",
+      "step_appTerminal_waitForRequest_c474953b6_12_6",
+      "step_appTerminal_assertDiagnostic_c474953b6_12_6"
     ],
     "tags": [
       "case_id:feature-local-debug-ai-search-without-openai-keys",
@@ -2522,7 +2543,7 @@
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "${{secret:AZURE_OPENAI_API_KEY}}"
+        "text": "fake"
       },
       "description": "Type the authored value into the active text prompt.",
       "content_refs": [],
@@ -3004,11 +3025,13 @@
       ]
     },
     {
-      "step_id": "step_assertChatReplied_assert_c474953b6_11_2",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the current assistant turn is complete and contains a non-empty response.",
+      "step_id": "step_focusAppWorkbench_switch_c474953b6_12_1",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "alt+tab"
+      },
+      "description": "Switch from the Teams browser back to the VS Code window running the application, without closing the browser or stopping debugging.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -3019,31 +3042,476 @@
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:browser",
-        "action:assert-chat-response",
-        "expectation:replied",
-        "step_retry_timeout: 120"
+        "component:terminal"
       ]
     },
     {
-      "step_id": "step_assertChatNotContains_assert_c474953b6_11_3",
+      "step_id": "step_focusAppWorkbench_assert_c474953b6_12_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the current assistant response does not contain \"error\".",
+      "description": "@assertion VS Code is the foreground window with the current application's project open and debugging still running. No provisioning, sign-in or required-input prompt blocks the workbench; report any such prompt's diagnostic as a blocker without displaying secrets, not as the expected application 401.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertChatReplied_assert_c474953b6_11_2"
+        "step_focusAppWorkbench_switch_c474953b6_12_1"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:browser",
-        "action:assert-chat-response",
-        "expectation:not-contains",
+        "component:terminal",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_open_c474953b6_12_2",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "f1"
+      },
+      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_focusAppWorkbench_assert_c474953b6_12_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertPalette_c474953b6_12_2",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_open_c474953b6_12_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_filter_c474953b6_12_2",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Terminal: Focus Terminal"
+      },
+      "description": "Type the resolved command title into the active Command Palette.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertPalette_c474953b6_12_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertCommand_c474953b6_12_2",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Command Palette input box reads >Terminal: Focus Terminal and the highlighted command listed under it is titled Terminal: Focus Terminal.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_filter_c474953b6_12_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_execute_c474953b6_12_2",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to execute the selected Command Palette command.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertCommand_c474953b6_12_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_open_c474953b6_12_3",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "f1"
+      },
+      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_execute_c474953b6_12_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertPalette_c474953b6_12_3",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_open_c474953b6_12_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_filter_c474953b6_12_3",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Terminal: Switch Active Terminal"
+      },
+      "description": "Type the resolved command title into the active Command Palette.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertPalette_c474953b6_12_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertCommand_c474953b6_12_3",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Command Palette input box reads >Terminal: Switch Active Terminal and the highlighted command listed under it is titled Terminal: Switch Active Terminal.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_filter_c474953b6_12_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_execute_c474953b6_12_3",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to execute the selected Command Palette command.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertCommand_c474953b6_12_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_filterOption_filter_c474953b6_12_4",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Python Debug Console"
+      },
+      "description": "Type the resolved option label into the active option picker.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_execute_c474953b6_12_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect"
+      ]
+    },
+    {
+      "step_id": "step_filterOption_assertOption_c474953b6_12_4",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the option Python Debug Console is visible and selectable in the filtered option picker.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_filterOption_filter_c474953b6_12_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_filterOption_confirm_c474953b6_12_4",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to confirm the filtered option.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_filterOption_assertOption_c474953b6_12_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_open_c474953b6_12_5",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "f1"
+      },
+      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_filterOption_confirm_c474953b6_12_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertPalette_c474953b6_12_5",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_open_c474953b6_12_5"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_filter_c474953b6_12_5",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Terminal: Scroll to Bottom"
+      },
+      "description": "Type the resolved command title into the active Command Palette.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertPalette_c474953b6_12_5"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertCommand_c474953b6_12_5",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Command Palette input box reads >Terminal: Scroll to Bottom and the highlighted command listed under it is titled Terminal: Scroll to Bottom.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_filter_c474953b6_12_5"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_execute_c474953b6_12_5",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to execute the selected Command Palette command.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertCommand_c474953b6_12_5"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_appTerminal_assertSelected_c474953b6_12_6",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the VS Code integrated TERMINAL tab is active, not Output or Debug Console. Its selected terminal is Python Debug Console running the current project's src/app.py under Start Python, with the application's server output visible; a task, provisioning, login or Search terminal is not acceptable.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_execute_c474953b6_12_5"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:terminal",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_appTerminal_waitForRequest_c474953b6_12_6",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the selected application's integrated Terminal visibly contains fresh output from the Teams request just sent, including \"Existing messages before sending to prompt:\". Wait for that request's output; a successful chat reply is not required.",
+      "content_refs": [],
+      "timeout": 120,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_appTerminal_assertSelected_c474953b6_12_6"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:terminal",
+        "step_retry_timeout: 120"
+      ]
+    },
+    {
+      "step_id": "step_appTerminal_assertDiagnostic_c474953b6_12_6",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the running application's integrated Terminal, not Output or Debug Console, visibly contains the application-emitted diagnostic prefix \"Error code: 401 - {'error': {'message': 'Incorrect API key provided\" from the Teams request just sent. Match only through the word provided; do not require or disclose trailing credential text or JSON closing punctuation. A generic 401, a chat error, blank-key validation, echoed text, or a provisioning, login or Search error does not satisfy this assertion. Never type or echo the expected diagnostic into the terminal, manufacture it, or skip this assertion. If another error appears or this prefix never appears, report the blocker without displaying secrets and fail.",
+      "content_refs": [],
+      "timeout": 120,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_appTerminal_waitForRequest_c474953b6_12_6"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:terminal",
+        "expectation:application-diagnostic",
         "step_retry_timeout: 120"
       ]
     }

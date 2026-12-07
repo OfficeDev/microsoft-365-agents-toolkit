@@ -3630,6 +3630,11 @@ ${mutation}`;
       );
     }
     const runtimeInputs = inputs.runtimeInputs;
+    const invalidOpenAIKey =
+      state.caseId === "feature-local-debug-ai-search-without-openai-keys" &&
+      state.template === "custom-copilot-rag-azure-ai-search" &&
+      state.deferredLLMKey === "openAIKey" &&
+      runtimeInputs?.openAIKey === "fake";
     const runtimeQuestions =
       state.deferredLLMKey === "azureOpenAIKey"
         ? [
@@ -3675,9 +3680,10 @@ ${mutation}`;
         runtimeQuestions.some(
           ({ name, secret }) =>
             typeof runtimeInputs[name] !== "string" ||
-            !(
-              secret ? secretExpressionPattern : environmentExpressionPattern
-            ).test(runtimeInputs[name]),
+            (!(invalidOpenAIKey && name === "openAIKey") &&
+              !(
+                secret ? secretExpressionPattern : environmentExpressionPattern
+              ).test(runtimeInputs[name])),
         )
       ) {
         return failure(
@@ -3731,6 +3737,8 @@ ${mutation}`;
       );
       if (error) return error;
     }
+    state.invalidOpenAIKey = invalidOpenAIKey;
+    state.modelRequestSent = false;
     if (state.pendingTenantMismatch !== undefined) {
       error = append(
         output,
@@ -4102,6 +4110,69 @@ ${mutation}`;
       );
       if (error) return error;
     }
+    state.modelRequestSent = true;
+    return { ok: true, value: output };
+  }
+
+  function compileTerminalCheck(state, assertion) {
+    if (
+      !state.invalidOpenAIKey ||
+      !state.modelRequestSent ||
+      state.profile !== targetAdapters["Debug in Teams (Chrome)"]
+    ) {
+      return failure(
+        "VCB_TERMINAL_ADAPTER_UNKNOWN",
+        "The application terminal check requires the fake-key Python Search launch and a preceding chat request.",
+      );
+    }
+    const expectedText =
+      "Error code: 401 - {'error': {'message': 'Incorrect API key provided";
+    if (
+      assertion.expect.contains.length !== 1 ||
+      assertion.expect.contains[0] !== expectedText
+    ) {
+      return failure(
+        "VCB_TERMINAL_ASSERTION_INVALID",
+        "The negative terminal proof requires the exact invalid-key diagnostic prefix without credential text.",
+      );
+    }
+    const output = [];
+    let error = append(
+      output,
+      render(state, "terminal/focus-workbench.json.tpl", {}),
+    );
+    if (error) return error;
+    for (const commandTitle of [
+      "Terminal: Focus Terminal",
+      "Terminal: Switch Active Terminal",
+    ]) {
+      error = append(
+        output,
+        render(state, "command-palette/execute-command.json.tpl", {
+          commandTitle,
+        }),
+      );
+      if (error) return error;
+    }
+    error = append(
+      output,
+      render(state, "quick-input/filter-option.json.tpl", {
+        optionLabel: "Python Debug Console",
+      }),
+    );
+    if (error) return error;
+    error = append(
+      output,
+      render(state, "command-palette/execute-command.json.tpl", {
+        commandTitle: "Terminal: Scroll to Bottom",
+      }),
+    );
+    if (error) return error;
+    error = append(
+      output,
+      render(state, "terminal/assert-app-output.json.tpl", { expectedText }),
+    );
+    if (error) return error;
     return { ok: true, value: output };
   }
 
@@ -4176,7 +4247,7 @@ ${mutation}`;
     const assertionFields =
       assertion.type === "file"
         ? new Set(["type", "path", "expect"])
-        : assertion.type === "browser" || assertion.type === "page"
+        : ["browser", "page", "terminal"].includes(assertion.type)
           ? new Set(["type", "expect"])
           : assertion.type === "chat"
             ? new Set(["type", "send", "allowAction", "connectOAuth", "expect"])
@@ -4210,7 +4281,7 @@ ${mutation}`;
         ? new Set(["exists", "contains", "notContains"])
         : assertion.type === "browser"
           ? new Set(["role", "name", "namePrefix"])
-          : assertion.type === "page"
+          : assertion.type === "page" || assertion.type === "terminal"
             ? new Set(["contains"])
             : new Set([
                 "replied",
@@ -4241,7 +4312,8 @@ ${mutation}`;
               (typeof expected[field] !== "string" ||
                 expected[field].length === 0),
           ))) ||
-      (assertion.type === "page" && expected.contains === undefined) ||
+      (["page", "terminal"].includes(assertion.type) &&
+        expected.contains === undefined) ||
       listFields.some(
         (field) =>
           expected[field] !== undefined &&
@@ -4308,12 +4380,14 @@ ${mutation}`;
               ? compilePageCheck(state, assertion)
               : assertion.type === "chat"
                 ? compileChatCheck(state, assertion)
-                : assertion.type === "messageExtension"
-                  ? compileMessageExtensionCheck(state)
-                  : failure(
-                      "VCB_CHECK_ADAPTER_UNKNOWN",
-                      "The assertion type is not supported by the semantic adapter.",
-                    );
+                : assertion.type === "terminal"
+                  ? compileTerminalCheck(state, assertion)
+                  : assertion.type === "messageExtension"
+                    ? compileMessageExtensionCheck(state)
+                    : failure(
+                        "VCB_CHECK_ADAPTER_UNKNOWN",
+                        "The assertion type is not supported by the semantic adapter.",
+                      );
       if (!result.ok) return result;
       output.push(...result.value);
     }

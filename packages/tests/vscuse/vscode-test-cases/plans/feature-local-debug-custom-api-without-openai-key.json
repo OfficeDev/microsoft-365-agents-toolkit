@@ -161,8 +161,7 @@
       "case_id:feature-local-debug-custom-api-without-openai-key",
       "scenario_id:VCB-183",
       "template_id:custom-copilot-rag-custom-api",
-      "gate:pr",
-      "app_env:plain_openai"
+      "gate:pr"
     ]
   },
   "steps": [
