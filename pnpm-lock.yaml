@@ -7,12 +7,12 @@ settings:
 overrides:
   '@hono/node-server@^1.19.0': 2.0.5
   adm-zip@>=0.5.0 <0.6.0: 0.6.0
-  axios@^1.0.0: 1.18.1
+  axios@^1.0.0: 1.20.0
   body-parser@1.20.5: 1.20.9
   body-parser@2.3.0: 2.4.0
   brace-expansion@^1.0.0: 1.1.16
   brace-expansion@^2.0.0: 2.1.2
-  fast-uri@^3.0.0: 3.1.3
+  fast-uri@^3.0.0: 3.1.9
   fast-xml-parser@^5.0.0: 5.10.1
   follow-redirects@1.16.0: 1.16.2
   form-data@^4.0.0: 4.0.6
@@ -28,6 +28,7 @@ overrides:
   minimatch@^6.0.0: 6.2.2
   minimatch@^8.0.0: 8.0.6
   minimatch@^9.0.0: 9.0.9
+  office-addin-manifest-converter@0.4.1>@xmldom/xmldom: 0.8.15
   picomatch@^2.0.0: 2.3.2
   prismjs@1.27.0: 1.30.0
   shell-quote@^1.0.0: 1.11.0
@@ -552,8 +553,8 @@ importers:
         specifier: ^8.18.0
         version: 8.18.0
       axios:
-        specifier: 1.18.1
-        version: 1.18.1
+        specifier: 1.20.0
+        version: ms-feed-25.pkgs.visualstudio.com/axios@1.20.0(debug@4.4.3)
       axios-retry:
         specifier: ^3.3.1
         version: 3.3.1
@@ -785,7 +786,7 @@ importers:
         version: 1.0.2
       axios-mock-adapter:
         specifier: ^1.20.0
-        version: 1.20.0(axios@1.18.1)
+        version: 1.20.0(axios@1.20.0)
       chai:
         specifier: ^4.2.0
         version: 4.3.4
@@ -1638,8 +1639,8 @@ importers:
         specifier: 0.6.0
         version: 0.6.0
       axios:
-        specifier: 1.18.1
-        version: 1.18.1
+        specifier: 1.20.0
+        version: ms-feed-25.pkgs.visualstudio.com/axios@1.20.0(debug@4.4.3)
       dotenv:
         specifier: ^8.2.0
         version: 8.2.0
@@ -1898,8 +1899,8 @@ importers:
         specifier: ^0.3.1
         version: 0.3.1
       axios:
-        specifier: 1.18.1
-        version: 1.18.1
+        specifier: 1.20.0
+        version: ms-feed-25.pkgs.visualstudio.com/axios@1.20.0(debug@4.4.3)
       chrome-remote-interface:
         specifier: ^0.33.2
         version: 0.33.2
@@ -7552,7 +7553,7 @@ packages:
     resolution: {integrity: sha512-2GB+0SyCpVjBQjq9jAmSq1PNw7a82SO9gUNUWBnbMi4jaMAwf+VNwGMdtn1tKknVmCgZ05Wd+qcoHg0ynG3mWw==}
     dependencies:
       '@microsoft/dev-tunnels-contracts': 1.1.45
-      axios: ms-feed-2.pkgs.visualstudio.com/axios@1.18.1(debug@4.4.3)
+      axios: ms-feed-25.pkgs.visualstudio.com/axios@1.20.0(debug@4.4.3)
       buffer: 5.7.1
       debug: ms-feed-2.pkgs.visualstudio.com/debug@4.4.3
       vscode-jsonrpc: ms-feed-25.pkgs.visualstudio.com/vscode-jsonrpc@4.0.0
@@ -7563,7 +7564,7 @@ packages:
     resolution: {integrity: sha512-wGuFEzvRiWZmDxQMGKEjOKhEIVnLiG6vRUuM9Hwqxpe/kbiyA2WiUyEVpniNPaaw8gDHTf9zJHnPNNj0JiL5mA==}
     dependencies:
       '@microsoft/dev-tunnels-contracts': 1.1.45
-      axios: 1.18.1(debug@4.4.1)
+      axios: ms-feed-25.pkgs.visualstudio.com/axios@1.20.0(debug@4.4.1)
       buffer: 5.7.1
       debug: 4.4.1(supports-color@8.1.1)
       vscode-jsonrpc: 4.0.0
@@ -11510,7 +11511,7 @@ packages:
     resolution: {integrity: sha512-PlXPeEWMXMZ7sPYOHqmDyCJzcfNrUr3fGNKtezX14ykXOEIvyK81d+qydx89KY5O71FKMPaQ2vBfBFI5NHR63A==}
     dependencies:
       fast-deep-equal: 3.1.3
-      fast-uri: ms-feed-25.pkgs.visualstudio.com/fast-uri@3.1.3
+      fast-uri: ms-feed-25.pkgs.visualstudio.com/fast-uri@3.1.9
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
     dev: false
@@ -11519,7 +11520,7 @@ packages:
     resolution: {integrity: sha512-Thbli+OlOj+iMPYFBVBfJ3OmCAnaSyNn4M1vz9T6Gka5Jt9ba/HIR56joy65tY6kx/FCF5VXNB819Y7/GUrBGA==}
     dependencies:
       fast-deep-equal: 3.1.3
-      fast-uri: 3.1.3
+      fast-uri: ms-feed-25.pkgs.visualstudio.com/fast-uri@3.1.9
       json-schema-traverse: 1.0.0
       require-from-string: 2.0.2
     dev: true
@@ -11896,12 +11897,12 @@ packages:
   /await-semaphore@0.1.3:
     resolution: {integrity: sha512-d1W2aNSYcz/sxYO4pMGX9vq65qOTu0P800epMud+6cYYX0QcT7zyqcxec3VWzpgvdXo57UWmVbZpLMjX2m1I7Q==}
 
-  /axios-mock-adapter@1.20.0(axios@1.18.1):
+  /axios-mock-adapter@1.20.0(axios@1.20.0):
     resolution: {integrity: sha512-shZRhTjLP0WWdcvHKf3rH3iW9deb3UdKbdnKUoHmmsnBhVXN3sjPJM6ZvQ2r/ywgvBVQrMnjrSyQab60G1sr2w==}
     peerDependencies:
       axios: '>= 0.9.0'
     dependencies:
-      axios: 1.18.1
+      axios: ms-feed-25.pkgs.visualstudio.com/axios@1.20.0
       fast-deep-equal: 3.1.3
       is-blob: 2.1.0
       is-buffer: 2.0.5
@@ -11913,28 +11914,6 @@ packages:
       '@babel/runtime': 7.29.7
       is-retry-allowed: 2.2.0
     dev: false
-
-  /axios@1.18.1:
-    resolution: {integrity: sha1-1j+YY7zYk4gVyG+eKr04AYnZbf4=, tarball: https://ms-feed-2.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/axios/-/axios-1.18.1.tgz}
-    dependencies:
-      follow-redirects: ms-feed-25.pkgs.visualstudio.com/follow-redirects@1.16.2(debug@4.4.3)
-      form-data: 4.0.6
-      https-proxy-agent: ms-feed-2.pkgs.visualstudio.com/https-proxy-agent@5.0.1
-      proxy-from-env: 2.1.0
-    transitivePeerDependencies:
-      - debug
-      - supports-color
-
-  /axios@1.18.1(debug@4.4.1):
-    resolution: {integrity: sha1-1j+YY7zYk4gVyG+eKr04AYnZbf4=, tarball: https://ms-feed-2.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/axios/-/axios-1.18.1.tgz}
-    dependencies:
-      follow-redirects: ms-feed-25.pkgs.visualstudio.com/follow-redirects@1.16.2(debug@4.4.1)
-      form-data: 4.0.6
-      https-proxy-agent: ms-feed-2.pkgs.visualstudio.com/https-proxy-agent@5.0.1
-      proxy-from-env: 2.1.0
-    transitivePeerDependencies:
-      - debug
-      - supports-color
 
   /azure-devops-node-api@12.5.0:
     resolution: {integrity: sha512-R5eFskGvOm3U/GzeAuxRkUsAl0hrAwGgWn6zAd2KrZmrEhWZVqLew4OOupbQlXUuojUzpGtq62SmdhJ06N88og==}
@@ -16197,10 +16176,6 @@ packages:
   /fast-safe-stringify@2.1.1:
     resolution: {integrity: sha512-W+KJc2dmILlPplD/H4K9l9LcAHAfPtP6BY84uVLXQ6Evcz9Lcg33Y2z1IVblT6xdY54PXYVHEv+0Wpq8Io6zkA==}
     dev: false
-
-  /fast-uri@3.1.3:
-    resolution: {integrity: sha512-i70LwGWUduXqzicKXWshooq+sWL1K3WUU5rKZNG/0i3a1OSoX3HqhH5WbWwTmqWfor4urUakGPiRQcleRZTwOg==}
-    dev: true
 
   /fastest-levenshtein@1.0.16:
     resolution: {integrity: sha512-eRnCtTTtGZFpQCwhJiUOuxPQWRXVKYDn0b2PeHfXL6/Zi53SLAzAHfVhVWK2AryC/WH05kGfxhFIPvTF0SXQzg==}
@@ -21278,7 +21253,7 @@ packages:
       '@yarnpkg/lockfile': 1.1.0
       '@yarnpkg/parsers': 3.0.0-rc.46
       '@zkochan/js-yaml': 0.0.6
-      axios: ms-feed-2.pkgs.visualstudio.com/axios@1.18.1(debug@4.4.3)
+      axios: ms-feed-25.pkgs.visualstudio.com/axios@1.20.0
       chalk: ms-feed-25.pkgs.visualstudio.com/chalk@4.1.2
       cli-cursor: 3.1.0
       cli-spinners: 2.6.1
@@ -27785,20 +27760,6 @@ packages:
     hasBin: true
     dev: false
 
-  ms-feed-2.pkgs.visualstudio.com/axios@1.18.1(debug@4.4.3):
-    resolution: {integrity: sha1-1j+YY7zYk4gVyG+eKr04AYnZbf4=, registry: https://registry.npmjs.org/, tarball: https://ms-feed-2.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/axios/-/axios-1.18.1.tgz}
-    id: ms-feed-2.pkgs.visualstudio.com/axios/1.18.1
-    name: axios
-    version: 1.18.1
-    dependencies:
-      follow-redirects: ms-feed-25.pkgs.visualstudio.com/follow-redirects@1.16.2(debug@4.4.3)
-      form-data: ms-feed-2.pkgs.visualstudio.com/form-data@4.0.6
-      https-proxy-agent: ms-feed-12.pkgs.visualstudio.com/https-proxy-agent@5.0.1
-      proxy-from-env: ms-feed-25.pkgs.visualstudio.com/proxy-from-env@2.1.0
-    transitivePeerDependencies:
-      - debug
-      - supports-color
-
   ms-feed-2.pkgs.visualstudio.com/debug@2.6.9:
     resolution: {integrity: sha1-XRKFFd8TT/Mn6QpMk/Tgd6U2NB8=, registry: https://registry.npmjs.org/, tarball: https://ms-feed-2.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/debug/-/debug-2.6.9.tgz}
     name: debug
@@ -27949,7 +27910,7 @@ packages:
     name: tas-client
     version: 0.1.73
     dependencies:
-      axios: ms-feed-2.pkgs.visualstudio.com/axios@1.18.1(debug@4.4.3)
+      axios: ms-feed-25.pkgs.visualstudio.com/axios@1.20.0
     transitivePeerDependencies:
       - debug
       - supports-color
@@ -28696,10 +28657,10 @@ packages:
     deprecated: this version has critical issues, please update to the latest version
     dev: true
 
-  ms-feed-25.pkgs.visualstudio.com/@xmldom/xmldom@0.8.13:
-    resolution: {integrity: sha1-ANHdlAshjf8uSTCdQQ2LshIVkiU=, registry: https://registry.npmjs.org/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/@xmldom/xmldom/-/xmldom-0.8.13.tgz}
+  ms-feed-25.pkgs.visualstudio.com/@xmldom/xmldom@0.8.15:
+    resolution: {integrity: sha1-cev4Bynk6VIh1Rmsmx4erqd4SQc=, registry: https://packagefeedproxy.microsoft.io/npm/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/@xmldom/xmldom/-/xmldom-0.8.15.tgz}
     name: '@xmldom/xmldom'
-    version: 0.8.13
+    version: 0.8.15
     engines: {node: '>=10.0.0'}
     dev: false
 
@@ -28731,6 +28692,16 @@ packages:
     version: 0.6.1
     engines: {node: '>=14.0'}
     dev: false
+
+  ms-feed-25.pkgs.visualstudio.com/agent-base@6.0.2:
+    resolution: {integrity: sha1-Sf/1hXfP7j83F2/qtMIuAPhtf3c=, registry: https://packagefeedproxy.microsoft.io/npm/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/agent-base/-/agent-base-6.0.2.tgz}
+    name: agent-base
+    version: 6.0.2
+    engines: {node: '>= 6.0.0'}
+    dependencies:
+      debug: ms-feed-25.pkgs.visualstudio.com/debug@4.4.3
+    transitivePeerDependencies:
+      - supports-color
 
   ms-feed-25.pkgs.visualstudio.com/agent-base@7.1.4:
     resolution: {integrity: sha1-48121MVI7oldPD/Y3B9sW5Ay56g=, registry: https://registry.npmjs.org/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/agent-base/-/agent-base-7.1.4.tgz}
@@ -28798,7 +28769,7 @@ packages:
     version: 8.20.0
     dependencies:
       fast-deep-equal: ms-feed-25.pkgs.visualstudio.com/fast-deep-equal@3.1.3
-      fast-uri: ms-feed-25.pkgs.visualstudio.com/fast-uri@3.1.3
+      fast-uri: ms-feed-25.pkgs.visualstudio.com/fast-uri@3.1.9
       json-schema-traverse: ms-feed-25.pkgs.visualstudio.com/json-schema-traverse@1.0.0
       require-from-string: ms-feed-25.pkgs.visualstudio.com/require-from-string@2.0.2
 
@@ -28867,6 +28838,47 @@ packages:
       pvutils: ms-feed-25.pkgs.visualstudio.com/pvutils@1.2.0
       tslib: 2.8.1
     dev: false
+
+  ms-feed-25.pkgs.visualstudio.com/axios@1.20.0:
+    resolution: {integrity: sha1-UVUTRFqmDnHQS2UhymIQgpzLR4Y=, registry: https://packagefeedproxy.microsoft.io/npm/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/axios/-/axios-1.20.0.tgz}
+    name: axios
+    version: 1.20.0
+    dependencies:
+      follow-redirects: ms-feed-25.pkgs.visualstudio.com/follow-redirects@1.16.2(debug@4.4.3)
+      form-data: ms-feed-2.pkgs.visualstudio.com/form-data@4.0.6
+      https-proxy-agent: ms-feed-25.pkgs.visualstudio.com/https-proxy-agent@5.0.1
+      proxy-from-env: ms-feed-25.pkgs.visualstudio.com/proxy-from-env@2.1.0
+    transitivePeerDependencies:
+      - debug
+      - supports-color
+
+  ms-feed-25.pkgs.visualstudio.com/axios@1.20.0(debug@4.4.1):
+    resolution: {integrity: sha1-UVUTRFqmDnHQS2UhymIQgpzLR4Y=, registry: https://packagefeedproxy.microsoft.io/npm/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/axios/-/axios-1.20.0.tgz}
+    id: ms-feed-25.pkgs.visualstudio.com/axios/1.20.0
+    name: axios
+    version: 1.20.0
+    dependencies:
+      follow-redirects: ms-feed-25.pkgs.visualstudio.com/follow-redirects@1.16.2(debug@4.4.1)
+      form-data: ms-feed-2.pkgs.visualstudio.com/form-data@4.0.6
+      https-proxy-agent: ms-feed-25.pkgs.visualstudio.com/https-proxy-agent@5.0.1
+      proxy-from-env: ms-feed-25.pkgs.visualstudio.com/proxy-from-env@2.1.0
+    transitivePeerDependencies:
+      - debug
+      - supports-color
+
+  ms-feed-25.pkgs.visualstudio.com/axios@1.20.0(debug@4.4.3):
+    resolution: {integrity: sha1-UVUTRFqmDnHQS2UhymIQgpzLR4Y=, registry: https://packagefeedproxy.microsoft.io/npm/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/axios/-/axios-1.20.0.tgz}
+    id: ms-feed-25.pkgs.visualstudio.com/axios/1.20.0
+    name: axios
+    version: 1.20.0
+    dependencies:
+      follow-redirects: ms-feed-25.pkgs.visualstudio.com/follow-redirects@1.16.2(debug@4.4.3)
+      form-data: ms-feed-2.pkgs.visualstudio.com/form-data@4.0.6
+      https-proxy-agent: ms-feed-25.pkgs.visualstudio.com/https-proxy-agent@5.0.1
+      proxy-from-env: ms-feed-25.pkgs.visualstudio.com/proxy-from-env@2.1.0
+    transitivePeerDependencies:
+      - debug
+      - supports-color
 
   ms-feed-25.pkgs.visualstudio.com/body-parser@1.20.9:
     resolution: {integrity: sha512-FISIQxV5u91Y9gvuFq3q/tA/qTqLJn3AhRcEvyozyhJTh5OBFFtv827AdHU7Rbyct4r+Ba1/99oFa1Y3yuFsdw==, registry: https://registry.npmjs.org/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/body-parser/-/body-parser-1.20.9.tgz}
@@ -29244,10 +29256,10 @@ packages:
     name: fast-deep-equal
     version: 3.1.3
 
-  ms-feed-25.pkgs.visualstudio.com/fast-uri@3.1.3:
-    resolution: {integrity: sha1-9pWkDwBqulBWMVc6ACHdshGUrRE=, registry: https://registry.npmjs.org/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/fast-uri/-/fast-uri-3.1.3.tgz}
+  ms-feed-25.pkgs.visualstudio.com/fast-uri@3.1.9:
+    resolution: {integrity: sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ==, registry: https://packagefeedproxy.microsoft.io/npm/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/fast-uri/-/fast-uri-3.1.9.tgz}
     name: fast-uri
-    version: 3.1.3
+    version: 3.1.9
 
   ms-feed-25.pkgs.visualstudio.com/fetch-blob@3.2.0:
     resolution: {integrity: sha1-8JuNS71Frcbwwgt+eH55PjCdzOk=, registry: https://registry.npmjs.org/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/fetch-blob/-/fetch-blob-3.2.0.tgz}
@@ -29497,6 +29509,17 @@ packages:
       setprototypeof: ms-feed-25.pkgs.visualstudio.com/setprototypeof@1.2.0
       statuses: ms-feed-25.pkgs.visualstudio.com/statuses@2.0.2
       toidentifier: ms-feed-25.pkgs.visualstudio.com/toidentifier@1.0.1
+
+  ms-feed-25.pkgs.visualstudio.com/https-proxy-agent@5.0.1:
+    resolution: {integrity: sha1-xZ7yJKBP6LdU89sAY6Jeow0ABdY=, registry: https://packagefeedproxy.microsoft.io/npm/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/https-proxy-agent/-/https-proxy-agent-5.0.1.tgz}
+    name: https-proxy-agent
+    version: 5.0.1
+    engines: {node: '>= 6'}
+    dependencies:
+      agent-base: ms-feed-25.pkgs.visualstudio.com/agent-base@6.0.2
+      debug: ms-feed-25.pkgs.visualstudio.com/debug@4.4.3
+    transitivePeerDependencies:
+      - supports-color
 
   ms-feed-25.pkgs.visualstudio.com/iconv-lite@0.4.24:
     resolution: {integrity: sha1-ICK0sl+93CHS9SSXSkdKr+czkIs=, registry: https://registry.npmjs.org/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/iconv-lite/-/iconv-lite-0.4.24.tgz}
@@ -29903,7 +29926,7 @@ packages:
     version: 0.4.1
     hasBin: true
     dependencies:
-      '@xmldom/xmldom': ms-feed-25.pkgs.visualstudio.com/@xmldom/xmldom@0.8.13
+      '@xmldom/xmldom': ms-feed-25.pkgs.visualstudio.com/@xmldom/xmldom@0.8.15
       commander: ms-feed-25.pkgs.visualstudio.com/commander@9.5.0
       terser: ms-feed-25.pkgs.visualstudio.com/terser@5.48.0
     dev: false
