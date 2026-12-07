@@ -5,6 +5,8 @@ import { err, ok, SensitivityLabel, signedIn, SystemError } from "@microsoft/tea
 import axios from "axios";
 import { chai, vi } from "vitest";
 import { GraphClient } from "../../src/client/graphClient";
+import { SovereignCloudEnvironment } from "../../src/common/accountUtils";
+import { FeatureFlagName } from "../../src/common/featureFlags";
 import * as globalState from "../../src/common/globalState";
 import { setTools } from "../../src/common/globalVars";
 import { RetryHandler } from "../../src/common/retryHandler";
@@ -22,6 +24,36 @@ describe("GraphAPIClient Test", () => {
     vi.restoreAllMocks();
     vi.useRealTimers();
     RetryHandler.RETRIES = 6;
+  });
+
+  describe("Graph endpoint selection", () => {
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it.each([
+      [SovereignCloudEnvironment.Public, "https://graph.microsoft.com/beta"],
+      [SovereignCloudEnvironment.GCCM, "https://graph.microsoft.com/beta"],
+      [SovereignCloudEnvironment.GCCH, "https://graph.microsoft.us/beta"],
+      [SovereignCloudEnvironment.DOD, "https://dod-graph.microsoft.us/beta"],
+    ])("ignores GRAPH_ENDPOINT and uses the %s cloud endpoint", async (cloud, endpoint) => {
+      vi.stubEnv("GRAPH_ENDPOINT", "https://graph-override.example/beta");
+      vi.stubEnv(FeatureFlagName.SovereignCloudEnvironment, cloud);
+      const tokenProvider = new MockedM365Provider();
+      vi.spyOn(tokenProvider, "getStatus").mockResolvedValue(undefined);
+      const fakeAxiosInstance = axios.create();
+      const createSpy = vi.spyOn(axios, "create").mockReturnValue(fakeAxiosInstance);
+      const getSpy = vi.spyOn(fakeAxiosInstance, "get").mockResolvedValue({ data: { value: [] } });
+
+      const graphAPIClient = new GraphClient(tokenProvider);
+      const result = await graphAPIClient.listSensitivityLabels(token);
+
+      chai.expect(result.isOk()).to.be.true;
+      chai.expect(createSpy.mock.calls).to.deep.equal([[{ baseURL: endpoint }]]);
+      chai
+        .expect(getSpy.mock.calls)
+        .to.deep.equal([["/me/informationProtection/sensitivityLabels"]]);
+    });
   });
 
   describe("RetryHandler", () => {
