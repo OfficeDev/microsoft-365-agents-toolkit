@@ -217,11 +217,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [],
-      "preconditions": [
-        "dhash:259:289:16:5:98696bd9d4d6d9b8",
-        "dhash:259:289:96:5:0b130b3131cb4b33",
-        "dhash:259:289:0:10:b2820303aa646021"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": [],
       "screenshot": "step_cf9409de",
