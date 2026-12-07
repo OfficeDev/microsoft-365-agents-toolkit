@@ -1073,7 +1073,7 @@
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the Microsoft sign-in page in Chrome shows \"Enter password\" for ${{env:M365_ACCOUNT_ADMIN_ACCOUNT}} with a visible and focused password input, and no security-key prompt.",
+      "description": "@assertion the Microsoft sign-in page in Chrome shows \"Enter password\" for ${{env:M365_ACCOUNT_ADMIN_ACCOUNT}} (compare the email address case-insensitively), with a visible and focused password input and a visible \"Sign in\" button. The native Chrome dialog titled \"Use your security key with login.microsoft.com\" is closed. The inline \"Use your face, fingerprint, PIN, or security key instead\" link is allowed and is not a blocking dialog.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -1115,7 +1115,7 @@
       "parameters": {
         "button": "left",
         "x": 609,
-        "y": 517
+        "y": 536
       },
       "description": "Click the \"Sign in\" button on the Microsoft login page in Google Chrome after entering the password for the account ${{env:M365_ACCOUNT_ADMIN_ACCOUNT}}.",
       "content_refs": [],
