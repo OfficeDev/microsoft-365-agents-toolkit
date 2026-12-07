@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 125,
+    "total_steps": 127,
     "name": "feature-simple-bot-ts-publish-developer-portal",
     "description": {
       "owner": "",
@@ -135,6 +135,8 @@
       "step_developerPortalSignIn_submit_c63929ef2_7_6",
       "step_developerPortalSignIn_assertStaySignedIn_c63929ef2_7_6",
       "step_developerPortalSignIn_staySignedIn_c63929ef2_7_6",
+      "step_publishDeveloperPortal_assertRedirected_c63929ef2_7_7",
+      "step_publishDeveloperPortal_reload_c63929ef2_7_7",
       "step_publishDeveloperPortal_assertReady_c63929ef2_7_7",
       "step_publishDeveloperPortal_publish_c63929ef2_7_7",
       "step_publishDeveloperPortal_assertSubmitted_c63929ef2_7_7",
@@ -2745,13 +2747,11 @@
     {
       "step_id": "step_developerPortalSignIn_submit_c63929ef2_7_6",
       "agent": "interaction",
-      "tool": "click",
+      "tool": "key_press",
       "parameters": {
-        "button": "left",
-        "x": 640,
-        "y": 567
+        "key": "enter"
       },
-      "description": "Click the recorded Sign in button.",
+      "description": "Press Enter to submit the Microsoft 365 password on the Developer Portal sign-in page.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -2759,11 +2759,7 @@
       "depends_on": [
         "step_developerPortalSignIn_password_c63929ef2_7_6"
       ],
-      "preconditions": [
-        "dhash:640:567:16:5:8ea2a2a667509040",
-        "dhash:640:567:96:5:000016e868140000",
-        "dhash:640:567:0:10:1b18e0d8d9f6e6e4"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": [
         "component:authentication",
@@ -2775,7 +2771,7 @@
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the Microsoft Stay signed in prompt is visible with a Yes button.",
+      "description": "@assertion the Microsoft Stay signed in prompt is visible with its Yes button focused.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -2794,13 +2790,11 @@
     {
       "step_id": "step_developerPortalSignIn_staySignedIn_c63929ef2_7_6",
       "agent": "interaction",
-      "tool": "click",
+      "tool": "key_press",
       "parameters": {
-        "button": "left",
-        "x": 640,
-        "y": 555
+        "key": "enter"
       },
-      "description": "Click the recorded Yes button on the Stay signed in prompt.",
+      "description": "Press Enter to confirm the focused Yes button on the Stay signed in prompt.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -2808,15 +2802,54 @@
       "depends_on": [
         "step_developerPortalSignIn_assertStaySignedIn_c63929ef2_7_6"
       ],
-      "preconditions": [
-        "dhash:640:555:16:5:6799510995d82c93",
-        "dhash:640:555:96:5:0000086060080000",
-        "dhash:640:555:0:10:1818e0d8d9e6e6e4"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": [
         "component:authentication",
         "provider:m365"
+      ]
+    },
+    {
+      "step_id": "step_publishDeveloperPortal_assertRedirected_c63929ef2_7_7",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion Chrome's active tab is titled Developer Portal and its address bar shows dev.teams.cloud.microsoft/apps/ with the /distributions/app-catalog path, rather than a Microsoft sign-in page.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_developerPortalSignIn_staySignedIn_c63929ef2_7_6"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "surface:developer-portal",
+        "step_retry_timeout: 60"
+      ]
+    },
+    {
+      "step_id": "step_publishDeveloperPortal_reload_c63929ef2_7_7",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "ctrl+r"
+      },
+      "description": "Press Ctrl+R to reload the redirected Developer Portal app-catalog page after sign-in, preserving the current app URL.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_publishDeveloperPortal_assertRedirected_c63929ef2_7_7"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "surface:developer-portal"
       ]
     },
     {
@@ -2830,7 +2863,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_developerPortalSignIn_staySignedIn_c63929ef2_7_6"
+        "step_publishDeveloperPortal_reload_c63929ef2_7_7"
       ],
       "preconditions": [],
       "postconditions": [],

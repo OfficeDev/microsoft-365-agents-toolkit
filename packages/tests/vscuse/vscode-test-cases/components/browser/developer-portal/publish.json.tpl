@@ -6,6 +6,44 @@
   },
   "steps": [
     {
+      "step_id": "step_publishDeveloperPortal_assertRedirected_{{text:instanceSuffix}}",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion Chrome's active tab is titled Developer Portal and its address bar shows dev.teams.cloud.microsoft/apps/ with the /distributions/app-catalog path, rather than a Microsoft sign-in page.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "surface:developer-portal",
+        "step_retry_timeout: 60"
+      ]
+    },
+    {
+      "step_id": "step_publishDeveloperPortal_reload_{{text:instanceSuffix}}",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "ctrl+r"
+      },
+      "description": "Press Ctrl+R to reload the redirected Developer Portal app-catalog page after sign-in, preserving the current app URL.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_publishDeveloperPortal_assertRedirected_{{text:instanceSuffix}}"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": ["component:browser", "surface:developer-portal"]
+    },
+    {
       "step_id": "step_publishDeveloperPortal_assertReady_{{text:instanceSuffix}}",
       "agent": "assertion",
       "tool": "",
@@ -15,7 +53,9 @@
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
-      "depends_on": [],
+      "depends_on": [
+        "step_publishDeveloperPortal_reload_{{text:instanceSuffix}}"
+      ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
