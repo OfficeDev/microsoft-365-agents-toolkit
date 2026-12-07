@@ -67,7 +67,7 @@
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the Microsoft Stay signed in prompt is visible with a Yes button.",
+      "description": "@assertion the Microsoft Stay signed in prompt is visible with its Yes button focused.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -86,13 +86,11 @@
     {
       "step_id": "step_developerPortalSignIn_staySignedIn_{{text:instanceSuffix}}",
       "agent": "interaction",
-      "tool": "click",
+      "tool": "key_press",
       "parameters": {
-        "button": "left",
-        "x": 640,
-        "y": 555
+        "key": "enter"
       },
-      "description": "Click the recorded Yes button on the Stay signed in prompt.",
+      "description": "Press Enter to confirm the focused Yes button on the Stay signed in prompt.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -100,11 +98,7 @@
       "depends_on": [
         "step_developerPortalSignIn_assertStaySignedIn_{{text:instanceSuffix}}"
       ],
-      "preconditions": [
-        "dhash:640:555:16:5:6799510995d82c93",
-        "dhash:640:555:96:5:0000086060080000",
-        "dhash:640:555:0:10:1818e0d8d9e6e6e4"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": ["component:authentication", "provider:m365"]
     }
