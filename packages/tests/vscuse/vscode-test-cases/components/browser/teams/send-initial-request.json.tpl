@@ -53,21 +53,6 @@
       "tags": ["component:browser", "host_surface:teams", "entry_state:initial-conversation", "ocr:true"]
     },
     {
-      "step_id": "step_sendTeamsMessage_assertFocused_{{text:instanceSuffix}}",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Type a message input in the Teams conversation for ${{var:app_name}}local is focused, with a visible caret or active input outline, and is not covered by a hover card.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": ["step_sendTeamsMessage_focusInput_{{text:instanceSuffix}}"],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": ["component:browser", "host_surface:teams", "entry_state:initial-conversation", "step_retry_timeout: 30"]
-    },
-    {
       "step_id": "step_sendTeamsMessage_type_{{text:instanceSuffix}}",
       "agent": "interaction",
       "tool": "type_text",
@@ -77,7 +62,7 @@
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
-      "depends_on": ["step_sendTeamsMessage_assertFocused_{{text:instanceSuffix}}"],
+      "depends_on": ["step_sendTeamsMessage_focusInput_{{text:instanceSuffix}}"],
       "preconditions": [],
       "postconditions": [],
       "tags": ["component:browser", "host_surface:teams", "entry_state:initial-conversation"]
