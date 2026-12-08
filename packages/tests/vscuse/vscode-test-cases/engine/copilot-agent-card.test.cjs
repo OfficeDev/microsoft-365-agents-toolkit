@@ -333,6 +333,47 @@ test("VCB-216: only activate an unambiguous card for the current agent", async (
       assert.equal(await inspect(), "open");
       assert.deepEqual(await clicks(), ["open"]);
 
+      const pluginStoreDialogWithBodyHeadings = `
+        <div role="dialog" aria-label="Plugin details">
+          <div class="hero">
+            <span>${name}</span>
+            <span>My App, Inc.</span>
+            <div class="actions">${open}</div>
+          </div>
+          <h2>short description for Fixture Agent</h2>
+          <h2>Permissions overview</h2>
+          <h3>Permission to read and access</h3>
+        </div>`;
+      await fixture(pluginStoreDialogWithBodyHeadings);
+      assert.equal(await inspect(), "open");
+      assert.deepEqual(await clicks(), ["open"]);
+
+      const srOnlyLandmarkHeading = `
+        <main aria-label="Microsoft Copilot">
+          <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Microsoft Copilot</h1>
+          <div class="hero">
+            <h2>${name}</h2>
+            <span>My App, Inc.</span>
+            <div class="actions">${open}</div>
+          </div>
+          <h2>Permissions overview</h2>
+        </main>`;
+      await fixture(srOnlyLandmarkHeading);
+      assert.equal(await inspect(), "open");
+      assert.deepEqual(await clicks(), ["open"]);
+
+      const pluginStoreArticleWithAriaLabel = `
+        <main aria-label="Microsoft Copilot">
+          <article aria-label="Plugin details">
+            <h2>${name}</h2>
+            <div class="actions">${open}</div>
+            <h2>Permissions overview</h2>
+          </article>
+        </main>`;
+      await fixture(pluginStoreArticleWithAriaLabel);
+      assert.equal(await inspect(), "open");
+      assert.deepEqual(await clicks(), ["open"]);
+
       for (const [label, markup] of [
         [
           "wrapped recommendation heading",

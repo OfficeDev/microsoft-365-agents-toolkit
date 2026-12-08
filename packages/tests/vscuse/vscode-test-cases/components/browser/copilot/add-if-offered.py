@@ -16,7 +16,10 @@ CHECK = r"""((agentName, clicked, diagnose) => {
   const visible = el => {
     if (!el.checkVisibility({opacityProperty: true, visibilityProperty: true})) return false;
     const rect = el.getBoundingClientRect();
-    return rect.width > 0 && rect.height > 0;
+    if (rect.width <= 1 || rect.height <= 1) return false;
+    const style = getComputedStyle(el);
+    if (style.clip === 'rect(0px, 0px, 0px, 0px)' || style.clipPath === 'inset(50%)') return false;
+    return true;
   };
   const all = (root, selector) => [...root.querySelectorAll(selector)].filter(visible);
   if (/\bchat\s+(?:isn['’]t|is not)\s+available\b/i.test(document.body.innerText)) return 'unavailable';
@@ -94,6 +97,7 @@ CHECK = r"""((agentName, clicked, diagnose) => {
         !names.some(value => /^search\b/i.test(value)))) return wait('unknown_editor');
   }
   const rejected = new Set();
+  const diag = [];
   const candidates = all(root, 'button,[role="button"]').filter(button => {
     if (!(button instanceof HTMLElement)) return false;
     const action = button.innerText.trim();
@@ -102,21 +106,25 @@ CHECK = r"""((agentName, clicked, diagnose) => {
     const scope = button.closest(scopes);
     if (!scope || !root.contains(scope)) { rejected.add('no_scope'); return false; }
     const rect = button.getBoundingClientRect();
-    const isMain = scope.matches('main,[role="main"]');
-    const maxBottom = isMain ? rect.bottom : null;
+    const maxBottom = rect.bottom;
+    const heroHeading = primaryHeading(scope, scope, true, maxBottom);
+    const exactAbove = exactTitles(scope, scope, maxBottom);
     let owner;
-    if (!isMain) {
-      owner = identity(scope);
-    } else {
-      // On full-page details views (/plugins?titleId=...), body headings below Open
-      // ("short description...", "Permissions overview") must not shadow the hero title.
-      const heroHeading = primaryHeading(scope, scope, true, maxBottom);
-      if (heroHeading === false) owner = false;
-      else if (heroHeading !== undefined) owner = heroHeading === agentName;
-      else if (exactTitles(scope, scope, rect.top).length || [title(scope), label(scope)].includes(agentName)) owner = true;
+    if (heroHeading === false) owner = false;
+    else if (heroHeading !== undefined) owner = heroHeading === agentName;
+    else if (exactAbove.length) owner = true;
+    else {
+      const scopeLabels = [title(scope), label(scope)].filter(Boolean);
+      owner = scopeLabels.length ? scopeLabels.every(value => value === agentName) : undefined;
     }
     const accessible = title(button) || label(button);
-    if (owner === false) { rejected.add('owner_false'); return false; }
+    if (owner === false) {
+      rejected.add('owner_false');
+      const role = (scope.getAttribute('role') || scope.tagName).toLowerCase().replace(/[^a-z0-9]/g, '');
+      const hCount = all(scope, headings).filter(h => h.closest(scopes) === scope && h.getBoundingClientRect().top < maxBottom).length;
+      diag.push('dlg' + (dialogs.length ? 1 : 0) + '_sc' + role + '_h' + hCount + '_e' + exactAbove.length);
+      return false;
+    }
     if (accessible !== action + ' ' + agentName) {
       if (owner !== true || (accessible && accessible !== action)) {
         rejected.add(owner !== true ? 'owner_unconfirmed' : 'label_mismatch');
@@ -131,11 +139,11 @@ CHECK = r"""((agentName, clicked, diagnose) => {
       }
       if (!container) { rejected.add('wrapper_mismatch'); return false; }
       if (container !== scope) {
-        const containerHeading = primaryHeading(container, scope, isMain, maxBottom);
+        const containerHeading = primaryHeading(container, scope, true, maxBottom);
         if (containerHeading === false) { rejected.add('wrapper_mismatch'); return false; }
         if (containerHeading !== undefined) {
           if (containerHeading !== agentName) { rejected.add('wrapper_mismatch'); return false; }
-        } else if (!isMain || !exactTitles(container, scope, rect.top).length) {
+        } else if (!exactTitles(container, scope, maxBottom).length) {
           rejected.add('wrapper_mismatch');
           return false;
         }
@@ -149,7 +157,8 @@ CHECK = r"""((agentName, clicked, diagnose) => {
   });
   if (candidates.length !== 1) {
     if (candidates.length > 1) return wait('candidates_multi');
-    return wait(rejected.size ? 'rejected_' + [...rejected].sort().join('_') : 'no_candidates');
+    const suffix = diag.length ? '_' + diag[0] : '';
+    return wait(rejected.size ? 'rejected_' + [...rejected].sort().join('_') + suffix : 'no_candidates');
   }
   const [button] = candidates;
   const action = button.innerText.trim().toLowerCase();
