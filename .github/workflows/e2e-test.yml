@@ -13,17 +13,6 @@ on:
         type: string
         default: 'dev'
       
-      target-testplan-id:
-        description: "target testplan id: 24569079. If not set, will not archive ado testplan"
-        required: false
-        type: string
-        default: '24569079'
-
-      target-testplan-name:
-        description: "For example: CY230919. Sync test result to this test plan."
-        required: false
-        type: string
-
       get-coverage:
         description: "check e2e coverage for fx-core"
         required: false
@@ -53,7 +42,6 @@ jobs:
     runs-on: ubuntu-latest
     environment: engineering
     permissions:
-      id-token: write
       contents: read
       pull-requests: write
     outputs:
@@ -68,16 +56,9 @@ jobs:
       M365_ACCOUNT_PASSWORD: ${{ secrets.TEST_M365_PASSWORD }}
       M365_TENANT_ID: ${{ secrets.TEST_M365_TENANT_ID }}
       CI_ENABLED: "true"
-      AUTO_TEST_PLAN_ID: ${{ github.event.inputs.target-testplan-id }}
     steps:
       - name: Checkout
         uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3.7.0
-
-      - uses: azure/login@cb79c773a3cfa27f31f25eb3f677781210c9ce3d # v1.6.1
-        with:
-          client-id: ${{secrets.DEVOPS_CLIENT_ID}}
-          tenant-id: ${{secrets.DEVOPS_TENANT_ID}}
-          subscription-id: ${{secrets.DEVOPS_SUB_ID}}
 
       - name: setup project
         uses: ./.github/actions/setup-project
@@ -123,24 +104,8 @@ jobs:
         run: |
           npm run test:e2e:clean
 
-      - name: Archive Test Plan
-        if: ${{ github.event.inputs.target-testplan-name != '' }}
-        working-directory: ./packages/tests
-        run: |
-          pnpm install
-          testplanid=`npx ts-node src/scripts/testPlan.ts obtain vscode ${{ github.event.inputs.target-testplan-name }}`
-          npx ts-node src/scripts/testPlan.ts archive $testplanid
-  
-      - name: Upload testplan to artifact
-        if: ${{ github.event.inputs.target-testplan-name != '' }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: testplan
-          path: |
-            ./packages/tests/testplan.json
-
   execute-case:
-    if: ${{ needs.setup.outputs.cases }}
+    if: ${{ needs.setup.outputs.cases && fromJson(needs.setup.outputs.cases)[0] != null }}
     env:
       E2E_RUN_ID: ${{ github.event_name == 'pull_request' && github.run_id || '' }}
       AZURE_ACCOUNT_NAME: ${{ secrets.TEST_USER_NAME }}
@@ -165,7 +130,6 @@ jobs:
     runs-on: ubuntu-latest
     environment: engineering
     permissions:
-      id-token: write
       contents: read
     strategy:
       fail-fast: false
@@ -179,12 +143,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@a37ce9120846195fa4ece8f58b268e6043cb2f26 # v3.7.0
 
-      - uses: azure/login@cb79c773a3cfa27f31f25eb3f677781210c9ce3d # v1.6.1
-        with:
-          client-id: ${{secrets.DEVOPS_CLIENT_ID}}
-          tenant-id: ${{secrets.DEVOPS_TENANT_ID}}
-          subscription-id: ${{secrets.DEVOPS_SUB_ID}}
-      
       - name: Set m365 account
         id: set-m365-account
         run: |
@@ -324,23 +282,10 @@ jobs:
           name: test-result-${{ steps.get-report-name.outputs.name }}
           path: |
             ./packages/tests/src/e2e/mochawesome-report/mochawesome.json
-      
-      - name: Download TestPlan
-        if: ${{ always() && github.event.inputs.target-testplan-name != '' }}
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: testplan
-          path: ./packages/tests
-
-      - name: Sync to Azure DevOps Test Plan
-        if: ${{ always() && github.event.inputs.target-testplan-name != '' }}
-        working-directory: packages/tests
-        run: |
-          npx ts-node src/scripts/testPlan.ts report ./testplan.json src/e2e/mochawesome-report
 
   tear-down:
     needs: [execute-case, e2e-coverage]
-    if: ${{always() && (toJSON(needs.execute-case.outputs.cases) != 'null' || needs.e2e-coverage.result != 'skipped' )}}
+    if: ${{ always() && (needs.execute-case.result != 'skipped' || needs.e2e-coverage.result != 'skipped') }}
     runs-on: ubuntu-latest
     env:
       E2E_RUN_ID: ${{ github.event_name == 'pull_request' && github.run_id || '' }}
