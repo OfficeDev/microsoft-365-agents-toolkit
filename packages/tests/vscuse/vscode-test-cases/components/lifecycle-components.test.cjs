@@ -411,3 +411,62 @@ test("VCB-164: browser account entry resolves its input with OCR", () => {
   assert.equal(focusAccount.tags.includes("ocr:true"), true);
   assert.deepEqual(focusAccount.preconditions, []);
 });
+
+test("VCB-229: M365 sign-in components clear prefilled account text with Ctrl+A and submit with Enter", () => {
+  for (const [
+    relativePath,
+    focusedId,
+    selectId,
+    typeId,
+    enteredId,
+    submitId,
+  ] of [
+    [
+      "authentication/m365/sign-in.json.tpl",
+      "step_signInM365_assertFocusedAccount_lifecycle_1",
+      "step_signInM365_selectAccount_lifecycle_1",
+      "step_signInM365_typeAccount_lifecycle_1",
+      "step_signInM365_assertEnteredAccount_lifecycle_1",
+      "step_signInM365_next_lifecycle_1",
+    ],
+    [
+      "authentication/m365/sign-in-from-account-picker.json.tpl",
+      "step_signInM365FromPicker_assertFocusedAccount_lifecycle_1",
+      "step_signInM365FromPicker_selectAccount_lifecycle_1",
+      "step_signInM365FromPicker_typeAccount_lifecycle_1",
+      "step_signInM365FromPicker_assertEnteredAccount_lifecycle_1",
+      "step_signInM365FromPicker_next_lifecycle_1",
+    ],
+    [
+      "authentication/browser/m365-sign-in.json.tpl",
+      "step_browserM365SignIn_assertAccount_lifecycle_1",
+      "step_browserM365SignIn_selectAccount_lifecycle_1",
+      "step_browserM365SignIn_enterAccount_lifecycle_1",
+      "step_browserM365SignIn_assertEnteredAccount_lifecycle_1",
+      "step_browserM365SignIn_submitAccount_lifecycle_1",
+    ],
+  ]) {
+    const component = render(relativePath);
+    const byId = new Map(component.steps.map((step) => [step.step_id, step]));
+    const select = byId.get(selectId);
+    const type = byId.get(typeId);
+    const submit = byId.get(submitId);
+
+    assert.notEqual(select, undefined, relativePath);
+    assert.equal(select.agent, "interaction", relativePath);
+    assert.equal(select.tool, "keyboard_shortcut", relativePath);
+    assert.deepEqual(select.parameters, { keys: "ctrl+a" }, relativePath);
+    assert.deepEqual(select.depends_on, [focusedId], relativePath);
+    assert.deepEqual(select.preconditions, [], relativePath);
+
+    assert.equal(type.tool, "type_text", relativePath);
+    assert.deepEqual(type.depends_on, [selectId], relativePath);
+
+    assert.equal(submit.agent, "interaction", relativePath);
+    assert.equal(submit.tool, "key_press", relativePath);
+    assert.deepEqual(submit.parameters, { key: "enter" }, relativePath);
+    assert.deepEqual(submit.depends_on, [enteredId], relativePath);
+    assert.deepEqual(submit.preconditions, [], relativePath);
+    assert.equal(submit.tags.includes("ocr:true"), false, relativePath);
+  }
+});

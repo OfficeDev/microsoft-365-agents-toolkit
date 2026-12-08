@@ -52,6 +52,21 @@
       "tags": ["component:authentication", "surface:browser", "step_retry_timeout: 180"]
     },
     {
+      "step_id": "step_browserM365SignIn_selectAccount_{{text:instanceSuffix}}",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": { "keys": "ctrl+a" },
+      "description": "Select any prefilled text in the focused Microsoft 365 account input before typing.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": ["step_browserM365SignIn_assertAccount_{{text:instanceSuffix}}"],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": ["component:authentication", "surface:browser"]
+    },
+    {
       "step_id": "step_browserM365SignIn_enterAccount_{{text:instanceSuffix}}",
       "agent": "interaction",
       "tool": "type_text",
@@ -61,7 +76,7 @@
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
-      "depends_on": ["step_browserM365SignIn_assertAccount_{{text:instanceSuffix}}"],
+      "depends_on": ["step_browserM365SignIn_selectAccount_{{text:instanceSuffix}}"],
       "preconditions": [],
       "postconditions": [],
       "tags": ["component:authentication", "surface:browser"]

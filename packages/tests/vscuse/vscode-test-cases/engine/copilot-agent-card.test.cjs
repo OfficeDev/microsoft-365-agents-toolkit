@@ -227,6 +227,98 @@ test("VCB-216: only activate an unambiguous card for the current agent", async (
     assert.deepEqual(await clicks(), []);
   });
 
+  await t.test(
+    "VCB-228: full-page Copilot plugin details layouts click Open without weakening ownership",
+    async () => {
+      const fullPageDetails = `
+        <div role="dialog" style="width:0;height:0;overflow:hidden"></div>
+        <main aria-label="Microsoft 365 Copilot">
+          <div role="main" aria-label="Plugin details">
+            <div class="header">
+              <div class="title-block">
+                <h1>${name}</h1>
+                <span>My App, Inc.</span>
+              </div>
+              <div class="actions">
+                ${open}
+                <button id="share">Copy link</button>
+              </div>
+            </div>
+            <div class="details">
+              <h2>Description</h2>
+              <p>Agent details</p>
+              <h2>Permissions</h2>
+              <p>Permissions overview</p>
+            </div>
+          </div>
+        </main>`;
+      await fixture(fullPageDetails);
+      assert.equal(await inspect(), "open");
+      assert.deepEqual(await clicks(), ["open"]);
+
+      const sameLevelSectionHeadings = `
+        <main aria-label="Microsoft 365 Copilot">
+          <div class="header">
+            <div role="heading" aria-level="2">${name}</div>
+            <div class="actions">${open}</div>
+          </div>
+          <div role="heading" aria-level="2">Description</div>
+          <div role="heading" aria-level="2">Permissions</div>
+        </main>`;
+      await fixture(sameLevelSectionHeadings);
+      assert.equal(await inspect(), "open");
+      assert.deepEqual(await clicks(), ["open"]);
+
+      const headerAndSeparateActionBar = `
+        <main aria-label="Microsoft 365 Copilot">
+          <div><h1>${name}</h1><span>My App, Inc.</span></div>
+          <div class="actions">${open}</div>
+          <div><h2>Description</h2><p>Details</p></div>
+        </main>`;
+      await fixture(headerAndSeparateActionBar);
+      assert.equal(await inspect(), "open");
+      assert.deepEqual(await clicks(), ["open"]);
+
+      const landmarkLabelledDirectChat = `
+        <main aria-label="Microsoft 365 Copilot">
+          <h1>${name}</h1>
+          <textarea placeholder="Message Copilot"></textarea>
+        </main>`;
+      await fixture(landmarkLabelledDirectChat);
+      assert.equal(await inspect(), "chat");
+      assert.deepEqual(await clicks(), []);
+
+      for (const [label, markup] of [
+        [
+          "wrapped recommendation heading",
+          `<main aria-label="Microsoft 365 Copilot"><h1>${name}</h1><div class="rec"><h2>Another agent</h2><div class="actions">${open}</div></div></main>`,
+        ],
+        [
+          "wrapped recommendation text",
+          `<main aria-label="Microsoft 365 Copilot"><h1>${name}</h1><div class="rec">Another agent<div class="actions">${open}</div></div></main>`,
+        ],
+        [
+          "two disjoint dialogs",
+          `${card(open)}${card("<button>Close</button>", "Notice")}`,
+        ],
+        [
+          "conflicting main heading despite landmark label",
+          `<main aria-label="Microsoft 365 Copilot"><h1>Another agent</h1><div class="actions"><button aria-label="Open ${name}">Open</button></div></main>`,
+        ],
+      ]) {
+        await fixture(markup);
+        assert.equal(await inspect(), "waiting", label);
+        const diagnostic = await page.evaluate(
+          `(${check})(${JSON.stringify(name)}, [], true)`,
+        );
+        assert.match(diagnostic, /^waiting:[a-z0-9_]+$/, label);
+        assert.equal(diagnostic.includes(name), false, label);
+        assert.equal(diagnostic.includes("Another agent"), false, label);
+        assert.deepEqual(await clicks(), [], label);
+      }
+    },
+  );
+
   for (const [label, markup] of [
     ["wrong agent", card(open, name + " other")],
     ["ambiguous actions", card(open + open)],

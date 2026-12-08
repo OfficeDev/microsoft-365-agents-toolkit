@@ -10,16 +10,25 @@ from websockets.sync.client import connect
 
 COPILOT_HOSTS = {"copilot.cloud.microsoft", "m365.cloud.microsoft"}
 
-CHECK = r"""((agentName, clicked) => {
-  if (document.visibilityState !== 'visible' || !document.body) return 'waiting';
-  const visible = el => el.checkVisibility({opacityProperty: true, visibilityProperty: true});
+CHECK = r"""((agentName, clicked, diagnose) => {
+  const wait = reason => diagnose ? 'waiting:' + reason : 'waiting';
+  if (document.visibilityState !== 'visible' || !document.body) return wait('no_body');
+  const visible = el => {
+    if (!el.checkVisibility({opacityProperty: true, visibilityProperty: true})) return false;
+    const rect = el.getBoundingClientRect();
+    return rect.width > 0 && rect.height > 0;
+  };
   const all = (root, selector) => [...root.querySelectorAll(selector)].filter(visible);
   if (/\bchat\s+(?:isn['’]t|is not)\s+available\b/i.test(document.body.innerText)) return 'unavailable';
-  if (all(document, '[role="alertdialog"]').length) return 'waiting';
+  if (all(document, '[role="alertdialog"]').length) return wait('alertdialog');
+  const singleRoot = list => {
+    if (!list.length) return null;
+    return list.find(candidate => list.every(other => other === candidate || other.contains(candidate))) || null;
+  };
   const dialogs = all(document, 'dialog,[role="dialog"]');
   const roots = dialogs.length ? dialogs : all(document, 'main,[role="main"]');
-  if (roots.length !== 1) return 'waiting';
-  const root = roots[0];
+  const root = singleRoot(roots);
+  if (!root) return wait(roots.length ? 'roots_multi' : 'roots_0');
   const label = el => (el.getAttribute('aria-label') || '').trim();
   const title = el => {
     const ids = (el.getAttribute('aria-labelledby') || '').trim().split(/\s+/);
@@ -27,17 +36,42 @@ CHECK = r"""((agentName, clicked) => {
   };
   const headings = 'h1,h2,h3,h4,h5,h6,[role="heading"]';
   const scopes = 'dialog,[role="dialog"],[role="alertdialog"],main,[role="main"],article,[role="article"],section,[role="region"]';
-  const identity = scope => {
-    const names = [label(scope), title(scope)].filter(Boolean);
-    const titles = all(scope, headings).filter(h => h.closest(scopes) === scope);
-    if (titles.length) {
-      const level = h => Number(h.getAttribute('aria-level') || h.tagName.slice(1)) || 2;
-      const firstLevel = Math.min(...titles.map(level));
-      const primary = titles.filter(h => level(h) === firstLevel);
-      if (primary.length !== 1) return false;
-      names.push(primary[0].innerText?.trim());
+  const sectionHeadings = /^(?:about|actions|capabilities|description|details|developer|instructions|knowledge|overview|permissions|privacy|publisher|starter prompts|version)$/i;
+  const headingText = h => h instanceof HTMLElement ? (h.innerText || '').trim() : '';
+  const headingLevel = h => Number(h.getAttribute('aria-level') || h.tagName.slice(1)) || 2;
+  const primaryHeading = (container, owningScope, allowSections) => {
+    const titles = all(container, headings).filter(h => h.closest(scopes) === owningScope);
+    if (!titles.length) return undefined;
+    const firstLevel = Math.min(...titles.map(headingLevel));
+    let primary = titles.filter(h => headingLevel(h) === firstLevel);
+    if (allowSections && primary.length > 1) {
+      const nonSection = primary.filter(h => !sectionHeadings.test(headingText(h)));
+      if (nonSection.length) primary = nonSection;
     }
+    if (primary.length !== 1) return false;
+    return headingText(primary[0]);
+  };
+  const identity = scope => {
+    const isMain = scope.matches('main,[role="main"]');
+    const heading = primaryHeading(scope, scope, isMain);
+    if (heading === false) return false;
+    // A <main> landmark's aria-label commonly names the region ("Microsoft 365 Copilot"),
+    // not an agent; when a primary visible heading exists inside <main>, use that heading.
+    const names = isMain && heading !== undefined
+      ? [heading]
+      : [label(scope), title(scope), ...(heading !== undefined ? [heading] : [])].filter(Boolean);
     return names.length ? names.every(value => value === agentName) : undefined;
+  };
+  const hasNonButtonText = el => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.nodeValue.trim()) continue;
+      const parent = node.parentElement;
+      if (!parent || !visible(parent)) continue;
+      if (parent.closest('button,[role="button"]')) continue;
+      return true;
+    }
+    return false;
   };
   if (!dialogs.length) {
     const fields = all(root, 'textarea,[contenteditable="true"],[role="textbox"]');
@@ -48,30 +82,55 @@ CHECK = r"""((agentName, clicked) => {
         (names.includes('Message Copilot') && identity(root) === true))) return 'chat';
     // Unknown editors might be a composer; only known search fields can coexist with a card.
     if (editors.some(({el, names}) => !el.closest('search,[role="search"],[role="searchbox"]') &&
-        !names.some(value => /^search\b/i.test(value)))) return 'waiting';
+        !names.some(value => /^search\b/i.test(value)))) return wait('unknown_editor');
   }
+  const rejected = new Set();
   const candidates = all(root, 'button,[role="button"]').filter(button => {
     if (!(button instanceof HTMLElement)) return false;
     const action = button.innerText.trim();
     if (!['Add', 'Open'].includes(action) || clicked.includes(action.toLowerCase()) ||
         button.closest(':disabled,[aria-disabled="true"],[inert]')) return false;
     const scope = button.closest(scopes);
-    if (!scope || !root.contains(scope)) return false;
+    if (!scope || !root.contains(scope)) { rejected.add('no_scope'); return false; }
     const owner = identity(scope);
     const accessible = title(button) || label(button);
-    if (owner === false) return false;
+    if (owner === false) { rejected.add('owner_false'); return false; }
     if (accessible !== action + ' ' + agentName) {
-      if (owner !== true || (accessible && accessible !== action)) return false;
-      // Do not let a generic button inherit a page title across an unrelated card.
-      const parent = button.parentElement;
-      const siblings = all(parent, ':scope > :is(' + headings + ')');
-      const nextToTitle = siblings.length === 1 && siblings[0].innerText?.trim() === agentName;
-      if (!nextToTitle && !(parent === scope && [title(scope), label(scope)].includes(agentName))) return false;
+      if (owner !== true || (accessible && accessible !== action)) {
+        rejected.add(owner !== true ? 'owner_unconfirmed' : 'label_mismatch');
+        return false;
+      }
+      // Walk out of pure button/action-bar wrappers without crossing an unrelated card or heading.
+      const isMain = scope.matches('main,[role="main"]');
+      let container = button.parentElement;
+      while (container && container !== scope &&
+          !all(container, headings).some(h => h.closest(scopes) === scope) &&
+          !hasNonButtonText(container)) {
+        container = container.parentElement;
+      }
+      if (!container) { rejected.add('wrapper_mismatch'); return false; }
+      if (container === scope) {
+        const directHeading = primaryHeading(scope, scope, isMain);
+        if (directHeading !== agentName && ![title(scope), label(scope)].includes(agentName)) {
+          rejected.add('scope_heading_mismatch');
+          return false;
+        }
+      } else if (primaryHeading(container, scope, isMain) !== agentName) {
+        rejected.add('wrapper_mismatch');
+        return false;
+      }
     }
     const rect = button.getBoundingClientRect();
-    return button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
+    if (!button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))) {
+      rejected.add('obscured');
+      return false;
+    }
+    return true;
   });
-  if (candidates.length !== 1) return 'waiting';
+  if (candidates.length !== 1) {
+    if (candidates.length > 1) return wait('candidates_multi');
+    return wait(rejected.size ? 'rejected_' + [...rejected].sort().join('_') : 'no_candidates');
+  }
   const [button] = candidates;
   const action = button.innerText.trim().toLowerCase();
   button.click();
@@ -83,7 +142,8 @@ def try_add_or_open(port, agent_name):
     if port not in (9223, 9225):
         raise ValueError("Unsupported Copilot Chrome debug port")
     clicked = []
-    deadline = time.monotonic() + 15
+    last_state = "pages_0"
+    deadline = time.monotonic() + 20
     while time.monotonic() < deadline:
         with urlopen(f"http://127.0.0.1:{port}/json/list", timeout=3) as response:
             pages = [
@@ -96,7 +156,7 @@ def try_add_or_open(port, agent_name):
             with connect(f"ws://127.0.0.1:{port}/devtools/page/{page['id']}", open_timeout=3) as ws:
                 expression = (
                     "['https://copilot.cloud.microsoft','https://m365.cloud.microsoft'].includes(location.origin)"
-                    f" ? {CHECK}({json.dumps(agent_name)}, {json.dumps(clicked)}) : 'waiting'"
+                    f" ? {CHECK}({json.dumps(agent_name)}, {json.dumps(clicked)}, true) : 'waiting:origin_mismatch'"
                 )
                 ws.send(json.dumps({"id": 1, "method": "Runtime.evaluate",
                                     "params": {"expression": expression, "returnByValue": True}}))
@@ -124,8 +184,12 @@ def try_add_or_open(port, agent_name):
                     deadline = time.monotonic() + 15
                 elif outcome in ("chat", "unavailable"):
                     return " -> ".join([*clicked, outcome])
+                elif isinstance(outcome, str) and outcome.startswith("waiting:"):
+                    last_state = outcome
+        else:
+            last_state = f"pages_{len(pages)}"
         time.sleep(0.5)
-    return " -> ".join(clicked) if clicked else "not offered"
+    return " -> ".join(clicked) if clicked else f"not offered ({last_state})"
 
 
 if __name__ == "__main__":
