@@ -3630,6 +3630,12 @@ ${mutation}`;
       );
     }
     const runtimeInputs = inputs.runtimeInputs;
+    const literalKey = runtimeInputs?.openAIKey;
+    const hasLiteralKey =
+      isRecord(literalKey) &&
+      hasOnlyFields(literalKey, new Set(["literal"])) &&
+      typeof literalKey.literal === "string" &&
+      /^[A-Za-z0-9_-]+$/.test(literalKey.literal);
     const runtimeQuestions =
       state.deferredLLMKey === "azureOpenAIKey"
         ? [
@@ -3674,10 +3680,11 @@ ${mutation}`;
         ) ||
         runtimeQuestions.some(
           ({ name, secret }) =>
-            typeof runtimeInputs[name] !== "string" ||
-            !(
-              secret ? secretExpressionPattern : environmentExpressionPattern
-            ).test(runtimeInputs[name]),
+            !(name === "openAIKey" && hasLiteralKey) &&
+            (typeof runtimeInputs[name] !== "string" ||
+              !(
+                secret ? secretExpressionPattern : environmentExpressionPattern
+              ).test(runtimeInputs[name])),
         )
       ) {
         return failure(
@@ -3725,7 +3732,10 @@ ${mutation}`;
       error = append(
         output,
         render(state, "quick-input/deferred-text.json.tpl", {
-          inputValue: runtimeInputs[question.name],
+          inputValue:
+            question.name === "openAIKey" && hasLiteralKey
+              ? literalKey.literal
+              : runtimeInputs[question.name],
           questionTitle: question.title,
         }),
       );
@@ -4102,6 +4112,51 @@ ${mutation}`;
       );
       if (error) return error;
     }
+    state.pendingTerminalRequest = assertion.expect === undefined;
+    return { ok: true, value: output };
+  }
+
+  function compileTerminalCheck(state, assertion) {
+    if (
+      state.profile !== targetAdapters["Debug in Teams (Chrome)"] ||
+      state.language !== "python" ||
+      !state.pendingTerminalRequest
+    ) {
+      return failure(
+        "VCB_TERMINAL_ADAPTER_UNKNOWN",
+        "Application terminal checks require a preceding send-only local Python Teams request.",
+      );
+    }
+    const output = [];
+    for (const [component, values] of [
+      ["terminal/focus-workbench.json.tpl", {}],
+      [
+        "command-palette/execute-command.json.tpl",
+        { commandTitle: "Terminal: Switch Active Terminal" },
+      ],
+      [
+        "quick-input/filter-option.json.tpl",
+        { optionLabel: "Python Debug Console" },
+      ],
+      [
+        "command-palette/execute-command.json.tpl",
+        { commandTitle: "Terminal: Focus Terminal" },
+      ],
+    ]) {
+      const error = append(output, render(state, component, values));
+      if (error) return error;
+    }
+    for (const expectedText of assertion.expect.contains) {
+      const error = append(
+        output,
+        render(state, "terminal/assert-application-output.json.tpl", {
+          requestOutput: assertion.requestOutput,
+          expectedText,
+        }),
+      );
+      if (error) return error;
+    }
+    state.pendingTerminalRequest = false;
     return { ok: true, value: output };
   }
 
@@ -4176,13 +4231,21 @@ ${mutation}`;
     const assertionFields =
       assertion.type === "file"
         ? new Set(["type", "path", "expect"])
-        : assertion.type === "browser" || assertion.type === "page"
-          ? new Set(["type", "expect"])
-          : assertion.type === "chat"
-            ? new Set(["type", "send", "allowAction", "connectOAuth", "expect"])
-            : assertion.type === "messageExtension"
-              ? new Set(["type"])
-              : undefined;
+        : assertion.type === "terminal"
+          ? new Set(["type", "requestOutput", "expect"])
+          : assertion.type === "browser" || assertion.type === "page"
+            ? new Set(["type", "expect"])
+            : assertion.type === "chat"
+              ? new Set([
+                  "type",
+                  "send",
+                  "allowAction",
+                  "connectOAuth",
+                  "expect",
+                ])
+              : assertion.type === "messageExtension"
+                ? new Set(["type"])
+                : undefined;
     if (assertionFields === undefined) {
       return failure(
         "VCB_CHECK_ADAPTER_UNKNOWN",
@@ -4210,7 +4273,7 @@ ${mutation}`;
         ? new Set(["exists", "contains", "notContains"])
         : assertion.type === "browser"
           ? new Set(["role", "name", "namePrefix"])
-          : assertion.type === "page"
+          : assertion.type === "page" || assertion.type === "terminal"
             ? new Set(["contains"])
             : new Set([
                 "replied",
@@ -4249,6 +4312,12 @@ ${mutation}`;
             expected[field].length === 0 ||
             expected[field].some((value) => typeof value !== "string")),
       ) ||
+      (assertion.type === "terminal" &&
+        (typeof assertion.requestOutput !== "string" ||
+          assertion.requestOutput.trim().length === 0 ||
+          /[\r\n]/.test(assertion.requestOutput) ||
+          expected.contains === undefined ||
+          expected.contains.some((value) => value.length === 0))) ||
       (expected.exists !== undefined && typeof expected.exists !== "boolean") ||
       (expected.replied !== undefined &&
         typeof expected.replied !== "boolean") ||
@@ -4299,6 +4368,9 @@ ${mutation}`;
     for (const assertion of definition.with) {
       const validated = validateCheckAssertion(assertion);
       if (!validated.ok) return validated;
+      if (assertion.type !== "terminal") {
+        state.pendingTerminalRequest = false;
+      }
       const result =
         assertion.type === "file"
           ? compileFileCheck(state, assertion)
@@ -4308,12 +4380,14 @@ ${mutation}`;
               ? compilePageCheck(state, assertion)
               : assertion.type === "chat"
                 ? compileChatCheck(state, assertion)
-                : assertion.type === "messageExtension"
-                  ? compileMessageExtensionCheck(state)
-                  : failure(
-                      "VCB_CHECK_ADAPTER_UNKNOWN",
-                      "The assertion type is not supported by the semantic adapter.",
-                    );
+                : assertion.type === "terminal"
+                  ? compileTerminalCheck(state, assertion)
+                  : assertion.type === "messageExtension"
+                    ? compileMessageExtensionCheck(state)
+                    : failure(
+                        "VCB_CHECK_ADAPTER_UNKNOWN",
+                        "The assertion type is not supported by the semantic adapter.",
+                      );
       if (!result.ok) return result;
       output.push(...result.value);
     }
@@ -4381,6 +4455,9 @@ ${mutation}`;
     }
     state.occurrence = occurrence;
     state.componentIndex = 0;
+    if (definition.type !== "checks") {
+      state.pendingTerminalRequest = false;
+    }
     if (
       definition.type !== "scaffold" &&
       definition.type !== "checks" &&
