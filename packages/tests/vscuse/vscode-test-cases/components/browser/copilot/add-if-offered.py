@@ -35,12 +35,14 @@ CHECK = r"""((agentName, clicked, diagnose) => {
     return ids.map(id => document.getElementById(id)?.textContent.trim()).filter(Boolean).join(' ');
   };
   const headings = 'h1,h2,h3,h4,h5,h6,[role="heading"]';
-  const scopes = 'dialog,[role="dialog"],[role="alertdialog"],main,[role="main"],article,[role="article"],section,[role="region"]';
-  const sectionHeadings = /^(?:about|actions|capabilities|description|details|developer|instructions|knowledge|overview|permissions|privacy|publisher|starter prompts|version)$/i;
+  const scopes = 'dialog,[role="dialog"],[role="alertdialog"],main,[role="main"],article,[role="article"]';
+  const sectionHeadings = /^(?:about|actions|capabilities|description|details|developer|includes|instructions|knowledge|overview|permissions?\b|privacy|publisher|starter prompts|version|works in)/i;
   const headingText = h => h instanceof HTMLElement ? (h.innerText || '').trim() : '';
   const headingLevel = h => Number(h.getAttribute('aria-level') || h.tagName.slice(1)) || 2;
-  const primaryHeading = (container, owningScope, allowSections) => {
-    const titles = all(container, headings).filter(h => h.closest(scopes) === owningScope);
+  const primaryHeading = (container, owningScope, allowSections, maxBottom = null) => {
+    const titles = all(container, headings).filter(h =>
+      h.closest(scopes) === owningScope &&
+      (maxBottom === null || h.getBoundingClientRect().top < maxBottom));
     if (!titles.length) return undefined;
     const firstLevel = Math.min(...titles.map(headingLevel));
     let primary = titles.filter(h => headingLevel(h) === firstLevel);
@@ -51,6 +53,13 @@ CHECK = r"""((agentName, clicked, diagnose) => {
     if (primary.length !== 1) return false;
     return headingText(primary[0]);
   };
+  const exactTitles = (container, owningScope, maxTop) =>
+    all(container, '*').filter(el =>
+      el instanceof HTMLElement &&
+      !el.closest('button,[role="button"],a,input,textarea') &&
+      el.closest(scopes) === owningScope &&
+      (el.innerText || '').trim() === agentName &&
+      el.getBoundingClientRect().top < maxTop);
   const identity = scope => {
     const isMain = scope.matches('main,[role="main"]');
     const heading = primaryHeading(scope, scope, isMain);
@@ -92,7 +101,20 @@ CHECK = r"""((agentName, clicked, diagnose) => {
         button.closest(':disabled,[aria-disabled="true"],[inert]')) return false;
     const scope = button.closest(scopes);
     if (!scope || !root.contains(scope)) { rejected.add('no_scope'); return false; }
-    const owner = identity(scope);
+    const rect = button.getBoundingClientRect();
+    const isMain = scope.matches('main,[role="main"]');
+    const maxBottom = isMain ? rect.bottom : null;
+    let owner;
+    if (!isMain) {
+      owner = identity(scope);
+    } else {
+      // On full-page details views (/plugins?titleId=...), body headings below Open
+      // ("short description...", "Permissions overview") must not shadow the hero title.
+      const heroHeading = primaryHeading(scope, scope, true, maxBottom);
+      if (heroHeading === false) owner = false;
+      else if (heroHeading !== undefined) owner = heroHeading === agentName;
+      else if (exactTitles(scope, scope, rect.top).length || [title(scope), label(scope)].includes(agentName)) owner = true;
+    }
     const accessible = title(button) || label(button);
     if (owner === false) { rejected.add('owner_false'); return false; }
     if (accessible !== action + ' ' + agentName) {
@@ -101,7 +123,6 @@ CHECK = r"""((agentName, clicked, diagnose) => {
         return false;
       }
       // Walk out of pure button/action-bar wrappers without crossing an unrelated card or heading.
-      const isMain = scope.matches('main,[role="main"]');
       let container = button.parentElement;
       while (container && container !== scope &&
           !all(container, headings).some(h => h.closest(scopes) === scope) &&
@@ -109,18 +130,17 @@ CHECK = r"""((agentName, clicked, diagnose) => {
         container = container.parentElement;
       }
       if (!container) { rejected.add('wrapper_mismatch'); return false; }
-      if (container === scope) {
-        const directHeading = primaryHeading(scope, scope, isMain);
-        if (directHeading !== agentName && ![title(scope), label(scope)].includes(agentName)) {
-          rejected.add('scope_heading_mismatch');
+      if (container !== scope) {
+        const containerHeading = primaryHeading(container, scope, isMain, maxBottom);
+        if (containerHeading === false) { rejected.add('wrapper_mismatch'); return false; }
+        if (containerHeading !== undefined) {
+          if (containerHeading !== agentName) { rejected.add('wrapper_mismatch'); return false; }
+        } else if (!isMain || !exactTitles(container, scope, rect.top).length) {
+          rejected.add('wrapper_mismatch');
           return false;
         }
-      } else if (primaryHeading(container, scope, isMain) !== agentName) {
-        rejected.add('wrapper_mismatch');
-        return false;
       }
     }
-    const rect = button.getBoundingClientRect();
     if (!button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))) {
       rejected.add('obscured');
       return false;

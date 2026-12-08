@@ -291,6 +291,48 @@ test("VCB-216: only activate an unambiguous card for the current agent", async (
       assert.equal(await inspect(), "chat");
       assert.deepEqual(await clicks(), []);
 
+      // Real copilot.cloud.microsoft/plugins?titleId=... layout observed in CI run 47974046675:
+      // agent title may be a non-heading span or share a level with body headings below Open
+      // ("short description...", "Permissions overview", "Permission to read and access").
+      const pluginStoreSpanTitle = `
+        <main aria-label="Microsoft Copilot">
+          <section aria-label="Plugin details">
+            <div class="hero">
+              <div class="info">
+                <span>${name}</span>
+                <span>My App, Inc.</span>
+                <div class="actions">${open}<button id="copy" aria-label="Copy link">Copy</button></div>
+              </div>
+            </div>
+            <hr />
+            <h2>short description for Fixture Agent</h2>
+            <p>full description for Fixture Agent</p>
+            <h2>Permissions overview</h2>
+            <h3>Permission to read and access</h3>
+            <h3>Permission to perform these actions</h3>
+            <footer>By using ${name}, you agree to the privacy policy</footer>
+          </section>
+        </main>`;
+      await fixture(pluginStoreSpanTitle);
+      assert.equal(await inspect(), "open");
+      assert.deepEqual(await clicks(), ["open"]);
+
+      const pluginStorePeerBodyHeadings = `
+        <main aria-label="Microsoft Copilot">
+          <div class="hero">
+            <div role="heading" aria-level="2">${name}</div>
+            <span>My App, Inc.</span>
+            <div class="actions">${open}</div>
+          </div>
+          <div role="heading" aria-level="2">short description for Fixture Agent</div>
+          <div role="heading" aria-level="2">Permissions overview</div>
+          <div role="heading" aria-level="2">Permission to read and access</div>
+          <div role="heading" aria-level="2">Permission to perform these actions</div>
+        </main>`;
+      await fixture(pluginStorePeerBodyHeadings);
+      assert.equal(await inspect(), "open");
+      assert.deepEqual(await clicks(), ["open"]);
+
       for (const [label, markup] of [
         [
           "wrapped recommendation heading",
@@ -307,6 +349,10 @@ test("VCB-216: only activate an unambiguous card for the current agent", async (
         [
           "conflicting main heading despite landmark label",
           `<main aria-label="Microsoft 365 Copilot"><h1>Another agent</h1><div class="actions"><button aria-label="Open ${name}">Open</button></div></main>`,
+        ],
+        [
+          "footer mention alone does not own another plugin's Open",
+          `<main><section aria-label="Plugin details"><div class="hero"><span>Another agent</span><div class="actions">${open}</div></div><footer>By using ${name}, you agree</footer></section></main>`,
         ],
       ]) {
         await fixture(markup);

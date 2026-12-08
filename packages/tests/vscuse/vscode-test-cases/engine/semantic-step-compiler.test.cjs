@@ -3414,8 +3414,8 @@ test("VCB-227: Regular DA sends only after identifying the agent chat and verify
     ],
   );
   const [, ready, focus, focused, type, draft, send, result] = tail;
-  for (const step of [ready, focused, draft]) {
-    assert.ok(step.description.includes("${{var:app_name}}"));
+  for (const step of [ready, focused, draft, result]) {
+    assert.ok(step.description.includes("${{var:app_name}}dev"));
     assert.equal(step.continue_on_error, "false");
   }
   assert.ok(focus.tags.includes("ocr:true"));
