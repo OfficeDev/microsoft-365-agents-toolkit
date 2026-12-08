@@ -79,7 +79,7 @@
     "eslint-plugin-import-x": "^4.16.2",
     "eslint-plugin-no-secrets": "^1.1.2",
     "eslint-plugin-prettier": "^5.5.0",
-    "glob": "^13.0.6",
+    "glob": "^14.0.6",
     "globals": "^16.2.0",
     "html-webpack-plugin": "^5.3.1",
     "lint-staged": "^10.5.4",

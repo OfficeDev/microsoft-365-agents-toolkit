@@ -358,8 +358,8 @@ importers:
         specifier: ^5.5.0
         version: 5.5.0(eslint-config-prettier@10.1.0)(eslint@10.4.1)(prettier@3.9.4)
       glob:
-        specifier: ^13.0.6
-        version: 13.0.6
+        specifier: ^14.0.6
+        version: ms-feed-25.pkgs.visualstudio.com/glob@14.0.6
       globals:
         specifier: ^16.2.0
         version: 16.2.0
@@ -581,8 +581,8 @@ importers:
         specifier: ^9.1.0
         version: 9.1.0
       glob:
-        specifier: ^13.0.0
-        version: 13.0.6
+        specifier: ^14.0.6
+        version: ms-feed-25.pkgs.visualstudio.com/glob@14.0.6
       handlebars:
         specifier: 4.7.10
         version: ms-feed-25.pkgs.visualstudio.com/handlebars@4.7.10
@@ -16821,14 +16821,6 @@ packages:
       path-scurry: 2.0.2
     dev: true
 
-  /glob@13.0.6:
-    resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
-    engines: {node: 18 || 20 || >=22}
-    dependencies:
-      minimatch: 10.2.5
-      minipass: 7.1.3
-      path-scurry: 2.0.2
-
   /glob@5.0.15:
     resolution: {integrity: sha1-G8k2ueAvSmA/zCIuz3Yz0wuLk7E=, tarball: https://ms-feed-2.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/glob/-/glob-5.0.15.tgz}
     deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
@@ -28159,6 +28151,11 @@ packages:
       '@types/node': 22.15.0
     dev: false
 
+  ms-feed-25.pkgs.visualstudio.com/@isaacs/nonrecursive-glob-match@1.1.0:
+    resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==, registry: https://packagefeedproxy.microsoft.io/npm/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz}
+    name: '@isaacs/nonrecursive-glob-match'
+    version: 1.1.0
+
   ms-feed-25.pkgs.visualstudio.com/@jridgewell/gen-mapping@0.3.13:
     resolution: {integrity: sha1-Y0Khn0Q0dRjJPkOxrGnes8Rlah8=, registry: https://registry.npmjs.org/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/@jridgewell/gen-mapping/-/gen-mapping-0.3.13.tgz}
     name: '@jridgewell/gen-mapping'
@@ -28761,6 +28758,14 @@ packages:
       - supports-color
     dev: false
 
+  ms-feed-25.pkgs.visualstudio.com/brace-expansion@5.1.2:
+    resolution: {integrity: sha512-ELhY3JEerIBbhgW+rh0/8glkZAaMqn1x3BAvp3yTULSEGozMK/5PT6WTdBgsdvJqwwmv7MAQNOydfYbvK1Vgfw==, registry: https://packagefeedproxy.microsoft.io/npm/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/brace-expansion/-/brace-expansion-5.1.2.tgz}
+    name: brace-expansion
+    version: 5.1.2
+    engines: {node: 20 || >=22}
+    dependencies:
+      balanced-match: 4.0.4
+
   ms-feed-25.pkgs.visualstudio.com/buffer-equal-constant-time@1.0.1:
     resolution: {integrity: sha1-+OcRMvf/5uAaXJaXpMbz5I1cyBk=, registry: https://registry.npmjs.org/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/buffer-equal-constant-time/-/buffer-equal-constant-time-1.0.1.tgz}
     name: buffer-equal-constant-time
@@ -29317,6 +29322,16 @@ packages:
       dunder-proto: ms-feed-25.pkgs.visualstudio.com/dunder-proto@1.0.1
       es-object-atoms: ms-feed-25.pkgs.visualstudio.com/es-object-atoms@1.1.2
 
+  ms-feed-25.pkgs.visualstudio.com/glob@14.0.6:
+    resolution: {integrity: sha512-OwXjVP2svY5EyLY75Vek96C8qK43gqrt4xsZ+qSILdnaEiJPXkd62mcfUSNx/TQErQRdu5uM5kF67sfONragKw==, registry: https://packagefeedproxy.microsoft.io/npm/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/glob/-/glob-14.0.6.tgz}
+    name: glob
+    version: 14.0.6
+    engines: {node: 18 || 20 || >=22}
+    dependencies:
+      minimatch: ms-feed-25.pkgs.visualstudio.com/minimatch@11.0.10
+      minipass: 7.1.3
+      path-scurry: ms-feed-25.pkgs.visualstudio.com/path-scurry@3.0.3
+
   ms-feed-25.pkgs.visualstudio.com/gopd@1.0.1:
     resolution: {integrity: sha1-Kf923mnax0ibfAkYpXiOVkd8Myw=, registry: https://registry.npmjs.org/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/gopd/-/gopd-1.0.1.tgz}
     name: gopd
@@ -29731,6 +29746,15 @@ packages:
       mime-db: ms-feed-25.pkgs.visualstudio.com/mime-db@1.54.0
     dev: false
 
+  ms-feed-25.pkgs.visualstudio.com/minimatch@11.0.10:
+    resolution: {integrity: sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==, registry: https://packagefeedproxy.microsoft.io/npm/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/minimatch/-/minimatch-11.0.10.tgz}
+    name: minimatch
+    version: 11.0.10
+    engines: {node: 20 || >=22}
+    dependencies:
+      '@isaacs/nonrecursive-glob-match': ms-feed-25.pkgs.visualstudio.com/@isaacs/nonrecursive-glob-match@1.1.0
+      brace-expansion: ms-feed-25.pkgs.visualstudio.com/brace-expansion@5.1.2
+
   ms-feed-25.pkgs.visualstudio.com/ms@2.0.0:
     resolution: {integrity: sha1-VgiurfwAvmwpAd9fmGF4jeDVl8g=, registry: https://registry.npmjs.org/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/ms/-/ms-2.0.0.tgz}
     name: ms
@@ -29918,6 +29942,15 @@ packages:
     version: 4.0.0
     engines: {node: '>=12'}
     dev: true
+
+  ms-feed-25.pkgs.visualstudio.com/path-scurry@3.0.3:
+    resolution: {integrity: sha512-Ie3c3F+7WJOUCr0r8V8uEunY5Sj4PGFDoBZvFw7JmHJs/+H5GZK+GsIM8tHMcZy7c27Zj+U1NOcVzqlC7tBJpg==, registry: https://packagefeedproxy.microsoft.io/npm/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/path-scurry/-/path-scurry-3.0.3.tgz}
+    name: path-scurry
+    version: 3.0.3
+    engines: {node: 18 || 20 || >=22}
+    dependencies:
+      lru-cache: 11.5.1
+      minipass: 7.1.3
 
   ms-feed-25.pkgs.visualstudio.com/prismjs@1.30.0:
     resolution: {integrity: sha1-2XCZadnU4WQD9vNIxjVTsZ8Jdak=, registry: https://registry.npmjs.org/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/prismjs/-/prismjs-1.30.0.tgz}
