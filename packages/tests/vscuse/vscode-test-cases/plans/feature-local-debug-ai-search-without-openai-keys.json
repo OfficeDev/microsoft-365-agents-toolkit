@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 143,
+    "total_steps": 147,
     "name": "feature-local-debug-ai-search-without-openai-keys",
     "description": {
       "owner": "",
@@ -138,10 +138,14 @@
       "step_addAndOpenApp_assertAdded_c474953b6_8_1",
       "step_addAndOpenApp_open_c474953b6_8_1",
       "step_addAndOpenApp_assertReady_c474953b6_8_1",
+      "step_sendTeamsMessage_dismissHover_c474953b6_9_1",
       "step_sendTeamsMessage_assertInput_c474953b6_9_1",
       "step_sendTeamsMessage_focusInput_c474953b6_9_1",
+      "step_sendTeamsMessage_assertFocused_c474953b6_9_1",
       "step_sendTeamsMessage_type_c474953b6_9_1",
+      "step_sendTeamsMessage_assertDraft_c474953b6_9_1",
       "step_sendTeamsMessage_send_c474953b6_9_1",
+      "step_sendTeamsMessage_assertSent_c474953b6_9_1",
       "step_focusApplicationTerminal_switchWindow_c474953b6_9_2",
       "step_focusApplicationTerminal_assertWorkbench_c474953b6_9_2",
       "step_executeCommand_open_c474953b6_9_3",
@@ -149,14 +153,14 @@
       "step_executeCommand_filter_c474953b6_9_3",
       "step_executeCommand_assertCommand_c474953b6_9_3",
       "step_executeCommand_execute_c474953b6_9_3",
-      "step_filterOption_filter_c474953b6_9_4",
-      "step_filterOption_assertOption_c474953b6_9_4",
-      "step_filterOption_confirm_c474953b6_9_4",
-      "step_executeCommand_open_c474953b6_9_5",
-      "step_executeCommand_assertPalette_c474953b6_9_5",
-      "step_executeCommand_filter_c474953b6_9_5",
-      "step_executeCommand_assertCommand_c474953b6_9_5",
-      "step_executeCommand_execute_c474953b6_9_5",
+      "step_executeCommand_open_c474953b6_9_4",
+      "step_executeCommand_assertPalette_c474953b6_9_4",
+      "step_executeCommand_filter_c474953b6_9_4",
+      "step_executeCommand_assertCommand_c474953b6_9_4",
+      "step_executeCommand_execute_c474953b6_9_4",
+      "step_filterOption_filter_c474953b6_9_5",
+      "step_filterOption_assertOption_c474953b6_9_5",
+      "step_filterOption_confirm_c474953b6_9_5",
       "step_applicationTerminal_waitForRequest_c474953b6_9_6",
       "step_applicationTerminal_assertDiagnostic_c474953b6_9_6"
     ],
@@ -2867,11 +2871,13 @@
       ]
     },
     {
-      "step_id": "step_sendTeamsMessage_assertInput_c474953b6_9_1",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Teams \"Type a message\" input is visible.",
+      "step_id": "step_sendTeamsMessage_dismissHover_c474953b6_9_1",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "esc"
+      },
+      "description": "Press Escape to dismiss the app hover card before composing the first request.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -2884,8 +2890,28 @@
       "tags": [
         "component:browser",
         "host_surface:teams",
-        "entry_state:chat-ready",
-        "action:send-message",
+        "entry_state:initial-conversation"
+      ]
+    },
+    {
+      "step_id": "step_sendTeamsMessage_assertInput_c474953b6_9_1",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Teams conversation for ${{var:app_name}}local is open with an empty Type a message input. An app hover card does not cover that input.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_sendTeamsMessage_dismissHover_c474953b6_9_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "host_surface:teams",
+        "entry_state:initial-conversation",
         "step_retry_timeout: 120"
       ]
     },
@@ -2898,7 +2924,7 @@
         "x": 200,
         "y": 712
       },
-      "description": "Click the Teams \"Type a message\" input.",
+      "description": "Click inside the visible Type a message input in the Teams conversation for ${{var:app_name}}local, not the app name or hover card.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -2906,17 +2932,35 @@
       "depends_on": [
         "step_sendTeamsMessage_assertInput_c474953b6_9_1"
       ],
-      "preconditions": [
-        "dhash:200:712:16:5:258c421e0d2c2d1c",
-        "dhash:200:712:96:5:0020887362000200",
-        "dhash:200:712:0:10:24b4b08e8e8c81a1"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": [
         "component:browser",
         "host_surface:teams",
-        "entry_state:chat-ready",
-        "action:send-message"
+        "entry_state:initial-conversation",
+        "ocr:true"
+      ]
+    },
+    {
+      "step_id": "step_sendTeamsMessage_assertFocused_c474953b6_9_1",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Type a message input in the Teams conversation for ${{var:app_name}}local is focused, with a visible caret or active input outline, and is not covered by a hover card.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_sendTeamsMessage_focusInput_c474953b6_9_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "host_surface:teams",
+        "entry_state:initial-conversation",
+        "step_retry_timeout: 30"
       ]
     },
     {
@@ -2926,23 +2970,42 @@
       "parameters": {
         "text": "What is the Contoso Electronics PerksPlus program?"
       },
-      "description": "Type \"What is the Contoso Electronics PerksPlus program?\" into the Teams message input.",
+      "description": "Type the authored request into the focused Teams message input.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_sendTeamsMessage_focusInput_c474953b6_9_1"
+        "step_sendTeamsMessage_assertFocused_c474953b6_9_1"
       ],
-      "preconditions": [
-        "dhash:512:384:0:20:24b4b08e8e8c80a9"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": [
         "component:browser",
         "host_surface:teams",
-        "entry_state:chat-ready",
-        "action:send-message"
+        "entry_state:initial-conversation"
+      ]
+    },
+    {
+      "step_id": "step_sendTeamsMessage_assertDraft_c474953b6_9_1",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the editable message input for ${{var:app_name}}local visibly contains the complete draft What is the Contoso Electronics PerksPlus program?. Text elsewhere on the page does not count.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_sendTeamsMessage_type_c474953b6_9_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "host_surface:teams",
+        "entry_state:initial-conversation",
+        "step_retry_timeout: 30"
       ]
     },
     {
@@ -2952,23 +3015,42 @@
       "parameters": {
         "key": "enter"
       },
-      "description": "Press Enter to send the Teams message.",
+      "description": "Press Enter to send the verified Teams draft to the running application.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_sendTeamsMessage_type_c474953b6_9_1"
+        "step_sendTeamsMessage_assertDraft_c474953b6_9_1"
       ],
-      "preconditions": [
-        "dhash:512:384:0:20:24b4b08e8e8c80b9"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": [
         "component:browser",
         "host_surface:teams",
-        "entry_state:chat-ready",
-        "action:send-message"
+        "entry_state:initial-conversation"
+      ]
+    },
+    {
+      "step_id": "step_sendTeamsMessage_assertSent_c474953b6_9_1",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the conversation for ${{var:app_name}}local visibly contains a new outgoing user message What is the Contoso Electronics PerksPlus program? and the composer no longer contains that draft. A draft, prompt suggestion or failed-send indicator does not count. An assistant reply is not required.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_sendTeamsMessage_send_c474953b6_9_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "host_surface:teams",
+        "entry_state:initial-conversation",
+        "step_retry_timeout: 120"
       ]
     },
     {
@@ -2984,7 +3066,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_sendTeamsMessage_send_c474953b6_9_1"
+        "step_sendTeamsMessage_assertSent_c474953b6_9_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -3061,7 +3143,7 @@
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "Terminal: Switch Active Terminal"
+        "text": "Terminal: Focus Terminal"
       },
       "description": "Type the resolved command title into the active Command Palette.",
       "content_refs": [],
@@ -3083,7 +3165,7 @@
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the Command Palette input box reads >Terminal: Switch Active Terminal and the highlighted command listed under it is titled Terminal: Switch Active Terminal.",
+      "description": "@assertion the Command Palette input box reads >Terminal: Focus Terminal and the highlighted command listed under it is titled Terminal: Focus Terminal.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -3122,72 +3204,7 @@
       ]
     },
     {
-      "step_id": "step_filterOption_filter_c474953b6_9_4",
-      "agent": "interaction",
-      "tool": "type_text",
-      "parameters": {
-        "text": "Python Debug Console"
-      },
-      "description": "Type the resolved option label into the active option picker.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_execute_c474953b6_9_3"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:quick-input",
-        "answer_type:singleSelect"
-      ]
-    },
-    {
-      "step_id": "step_filterOption_assertOption_c474953b6_9_4",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the option Python Debug Console is visible and selectable in the filtered option picker.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_filterOption_filter_c474953b6_9_4"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:quick-input",
-        "answer_type:singleSelect",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_filterOption_confirm_c474953b6_9_4",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "enter"
-      },
-      "description": "Press Enter to confirm the filtered option.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_filterOption_assertOption_c474953b6_9_4"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:quick-input",
-        "answer_type:singleSelect"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_open_c474953b6_9_5",
+      "step_id": "step_executeCommand_open_c474953b6_9_4",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -3199,7 +3216,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_filterOption_confirm_c474953b6_9_4"
+        "step_executeCommand_execute_c474953b6_9_3"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -3209,7 +3226,7 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_assertPalette_c474953b6_9_5",
+      "step_id": "step_executeCommand_assertPalette_c474953b6_9_4",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -3219,7 +3236,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_open_c474953b6_9_5"
+        "step_executeCommand_open_c474953b6_9_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -3230,11 +3247,11 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_filter_c474953b6_9_5",
+      "step_id": "step_executeCommand_filter_c474953b6_9_4",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "Terminal: Focus Terminal"
+        "text": "Terminal: Switch Active Terminal"
       },
       "description": "Type the resolved command title into the active Command Palette.",
       "content_refs": [],
@@ -3242,7 +3259,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_assertPalette_c474953b6_9_5"
+        "step_executeCommand_assertPalette_c474953b6_9_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -3252,17 +3269,17 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_assertCommand_c474953b6_9_5",
+      "step_id": "step_executeCommand_assertCommand_c474953b6_9_4",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the Command Palette input box reads >Terminal: Focus Terminal and the highlighted command listed under it is titled Terminal: Focus Terminal.",
+      "description": "@assertion the Command Palette input box reads >Terminal: Switch Active Terminal and the highlighted command listed under it is titled Terminal: Switch Active Terminal.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_filter_c474953b6_9_5"
+        "step_executeCommand_filter_c474953b6_9_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -3273,7 +3290,7 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_execute_c474953b6_9_5",
+      "step_id": "step_executeCommand_execute_c474953b6_9_4",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -3285,13 +3302,78 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_assertCommand_c474953b6_9_5"
+        "step_executeCommand_assertCommand_c474953b6_9_4"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
         "component:command-palette",
         "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_filterOption_filter_c474953b6_9_5",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Python Debug Console"
+      },
+      "description": "Type the resolved option label into the active option picker.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_execute_c474953b6_9_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect"
+      ]
+    },
+    {
+      "step_id": "step_filterOption_assertOption_c474953b6_9_5",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the option Python Debug Console is visible and selectable in the filtered option picker.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_filterOption_filter_c474953b6_9_5"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_filterOption_confirm_c474953b6_9_5",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to confirm the filtered option.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_filterOption_assertOption_c474953b6_9_5"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect"
       ]
     },
     {
@@ -3305,7 +3387,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_execute_c474953b6_9_5"
+        "step_filterOption_confirm_c474953b6_9_5"
       ],
       "preconditions": [],
       "postconditions": [],

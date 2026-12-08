@@ -3977,7 +3977,11 @@ ${mutation}`;
       sendComponent === undefined ||
       replyComponent === undefined ||
       !state.completed.has("chat-ready") ||
-      typeof assertion.send !== "string"
+      typeof assertion.send !== "string" ||
+      (assertion.entryState !== undefined &&
+        (assertion.entryState !== "initial-conversation" ||
+          state.profile !== targetAdapters["Debug in Teams (Chrome)"] ||
+          assertion.expect !== undefined))
     ) {
       return failure(
         "VCB_CHAT_ADAPTER_UNKNOWN",
@@ -4000,7 +4004,13 @@ ${mutation}`;
     const output = [];
     let error = append(
       output,
-      render(state, sendComponent, { message: assertion.send }),
+      render(
+        state,
+        assertion.entryState === "initial-conversation"
+          ? "browser/teams/send-initial-request.json.tpl"
+          : sendComponent,
+        { message: assertion.send },
+      ),
     );
     if (error) return error;
     if (assertion.connectOAuth === true) {
@@ -4132,15 +4142,15 @@ ${mutation}`;
       ["terminal/focus-workbench.json.tpl", {}],
       [
         "command-palette/execute-command.json.tpl",
+        { commandTitle: "Terminal: Focus Terminal" },
+      ],
+      [
+        "command-palette/execute-command.json.tpl",
         { commandTitle: "Terminal: Switch Active Terminal" },
       ],
       [
         "quick-input/filter-option.json.tpl",
         { optionLabel: "Python Debug Console" },
-      ],
-      [
-        "command-palette/execute-command.json.tpl",
-        { commandTitle: "Terminal: Focus Terminal" },
       ],
     ]) {
       const error = append(output, render(state, component, values));
@@ -4239,6 +4249,7 @@ ${mutation}`;
               ? new Set([
                   "type",
                   "send",
+                  "entryState",
                   "allowAction",
                   "connectOAuth",
                   "expect",
