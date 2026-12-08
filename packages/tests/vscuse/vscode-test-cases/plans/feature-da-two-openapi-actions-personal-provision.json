@@ -2172,7 +2172,8 @@
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "AGENT_SCOPE",
           "personal"
-        ]
+        ],
+        "show_script": true
       },
       "description": "Set AGENT_SCOPE in the dev project environment and verify the saved entry.",
       "content_refs": [],

@@ -965,6 +965,7 @@ test("VCB-216 / VCB-220 / VCB-221 / VCB-222 / VCB-223: every Copilot Chrome targ
               port,
               `/home/vscode/AgentsToolkitProjects/\${{var:app_name}}/appPackage/build/manifest.${environment}.json`,
             ],
+            show_script: true,
           },
           caseId,
         );
@@ -4833,6 +4834,7 @@ test("VCB-224: verify the project environment on disk instead of reading a termi
   assert.equal(step.agent, "script");
   assert.equal(step.tool, "python");
   assert.equal(step.continue_on_error, "false");
+  assert.equal(step.parameters.show_script, true);
   assert.deepEqual(step.parameters.args, [
     "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
     "AGENT_SCOPE",

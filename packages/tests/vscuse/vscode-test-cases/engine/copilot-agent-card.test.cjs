@@ -3,6 +3,7 @@ const { execFileSync } = require("node:child_process");
 const {
   existsSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -65,12 +66,14 @@ test("VCB-223: recorded Copilot chat previews handle the card between sign-in an
         port,
         `/home/vscode/AgentsToolkitProjects/${project}/appPackage/build/manifest.${env}.json`,
       ],
+      show_script: true,
     });
     if (project === "da-ristorante-api") {
       const prepare = plan.steps.find((s) =>
         s.parameters.path?.endsWith("/prepare-ristorante-launch.py"),
       );
       assert.equal(prepare.agent, "script");
+      assert.equal(prepare.parameters.show_script, true);
       assert.ok(order.indexOf(prepare.step_id) < start);
       assert.deepEqual(prepare.parameters.args, [
         `/home/vscode/AgentsToolkitProjects/${project}/.vscode/launch.json`,
@@ -367,4 +370,25 @@ test("VCB-216: only activate an unambiguous card for the current agent", async (
     );
     assert.deepEqual(await clicks(), [], label);
   }
+});
+
+test("VCB-230: every checked-in agent: script step sets parameters.show_script to true", () => {
+  const root = path.join(__dirname, "..");
+  let scriptStepCount = 0;
+  for (const folder of ["plans", "groups"]) {
+    const dir = path.join(root, folder);
+    for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
+      const plan = JSON.parse(readFileSync(path.join(dir, file), "utf8"));
+      for (const step of plan.steps ?? []) {
+        if (step.agent !== "script") continue;
+        scriptStepCount += 1;
+        assert.equal(
+          step.parameters?.show_script,
+          true,
+          `${folder}/${file} ${step.step_id} must set parameters.show_script = true`,
+        );
+      }
+    }
+  }
+  assert.ok(scriptStepCount > 0, "Expected checked-in script steps");
 });
