@@ -59,11 +59,12 @@ CHECK = r"""((agentName, clicked) => {
     if (!scope || !root.contains(scope)) return false;
     const owner = identity(scope);
     const accessible = title(button) || label(button);
-    if (owner === false) return false;
+    if ([title(scope), label(scope)].some(value => value && value !== agentName)) return false;
+    if (accessible === action + ' ' + agentName && owner === false) return false;
     if (accessible !== action + ' ' + agentName) {
       if (accessible && accessible !== action) return false;
       const parent = button.parentElement;
-      if (!(parent === scope && [title(scope), label(scope)].includes(agentName))) {
+      if (!(parent === scope && owner === true && [title(scope), label(scope)].includes(agentName))) {
         const names = all(scope, '*').filter(el =>
           el instanceof HTMLElement && el.closest(scopes) === scope &&
           !el.closest('button,[role="button"]') && el.innerText.trim() === agentName &&
@@ -73,6 +74,9 @@ CHECK = r"""((agentName, clicked) => {
         let header = parent;
         while (header !== scope && !header.contains(names[0])) header = header.parentElement;
         if (header === scope && (parent !== scope || owner !== true)) return false;
+        // Details-section headings are not agent titles; a foreign page title still is.
+        if (all(scope, 'h1,[role="heading"][aria-level="1"]').some(h =>
+          h.closest(scopes) === scope && !header.contains(h))) return false;
         if (all(header, headings).some(h =>
           h.closest(scopes) === scope && h.innerText?.trim() !== agentName)) return false;
       }
