@@ -61,12 +61,21 @@ CHECK = r"""((agentName, clicked) => {
     const accessible = title(button) || label(button);
     if (owner === false) return false;
     if (accessible !== action + ' ' + agentName) {
-      if (owner !== true || (accessible && accessible !== action)) return false;
-      // Do not let a generic button inherit a page title across an unrelated card.
+      if (accessible && accessible !== action) return false;
       const parent = button.parentElement;
-      const siblings = all(parent, ':scope > :is(' + headings + ')');
-      const nextToTitle = siblings.length === 1 && siblings[0].innerText?.trim() === agentName;
-      if (!nextToTitle && !(parent === scope && [title(scope), label(scope)].includes(agentName))) return false;
+      if (!(parent === scope && [title(scope), label(scope)].includes(agentName))) {
+        const names = all(scope, '*').filter(el =>
+          el instanceof HTMLElement && el.closest(scopes) === scope &&
+          !el.closest('button,[role="button"]') && el.innerText.trim() === agentName &&
+          ![...el.children].some(child => child.innerText?.trim() === agentName));
+        if (names.length !== 1) return false;
+        // A shared header can wrap the name and action separately; a page title cannot own another card.
+        let header = parent;
+        while (header !== scope && !header.contains(names[0])) header = header.parentElement;
+        if (header === scope && (parent !== scope || owner !== true)) return false;
+        if (all(header, headings).some(h =>
+          h.closest(scopes) === scope && h.innerText?.trim() !== agentName)) return false;
+      }
     }
     const rect = button.getBoundingClientRect();
     return button.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2));
