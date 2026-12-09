@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 192,
+    "total_steps": 193,
     "name": "basic-cea-py-azure-openai-remote-teams",
     "description": {
       "owner": "",
@@ -126,6 +126,7 @@
       "step_signInM365FromPicker_assertAccountPicker_c9bd6c5f6_5_2",
       "step_signInM365FromPicker_useAnotherAccount_c9bd6c5f6_5_2",
       "step_signInM365FromPicker_assertFocusedAccount_c9bd6c5f6_5_2",
+      "step_signInM365FromPicker_selectAccount_c9bd6c5f6_5_2",
       "step_signInM365FromPicker_typeAccount_c9bd6c5f6_5_2",
       "step_signInM365FromPicker_assertEnteredAccount_c9bd6c5f6_5_2",
       "step_signInM365FromPicker_next_c9bd6c5f6_5_2",
@@ -2679,6 +2680,28 @@
       ]
     },
     {
+      "step_id": "step_signInM365FromPicker_selectAccount_c9bd6c5f6_5_2",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "ctrl+a"
+      },
+      "description": "Select any prefilled text in the focused Microsoft 365 account input before typing.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365FromPicker_assertFocusedAccount_c9bd6c5f6_5_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365"
+      ]
+    },
+    {
       "step_id": "step_signInM365FromPicker_typeAccount_c9bd6c5f6_5_2",
       "agent": "interaction",
       "tool": "type_text",
@@ -2691,7 +2714,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365FromPicker_assertFocusedAccount_c9bd6c5f6_5_2"
+        "step_signInM365FromPicker_selectAccount_c9bd6c5f6_5_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2725,13 +2748,11 @@
     {
       "step_id": "step_signInM365FromPicker_next_c9bd6c5f6_5_2",
       "agent": "interaction",
-      "tool": "click",
+      "tool": "key_press",
       "parameters": {
-        "button": "left",
-        "x": 655,
-        "y": 505
+        "key": "enter"
       },
-      "description": "Click the blue Next button on the Microsoft Sign in page in Chrome to continue with the entered account.",
+      "description": "Press Enter to submit the verified Microsoft 365 account and continue to password entry.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -2744,8 +2765,7 @@
       "tags": [
         "component:authentication",
         "account:m365",
-        "delay:3",
-        "ocr:true"
+        "delay: 3"
       ]
     },
     {

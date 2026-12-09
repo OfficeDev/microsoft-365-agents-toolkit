@@ -122,7 +122,8 @@
       "tool": "python",
       "parameters": {
         "path": "components/browser/copilot/prepare-ristorante-launch.py",
-        "args": ["/home/vscode/AgentsToolkitProjects/da-ristorante-api/.vscode/launch.json", "local"]
+        "args": ["/home/vscode/AgentsToolkitProjects/da-ristorante-api/.vscode/launch.json", "local"],
+        "show_script": true
       },
       "description": "Set the sample's local Copilot preview URL and loopback Chrome debug port.",
       "content_refs": [],
@@ -333,7 +334,8 @@
       "tool": "python",
       "parameters": {
         "path": "components/browser/copilot/add-if-offered.py",
-        "args": ["9223", "/home/vscode/AgentsToolkitProjects/da-ristorante-api/appPackage/build/manifest.local.json"]
+        "args": ["9223", "/home/vscode/AgentsToolkitProjects/da-ristorante-api/appPackage/build/manifest.local.json"],
+        "show_script": true
       },
       "description": "Handle Add/Open if offered for the agent named by the built manifest.",
       "timeout": 40,
