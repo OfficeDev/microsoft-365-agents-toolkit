@@ -582,3 +582,56 @@ test("VTR-09: APIM uploads fail for missing inputs or a non-201 response", async
   await assert.rejects(uploadReport(directory, guid, options), /HTTP 200/);
   assert.equal(uploads.length, 1);
 });
+
+test("VTR-09: APIM report uploads retry transient 5xx responses and fail immediately on 4xx", async (context) => {
+  const {
+    uploadReport,
+  } = require("../../../../../.github/scripts/upload-vscuse-report.cjs");
+  const directory = reportFixture(context);
+  fs.writeFileSync(path.join(directory, "index.html"), "<p>retry report</p>");
+  const guid = "98c559dd-db07-4464-9d1a-ef8bd11d7550";
+
+  const makeServer = async (statuses) => {
+    const http = require("node:http");
+    const received = [];
+    const server = http.createServer((request, response) => {
+      const chunks = [];
+      request.on("data", (chunk) => chunks.push(chunk));
+      request.on("end", () => {
+        const status = statuses[Math.min(received.length, statuses.length - 1)];
+        received.push(Buffer.concat(chunks).toString("utf8"));
+        response.writeHead(status);
+        response.end();
+      });
+    });
+    await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+    context.after(() => new Promise((resolve) => server.close(resolve)));
+    return {
+      endpoint: `http://127.0.0.1:${server.address().port}/vscuse-report-upload`,
+      received,
+    };
+  };
+
+  const transient = await makeServer([500, 503, 201]);
+  await uploadReport(directory, guid, {
+    endpoint: transient.endpoint,
+    key: "test-key",
+    retryDelaysMs: [1, 1],
+  });
+  assert.deepEqual(transient.received, [
+    "<p>retry report</p>",
+    "<p>retry report</p>",
+    "<p>retry report</p>",
+  ]);
+
+  const forbidden = await makeServer([403, 201]);
+  await assert.rejects(
+    uploadReport(directory, guid, {
+      endpoint: forbidden.endpoint,
+      key: "test-key",
+      retryDelaysMs: [1, 1],
+    }),
+    /HTTP 403/,
+  );
+  assert.equal(forbidden.received.length, 1);
+});

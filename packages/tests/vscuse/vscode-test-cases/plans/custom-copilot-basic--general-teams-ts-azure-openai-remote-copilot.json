@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 170,
+    "total_steps": 172,
     "name": "general-teams-ts-azure-openai-remote-copilot",
     "description": {
       "owner": "",
@@ -102,6 +102,7 @@
       "step_signInM365FromPicker_assertAccountPicker_c85d00f90_4_2",
       "step_signInM365FromPicker_useAnotherAccount_c85d00f90_4_2",
       "step_signInM365FromPicker_assertFocusedAccount_c85d00f90_4_2",
+      "step_signInM365FromPicker_selectAccount_c85d00f90_4_2",
       "step_signInM365FromPicker_typeAccount_c85d00f90_4_2",
       "step_signInM365FromPicker_assertEnteredAccount_c85d00f90_4_2",
       "step_signInM365FromPicker_next_c85d00f90_4_2",
@@ -170,6 +171,7 @@
       "step_browserM365SignIn_assertPage_c85d00f90_7_3",
       "step_browserM365SignIn_focusAccount_c85d00f90_7_3",
       "step_browserM365SignIn_assertAccount_c85d00f90_7_3",
+      "step_browserM365SignIn_selectAccount_c85d00f90_7_3",
       "step_browserM365SignIn_enterAccount_c85d00f90_7_3",
       "step_browserM365SignIn_assertEnteredAccount_c85d00f90_7_3",
       "step_browserM365SignIn_submitAccount_c85d00f90_7_3",
@@ -2138,6 +2140,28 @@
       ]
     },
     {
+      "step_id": "step_signInM365FromPicker_selectAccount_c85d00f90_4_2",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "ctrl+a"
+      },
+      "description": "Select any prefilled text in the focused Microsoft 365 account input before typing.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365FromPicker_assertFocusedAccount_c85d00f90_4_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365"
+      ]
+    },
+    {
       "step_id": "step_signInM365FromPicker_typeAccount_c85d00f90_4_2",
       "agent": "interaction",
       "tool": "type_text",
@@ -2150,7 +2174,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365FromPicker_assertFocusedAccount_c85d00f90_4_2"
+        "step_signInM365FromPicker_selectAccount_c85d00f90_4_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2184,13 +2208,11 @@
     {
       "step_id": "step_signInM365FromPicker_next_c85d00f90_4_2",
       "agent": "interaction",
-      "tool": "click",
+      "tool": "key_press",
       "parameters": {
-        "button": "left",
-        "x": 655,
-        "y": 505
+        "key": "enter"
       },
-      "description": "Click the blue Next button on the Microsoft Sign in page in Chrome to continue with the entered account.",
+      "description": "Press Enter to submit the verified Microsoft 365 account and continue to password entry.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -2203,8 +2225,7 @@
       "tags": [
         "component:authentication",
         "account:m365",
-        "delay:3",
-        "ocr:true"
+        "delay: 3"
       ]
     },
     {
@@ -3621,6 +3642,28 @@
       ]
     },
     {
+      "step_id": "step_browserM365SignIn_selectAccount_c85d00f90_7_3",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "ctrl+a"
+      },
+      "description": "Select any prefilled text in the focused Microsoft 365 account input before typing.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_browserM365SignIn_assertAccount_c85d00f90_7_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "surface:browser"
+      ]
+    },
+    {
       "step_id": "step_browserM365SignIn_enterAccount_c85d00f90_7_3",
       "agent": "interaction",
       "tool": "type_text",
@@ -3633,7 +3676,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_browserM365SignIn_assertAccount_c85d00f90_7_3"
+        "step_browserM365SignIn_selectAccount_c85d00f90_7_3"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -3803,7 +3846,8 @@
         "args": [
           "9223",
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}/appPackage/build/manifest.dev.json"
-        ]
+        ],
+        "show_script": true
       },
       "description": "Handle Add/Open if offered for the agent named by the built manifest. Chat readiness is checked next.",
       "content_refs": [],

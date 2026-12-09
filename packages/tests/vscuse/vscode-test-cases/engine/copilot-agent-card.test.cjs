@@ -3,6 +3,7 @@ const { execFileSync } = require("node:child_process");
 const {
   existsSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -65,12 +66,14 @@ test("VCB-223: recorded Copilot chat previews handle the card between sign-in an
         port,
         `/home/vscode/AgentsToolkitProjects/${project}/appPackage/build/manifest.${env}.json`,
       ],
+      show_script: true,
     });
     if (project === "da-ristorante-api") {
       const prepare = plan.steps.find((s) =>
         s.parameters.path?.endsWith("/prepare-ristorante-launch.py"),
       );
       assert.equal(prepare.agent, "script");
+      assert.equal(prepare.parameters.show_script, true);
       assert.ok(order.indexOf(prepare.step_id) < start);
       assert.deepEqual(prepare.parameters.args, [
         `/home/vscode/AgentsToolkitProjects/${project}/.vscode/launch.json`,
@@ -227,6 +230,185 @@ test("VCB-216: only activate an unambiguous card for the current agent", async (
     assert.deepEqual(await clicks(), []);
   });
 
+  await t.test(
+    "VCB-228: full-page Copilot plugin details layouts click Open without weakening ownership",
+    async () => {
+      const fullPageDetails = `
+        <div role="dialog" style="width:0;height:0;overflow:hidden"></div>
+        <main aria-label="Microsoft 365 Copilot">
+          <div role="main" aria-label="Plugin details">
+            <div class="header">
+              <div class="title-block">
+                <h1>${name}</h1>
+                <span>My App, Inc.</span>
+              </div>
+              <div class="actions">
+                ${open}
+                <button id="share">Copy link</button>
+              </div>
+            </div>
+            <div class="details">
+              <h2>Description</h2>
+              <p>Agent details</p>
+              <h2>Permissions</h2>
+              <p>Permissions overview</p>
+            </div>
+          </div>
+        </main>`;
+      await fixture(fullPageDetails);
+      assert.equal(await inspect(), "open");
+      assert.deepEqual(await clicks(), ["open"]);
+
+      const sameLevelSectionHeadings = `
+        <main aria-label="Microsoft 365 Copilot">
+          <div class="header">
+            <div role="heading" aria-level="2">${name}</div>
+            <div class="actions">${open}</div>
+          </div>
+          <div role="heading" aria-level="2">Description</div>
+          <div role="heading" aria-level="2">Permissions</div>
+        </main>`;
+      await fixture(sameLevelSectionHeadings);
+      assert.equal(await inspect(), "open");
+      assert.deepEqual(await clicks(), ["open"]);
+
+      const headerAndSeparateActionBar = `
+        <main aria-label="Microsoft 365 Copilot">
+          <div><h1>${name}</h1><span>My App, Inc.</span></div>
+          <div class="actions">${open}</div>
+          <div><h2>Description</h2><p>Details</p></div>
+        </main>`;
+      await fixture(headerAndSeparateActionBar);
+      assert.equal(await inspect(), "open");
+      assert.deepEqual(await clicks(), ["open"]);
+
+      const landmarkLabelledDirectChat = `
+        <main aria-label="Microsoft 365 Copilot">
+          <h1>${name}</h1>
+          <textarea placeholder="Message Copilot"></textarea>
+        </main>`;
+      await fixture(landmarkLabelledDirectChat);
+      assert.equal(await inspect(), "chat");
+      assert.deepEqual(await clicks(), []);
+
+      // Real copilot.cloud.microsoft/plugins?titleId=... layout observed in CI run 47974046675:
+      // agent title may be a non-heading span or share a level with body headings below Open
+      // ("short description...", "Permissions overview", "Permission to read and access").
+      const pluginStoreSpanTitle = `
+        <main aria-label="Microsoft Copilot">
+          <section aria-label="Plugin details">
+            <div class="hero">
+              <div class="info">
+                <span>${name}</span>
+                <span>My App, Inc.</span>
+                <div class="actions">${open}<button id="copy" aria-label="Copy link">Copy</button></div>
+              </div>
+            </div>
+            <hr />
+            <h2>short description for Fixture Agent</h2>
+            <p>full description for Fixture Agent</p>
+            <h2>Permissions overview</h2>
+            <h3>Permission to read and access</h3>
+            <h3>Permission to perform these actions</h3>
+            <footer>By using ${name}, you agree to the privacy policy</footer>
+          </section>
+        </main>`;
+      await fixture(pluginStoreSpanTitle);
+      assert.equal(await inspect(), "open");
+      assert.deepEqual(await clicks(), ["open"]);
+
+      const pluginStorePeerBodyHeadings = `
+        <main aria-label="Microsoft Copilot">
+          <div class="hero">
+            <div role="heading" aria-level="2">${name}</div>
+            <span>My App, Inc.</span>
+            <div class="actions">${open}</div>
+          </div>
+          <div role="heading" aria-level="2">short description for Fixture Agent</div>
+          <div role="heading" aria-level="2">Permissions overview</div>
+          <div role="heading" aria-level="2">Permission to read and access</div>
+          <div role="heading" aria-level="2">Permission to perform these actions</div>
+        </main>`;
+      await fixture(pluginStorePeerBodyHeadings);
+      assert.equal(await inspect(), "open");
+      assert.deepEqual(await clicks(), ["open"]);
+
+      const pluginStoreDialogWithBodyHeadings = `
+        <div role="dialog" aria-label="Plugin details">
+          <div class="hero">
+            <span>${name}</span>
+            <span>My App, Inc.</span>
+            <div class="actions">${open}</div>
+          </div>
+          <h2>short description for Fixture Agent</h2>
+          <h2>Permissions overview</h2>
+          <h3>Permission to read and access</h3>
+        </div>`;
+      await fixture(pluginStoreDialogWithBodyHeadings);
+      assert.equal(await inspect(), "open");
+      assert.deepEqual(await clicks(), ["open"]);
+
+      const srOnlyLandmarkHeading = `
+        <main aria-label="Microsoft Copilot">
+          <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Microsoft Copilot</h1>
+          <div class="hero">
+            <h2>${name}</h2>
+            <span>My App, Inc.</span>
+            <div class="actions">${open}</div>
+          </div>
+          <h2>Permissions overview</h2>
+        </main>`;
+      await fixture(srOnlyLandmarkHeading);
+      assert.equal(await inspect(), "open");
+      assert.deepEqual(await clicks(), ["open"]);
+
+      const pluginStoreArticleWithAriaLabel = `
+        <main aria-label="Microsoft Copilot">
+          <article aria-label="Plugin details">
+            <h2>${name}</h2>
+            <div class="actions">${open}</div>
+            <h2>Permissions overview</h2>
+          </article>
+        </main>`;
+      await fixture(pluginStoreArticleWithAriaLabel);
+      assert.equal(await inspect(), "open");
+      assert.deepEqual(await clicks(), ["open"]);
+
+      for (const [label, markup] of [
+        [
+          "wrapped recommendation heading",
+          `<main aria-label="Microsoft 365 Copilot"><h1>${name}</h1><div class="rec"><h2>Another agent</h2><div class="actions">${open}</div></div></main>`,
+        ],
+        [
+          "wrapped recommendation text",
+          `<main aria-label="Microsoft 365 Copilot"><h1>${name}</h1><div class="rec">Another agent<div class="actions">${open}</div></div></main>`,
+        ],
+        [
+          "two disjoint dialogs",
+          `${card(open)}${card("<button>Close</button>", "Notice")}`,
+        ],
+        [
+          "conflicting main heading despite landmark label",
+          `<main aria-label="Microsoft 365 Copilot"><h1>Another agent</h1><div class="actions"><button aria-label="Open ${name}">Open</button></div></main>`,
+        ],
+        [
+          "footer mention alone does not own another plugin's Open",
+          `<main><section aria-label="Plugin details"><div class="hero"><span>Another agent</span><div class="actions">${open}</div></div><footer>By using ${name}, you agree</footer></section></main>`,
+        ],
+      ]) {
+        await fixture(markup);
+        assert.equal(await inspect(), "waiting", label);
+        const diagnostic = await page.evaluate(
+          `(${check})(${JSON.stringify(name)}, [], true)`,
+        );
+        assert.match(diagnostic, /^waiting:[a-z0-9_]+$/, label);
+        assert.equal(diagnostic.includes(name), false, label);
+        assert.equal(diagnostic.includes("Another agent"), false, label);
+        assert.deepEqual(await clicks(), [], label);
+      }
+    },
+  );
+
   for (const [label, markup] of [
     ["wrong agent", card(open, name + " other")],
     ["ambiguous actions", card(open + open)],
@@ -275,4 +457,25 @@ test("VCB-216: only activate an unambiguous card for the current agent", async (
     );
     assert.deepEqual(await clicks(), [], label);
   }
+});
+
+test("VCB-230: every checked-in agent: script step sets parameters.show_script to true", () => {
+  const root = path.join(__dirname, "..");
+  let scriptStepCount = 0;
+  for (const folder of ["plans", "groups"]) {
+    const dir = path.join(root, folder);
+    for (const file of readdirSync(dir).filter((f) => f.endsWith(".json"))) {
+      const plan = JSON.parse(readFileSync(path.join(dir, file), "utf8"));
+      for (const step of plan.steps ?? []) {
+        if (step.agent !== "script") continue;
+        scriptStepCount += 1;
+        assert.equal(
+          step.parameters?.show_script,
+          true,
+          `${folder}/${file} ${step.step_id} must set parameters.show_script = true`,
+        );
+      }
+    }
+  }
+  assert.ok(scriptStepCount > 0, "Expected checked-in script steps");
 });

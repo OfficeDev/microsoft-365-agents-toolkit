@@ -16,7 +16,8 @@
         "args": [
           "{{text:debugPort}}",
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}/appPackage/build/manifest.{{text:environment}}.json"
-        ]
+        ],
+        "show_script": true
       },
       "description": "Handle Add/Open if offered for the agent named by the built manifest. Chat readiness is checked next.",
       "content_refs": [],

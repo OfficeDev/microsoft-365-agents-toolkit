@@ -133,6 +133,25 @@
       "tags": ["component:authentication", "account:m365", "step_retry_timeout: 60"]
     },
     {
+      "step_id": "step_signInM365FromPicker_selectAccount_{{text:instanceSuffix}}",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "ctrl+a"
+      },
+      "description": "Select any prefilled text in the focused Microsoft 365 account input before typing.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365FromPicker_assertFocusedAccount_{{text:instanceSuffix}}"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": ["component:authentication", "account:m365"]
+    },
+    {
       "step_id": "step_signInM365FromPicker_typeAccount_{{text:instanceSuffix}}",
       "agent": "interaction",
       "tool": "type_text",
@@ -145,7 +164,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365FromPicker_assertFocusedAccount_{{text:instanceSuffix}}"
+        "step_signInM365FromPicker_selectAccount_{{text:instanceSuffix}}"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -169,13 +188,11 @@
     {
       "step_id": "step_signInM365FromPicker_next_{{text:instanceSuffix}}",
       "agent": "interaction",
-      "tool": "click",
+      "tool": "key_press",
       "parameters": {
-        "button": "left",
-        "x": 655,
-        "y": 505
+        "key": "enter"
       },
-      "description": "Click the blue Next button on the Microsoft Sign in page in Chrome to continue with the entered account.",
+      "description": "Press Enter to submit the verified Microsoft 365 account and continue to password entry.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -185,7 +202,7 @@
       ],
       "preconditions": [],
       "postconditions": [],
-      "tags": ["component:authentication", "account:m365", "delay:3", "ocr:true"]
+      "tags": ["component:authentication", "account:m365", "delay: 3"]
     },
     {
       "step_id": "step_signInM365FromPicker_assertPassword_{{text:instanceSuffix}}",

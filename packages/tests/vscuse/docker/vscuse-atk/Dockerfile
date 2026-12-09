@@ -179,6 +179,15 @@ RUN if [ "$(dpkg --print-architecture)" = "amd64" ]; then \
             xdg-mime default google-chrome.desktop x-scheme-handler/http x-scheme-handler/https; \
     fi
 
+# Disable Xvfb's default 10-minute screen blanking at server startup and wait for DISPLAY :99 in x11-setup.sh
+RUN grep -q '^command=Xvfb :99 ' /etc/supervisor/conf.d/supervisord.conf && \
+    (grep -q '^command=Xvfb :99 .*-s 0' /etc/supervisor/conf.d/supervisord.conf || \
+      sed -i 's|^command=Xvfb :99 .*|& -s 0 -dpms|' /etc/supervisor/conf.d/supervisord.conf) && \
+    grep -q '^command=Xvfb :99 .*-s 0 -dpms' /etc/supervisor/conf.d/supervisord.conf && \
+    test -x /usr/local/bin/x11-setup.sh && \
+    sed -i 's|^xhost +local:|export DISPLAY=${DISPLAY:-:99}\nfor _ in $(seq 1 50); do xset q >/dev/null 2>\&1 \&\& break; sleep 0.2; done\nxhost +local:|' /usr/local/bin/x11-setup.sh && \
+    grep -q 'xset q' /usr/local/bin/x11-setup.sh
+
 # Copy additional files for easy access
 COPY addtional-files/ /home/vscode/addtional-files/
 RUN chown -R vscode:vscode /home/vscode/addtional-files
