@@ -4,7 +4,7 @@ The TeamsFx Core package implements shared capabilities for Microsoft 365 Agents
 
 ## Requirements
 
-Requires Node.js 22.12.0 or later, matching the tar dependency's runtime requirements and the workspace's minimum Node.js version.
+Requires Node.js 22.12.0 or later.
 
 ## Publishing through FxCoreClient
 
