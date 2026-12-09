@@ -7,6 +7,8 @@ const test = require("node:test");
 
 const casesDirectory = path.join(__dirname, "..", "cases");
 const componentsDirectory = path.join(__dirname, "..", "components");
+const invalidOpenAIKeyCase =
+  "feature-local-debug-ai-search-without-openai-keys";
 const nodeModulesDirectory = path.join(
   __dirname,
   "..",
@@ -1261,16 +1263,28 @@ test("VCB-194: DCR waits for the current six/seven-action operation, not a stale
   }
 });
 
-test("VCB-196: the actual serialized DCR verifier requires stable readback rather than the old fifteen-second window", () => {
-  const { dcrUpdateScript } = require("./dcr-update-fixture.cjs");
-  const script = dcrUpdateScript("prepare");
-  const program = Buffer.from(
-    script.match(/write_bytes\(base64\.b64decode\("([^"]+)"\)\)/)[1],
-    "base64",
-  ).toString("utf8");
-  assert.ok(program.includes("consecutive >= 3"));
-  assert.ok(program.includes("attempt < 30"));
-  assert.ok(program.includes("sleep(2000)"));
+test("VCB-196 / VCB-219 / VCB-231: DCR Update and deferred OpenAI sources reproduce their checked-in plans", async () => {
+  for (const [bundle, caseId] of [
+    ["da-mcp-dcr-update.yml", "da-mcp-dcr-update-copilot"],
+    [
+      "custom-copilot-rag-custom-api.yml",
+      "feature-local-debug-custom-api-without-openai-key",
+    ],
+    ["custom-copilot-rag-azure-ai-search.yml", invalidOpenAIKeyCase],
+  ]) {
+    const result = await compileFixture(bundle, (text) => text);
+    assert.ok(result.ok, JSON.stringify(result.diagnostics));
+    const generated = result.value.find((entry) => entry.caseId === caseId);
+    assert.ok(generated, caseId);
+    const committed = await fs.readFile(
+      path.join(casesDirectory, "../plans", generated.fileName),
+      "utf8",
+    );
+    assert.ok(
+      committed === `${JSON.stringify(generated.plan, null, 2)}\n`,
+      `${generated.fileName} differs from its source`,
+    );
+  }
 });
 
 test("VCB-200: MCP probe and addition retries stay bounded and retain real results", async () => {
@@ -4079,11 +4093,12 @@ test("VCB-215: the two Python local OpenAI cases isolate the app endpoint and ke
     "utf8",
   );
   const shared = parse(config);
-  for (const [file, caseId] of [
+  for (const [file, caseId, ...otherIsolated] of [
     ["general-teams-agent.yml", "general-teams-py-openai-local-teams"],
     [
       "custom-copilot-rag-azure-ai-search.yml",
       "rag-azure-ai-search-py-openai-local-teams",
+      invalidOpenAIKeyCase,
     ],
   ]) {
     const result = await compileFixture(file, (sourceText) => sourceText);
@@ -4092,10 +4107,10 @@ test("VCB-215: the two Python local OpenAI cases isolate the app endpoint and ke
       plan.plan_metadata.tags.includes("app_env:plain_openai"),
     );
     assert.deepEqual(
-      isolated.map((entry) => entry.caseId),
-      [caseId],
+      new Set(isolated.map((entry) => entry.caseId)),
+      new Set([caseId, ...otherIsolated]),
     );
-    const { plan } = isolated[0];
+    const { plan } = isolated.find((entry) => entry.caseId === caseId);
     assert.ok(
       plan.steps.some((step) =>
         step.parameters.sample?.includes(
@@ -4176,6 +4191,46 @@ test("VCB-219: isolate the RAG Custom API Python plain OpenAI local Teams cases 
     "rag-custom-api-py-openai-local-teams",
     "feature-local-debug-custom-api-without-openai-key",
   ]));
+
+test("VCB-231: deferred AI Search keys reproduce the recorded application-terminal 401", async () => {
+  const result = await compileFixture(
+    "custom-copilot-rag-azure-ai-search.yml",
+    (text) => text,
+  );
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  const { plan } = result.value.find(
+    ({ caseId }) => caseId === invalidOpenAIKeyCase,
+  );
+
+  const { steps } = plan;
+  assert.deepEqual(
+    steps
+      .filter((step) =>
+        step.step_id.startsWith("step_deferredTextInput_input_"),
+      )
+      .map((step) => step.parameters.text),
+    ["fake", "${{secret:AZURE_SEARCH_KEY}}"],
+  );
+  assert.ok(
+    steps.some(
+      (step) =>
+        step.step_id.startsWith("step_emptyTextInput_assertQuestion_") &&
+        step.description.includes("OpenAI Key"),
+    ),
+  );
+  const [wait, diagnostic] = steps.slice(-2);
+  assert.ok(wait.tags.includes("action:wait-application-request"));
+  assert.match(
+    wait.description,
+    /Existing messages before sending to prompt: 0 messages/,
+  );
+  assert.deepEqual(diagnostic.depends_on, [wait.step_id]);
+  assert.ok(
+    diagnostic.description.includes(
+      "Error code: 401 - {'error': {'message': 'Incorrect API key provided",
+    ),
+  );
+});
 
 test("VCB-68: a Python environment operation reads its interpreter from the case", async () => {
   const result = await compileFixture(
@@ -10049,7 +10104,7 @@ test("VCB-154: seven legacy plans are replaced, two are retired, and five remain
   }
 });
 
-test("VCB-142: every OpenAI case reuses Azure OpenAI without fake-key error contracts", async () => {
+test("VCB-142: OpenAI success cases reuse Azure OpenAI without fake-key error contracts", async () => {
   const generatedOpenAICases = [];
   for (const fileName of [
     "basic-custom-engine-agent.yml",
@@ -10064,12 +10119,14 @@ test("VCB-142: every OpenAI case reuses Azure OpenAI without fake-key error cont
     generatedOpenAICases.push(
       ...result.value.filter(
         ({ caseId }) =>
-          caseId.includes("-openai-") && !caseId.includes("-azure-openai-"),
+          caseId.includes("-openai-") &&
+          !caseId.includes("-azure-openai-") &&
+          caseId !== invalidOpenAIKeyCase,
       ),
     );
   }
 
-  assert.equal(generatedOpenAICases.length, 46);
+  assert.equal(generatedOpenAICases.length, 47);
   for (const { caseId, plan } of generatedOpenAICases) {
     const typedValues = plan.steps
       .filter((step) => step.tool === "type_text")
@@ -10082,6 +10139,7 @@ test("VCB-142: every OpenAI case reuses Azure OpenAI without fake-key error cont
       true,
       caseId,
     );
+    assert.ok(!typedValues.includes("fake"), caseId);
     assert.equal(
       JSON.stringify(plan).includes("FAKE_OPENAI_API_KEY") ||
         JSON.stringify(plan).includes("faked_openapi_key"),

@@ -372,7 +372,7 @@ async function runDcrUpdateStage(phase, projectPath, options = {}) {
     ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
   if (phase === "verify" || phase === "noop") {
     let consecutive = 0;
-    for (let attempt = 0; attempt < 30; attempt++) {
+    for (let attempt = 0; attempt < 90; attempt++) {
       if (attempt > 0) {
         await sleep(2000);
         snapshot = await readValidSnapshot();

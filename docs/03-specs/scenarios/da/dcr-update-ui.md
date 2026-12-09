@@ -193,8 +193,7 @@ previously unchanged account policy.
 A subsequent owned-record timing probe measured 31,999 ms for the enabled
 policy to reach three consecutive matching reads, and 29,831 ms for restoration.
 The former fifteen-read/one-second fixture window was therefore too short even
-after a successful PATCH. Verification now uses the same measured-service
-budget as the real compiled-driver probe: at most 30 reads, two seconds apart,
+after a successful PATCH. The UI fixture now allows up to 90 reads, two seconds apart,
 requiring three consecutive matching snapshots. Every read still validates
 identity, URLs and unrelated policy; read/authentication errors fail immediately,
 and an unchanged policy never produces a checkpoint or ready marker.
