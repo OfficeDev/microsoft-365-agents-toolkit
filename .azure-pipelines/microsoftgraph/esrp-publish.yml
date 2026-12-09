@@ -114,8 +114,8 @@ extends:
                     $rsa.Dispose()
                   }
                 env:
-                  GITHUB_APP_ID: $(githubAppId)
-                  GITHUB_APP_INSTALLATION_ID: $(githubAppInstallationId)
+                  GITHUB_APP_ID: $(ATK_GitHubAPP_ID)
+                  GITHUB_APP_INSTALLATION_ID: $(ATK-GitHubAPP-InstallationId)
                   GITHUB_APP_PRIVATE_KEY: $(ATK-GitHubAPP-PrivateKey)
                 displayName: Generate GitHub App installation token
 

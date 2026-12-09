@@ -118,8 +118,8 @@ test("AzDO creates a scoped installation token using a signed GitHub App JWT", (
   assert.ok(ado.includes("azureSubscription: 'ATK-GitHubApp-KeyVault-SC'"));
   assert.ok(ado.includes("KeyVaultName: 'KeyVaultForOneCert'"));
   assert.ok(ado.includes("SecretsFilter: 'ATK-GitHubAPP-PrivateKey'"));
-  assert.ok(ado.includes("GITHUB_APP_ID: $(githubAppId)"));
-  assert.ok(ado.includes("GITHUB_APP_INSTALLATION_ID: $(githubAppInstallationId)"));
+  assert.ok(ado.includes("GITHUB_APP_ID: $(ATK_GitHubAPP_ID)"));
+  assert.ok(ado.includes("GITHUB_APP_INSTALLATION_ID: $(ATK-GitHubAPP-InstallationId)"));
   assert.doesNotMatch(ado, /- name: githubApp(?:Id|InstallationId)\b/);
   const mocks = `
 function Invoke-RestMethod {
