@@ -657,7 +657,7 @@ importers:
         version: 7.0.8
       tar:
         specifier: ^8.0.5
-        version: ms-feed-25.pkgs.visualstudio.com/tar@8.0.5
+        version: 8.0.5
       tmp:
         specifier: 0.2.7
         version: 0.2.7
@@ -24915,6 +24915,11 @@ packages:
       yallist: 4.0.0
     dev: true
 
+  /tar@8.0.5:
+    resolution: {integrity: sha512-iYroSHv/iVs5Bfy7uXCZVTye64oecqEETP3jvxksDcJlf8E3hreHYyhT+Qu7b+JgniditLaQbk4ZujNAnPEX9w==}
+    engines: {node: '>=22'}
+    dev: false
+
   /targz@1.0.1:
     resolution: {integrity: sha512-6q4tP9U55mZnRuMTBqnqc3nwYQY3kv+QthCFZuMk+Tn1qYUnMPmL/JZ/mzgXINzFpSqfU+242IFmFU9VPvqaQw==}
     dependencies:
@@ -30384,13 +30389,6 @@ packages:
     dependencies:
       has-flag: ms-feed-25.pkgs.visualstudio.com/has-flag@4.0.0
     dev: true
-
-  ms-feed-25.pkgs.visualstudio.com/tar@8.0.5:
-    resolution: {integrity: sha512-iYroSHv/iVs5Bfy7uXCZVTye64oecqEETP3jvxksDcJlf8E3hreHYyhT+Qu7b+JgniditLaQbk4ZujNAnPEX9w==, registry: https://packagefeedproxy.microsoft.io/npm/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/tar/-/tar-8.0.5.tgz}
-    name: tar
-    version: 8.0.5
-    engines: {node: '>=22'}
-    dev: false
 
   ms-feed-25.pkgs.visualstudio.com/terser@4.8.1:
     resolution: {integrity: sha1-oA5WNFYt4iOf1ATGSQUb9vwhFE8=, registry: https://registry.npmjs.org/, tarball: https://ms-feed-25.pkgs.visualstudio.com/1es-public/_packaging/npm-public/npm/registry/terser/-/terser-4.8.1.tgz}
