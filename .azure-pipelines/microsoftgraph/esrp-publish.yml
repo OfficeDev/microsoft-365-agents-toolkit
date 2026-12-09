@@ -257,24 +257,23 @@ extends:
                   Write-Host "Validated $($tgz.Count) npm package(s) for ESRP."
                 displayName: "[ATK] Validate downloaded npm packages"
 
-              # Temporarily disabled for download-only validation; restore before merging.
-              # - task: EsrpRelease@12
-              #   displayName: "[ATK] Publish npm packages through ESRP"
-              #   inputs:
-              #     connectedservicename: 'ATK ESRP Connection'
-              #     # The service connection uses a federated credential to let the
-              #     # onboarded managed identity authenticate without stored secrets.
-              #     usemanagedidentity: true
-              #     keyvaultname: 'ATK-ESRP-KEY-VAULT'
-              #     signcertname: 'ATK-ESRP-CERT'
-              #     clientid: '62d1b680-312a-4484-9737-fc13f2f7e6f3'
-              #     intent: 'PackageDistribution'
-              #     contenttype: 'npm'
-              #     contentsource: 'Folder'
-              #     folderlocation: '$(npmPackagesDir)'
-              #     waitforreleasecompletion: true
-              #     owners: 'alicewan@microsoft.com'
-              #     approvers: 'alicewan@microsoft.com'
-              #     serviceendpointurl: 'https://api.esrp.microsoft.com'
-              #     mainpublisher: 'ESRPRELPACMAN'
-              #     domaintenantid: '975f013f-7f24-47e8-a7d3-abc4752bf346'
+              - task: EsrpRelease@12
+                displayName: "[ATK] Publish npm packages through ESRP"
+                inputs:
+                  connectedservicename: 'ATK ESRP Connection'
+                  # The service connection uses a federated credential to let the
+                  # onboarded managed identity authenticate without stored secrets.
+                  usemanagedidentity: true
+                  keyvaultname: 'ATK-ESRP-KEY-VAULT'
+                  signcertname: 'ATK-ESRP-CERT'
+                  clientid: '62d1b680-312a-4484-9737-fc13f2f7e6f3'
+                  intent: 'PackageDistribution'
+                  contenttype: 'npm'
+                  contentsource: 'Folder'
+                  folderlocation: '$(npmPackagesDir)'
+                  waitforreleasecompletion: true
+                  owners: 'alicewan@microsoft.com'
+                  approvers: 'alicewan@microsoft.com'
+                  serviceendpointurl: 'https://api.esrp.microsoft.com'
+                  mainpublisher: 'ESRPRELPACMAN'
+                  domaintenantid: '975f013f-7f24-47e8-a7d3-abc4752bf346'
