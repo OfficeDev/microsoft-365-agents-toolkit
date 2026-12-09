@@ -1128,13 +1128,6 @@ test("VCB-184 / DCR-UI-UPD-01: standalone DCR update owns three provisions and g
           .split(":")[1],
     );
   assert.deepEqual(phases, ["prepare", "baseline", "apply", "verify", "noop"]);
-  for (const phase of phases) {
-    assert.ok(
-      plan.steps.some((step) =>
-        step.tags.includes(`dcr_update_ready:${phase}`),
-      ),
-    );
-  }
   assert.ok(!JSON.stringify(plan).includes("feature_flag:"));
   assert.ok(!JSON.stringify(plan).includes("MCP_AUTH_INITIAL_ENDPOINT"));
   for (const tool of ["whoami", "auth_flow_probe", "add"]) {
@@ -1149,12 +1142,10 @@ test("VCB-191: the generated standalone update executes a real-endpoint policy t
   );
   assert.equal(result.ok, true, JSON.stringify(result.diagnostics));
   const { plan } = result.value[0];
-  const prepare = plan.steps.find(
-    (step) =>
-      step.tool === "type_text" &&
-      step.tags.includes("dcr_update_phase:prepare"),
+  const prepare = plan.steps.find((step) =>
+    step.tags.includes("dcr_update_phase:prepare"),
   );
-  const encoded = prepare.parameters.text.match(/SCRIPT_B64="([^"]+)"/)[1];
+  const encoded = prepare.parameters.args[1];
   const script = Buffer.from(encoded, "base64").toString("utf8");
   assert.ok(
     script.includes('inputs["includePersonalMicrosoftAccounts"] = False'),
@@ -1171,6 +1162,96 @@ test("VCB-191: the generated standalone update executes a real-endpoint policy t
     plan.steps.filter((step) => step.tags.includes("assertion:tool-called"))
       .length,
     3,
+  );
+});
+
+test("VCB-228: DCR fixture scripts execute once and propagate output and exit status", async (t) => {
+  const result = await compileFixture(
+    "da-mcp-dcr-update.yml",
+    (value) => value,
+  );
+  assert.equal(result.ok, true, JSON.stringify(result.diagnostics));
+  const { plan } = result.value[0];
+  const stages = plan.steps.filter((step) =>
+    step.tags.includes("operation:dcr-update-stage"),
+  );
+  assert.equal(stages.length, 5);
+  const { dcrUpdateScript } = require("./dcr-update-fixture.cjs");
+  for (const stage of stages) {
+    const phase = stage.tags
+      .find((tag) => tag.startsWith("dcr_update_phase:"))
+      .split(":")[1];
+    assert.equal(stage.agent, "script");
+    assert.equal(stage.tool, "python");
+    assert.equal(
+      stage.parameters.path,
+      "components/workspace/run-dcr-update-stage.py",
+    );
+    assert.deepEqual(stage.parameters.args, [
+      "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+      Buffer.from(dcrUpdateScript(phase), "utf8").toString("base64"),
+    ]);
+    assert.equal(stage.retry_count, 0);
+    assert.ok(stage.tags.includes("step_retry_timeout:0"));
+    assert.equal(stage.continue_on_error, "false");
+  }
+  assert.deepEqual(
+    plan.steps
+      .filter((step) => step.step_id.startsWith("step_dcrUpdate_"))
+      .map((step) => step.agent),
+    Array(5).fill("script"),
+  );
+
+  const directory = await fs.mkdtemp(
+    path.join(os.tmpdir(), "vscuse-dcr-script-"),
+  );
+  t.after(() => fs.rm(directory, { recursive: true, force: true }));
+  const project = path.join(directory, "project with 'quotes'");
+  const entry = path.join(project, ".auth-test", "dcr-update.cjs");
+  await fs.mkdir(path.dirname(entry), { recursive: true });
+  const verify = stages.find((step) =>
+    step.tags.includes("dcr_update_phase:verify"),
+  );
+  const run = () =>
+    require("node:child_process").spawnSync(
+      process.platform === "win32" ? "python" : "python3",
+      [
+        path.join(componentsDirectory, "..", verify.parameters.path),
+        project,
+        verify.parameters.args[1],
+      ],
+      { encoding: "utf8", cwd: os.tmpdir(), timeout: 10000 },
+    );
+  const marker =
+    "VSCUSE_DCR_UPDATE_READY project with 'quotes' verify 00000000-0000-4000-8000-000000000001";
+  await fs.writeFile(
+    entry,
+    `if (process.cwd() !== process.env.PROJECT_DIR || process.argv[2] !== "verify") process.exit(41);\nconsole.log(${JSON.stringify(marker)});\n`,
+  );
+  const success = run();
+  assert.equal(success.status, 0, success.stderr);
+  assert.equal(success.stdout.trim(), marker);
+
+  const failureMessage =
+    "DCR update fixture failed: Account-policy update was not persisted";
+  await fs.writeFile(
+    entry,
+    `console.error(${JSON.stringify(failureMessage)});\nprocess.exitCode = 23;\n`,
+  );
+  const failure = run();
+  assert.equal(failure.status, 23, failure.stderr);
+  assert.equal(failure.stdout.trim(), failureMessage);
+  assert.doesNotMatch(
+    failure.stdout + failure.stderr,
+    /VSCUSE_DCR_UPDATE_READY/,
+  );
+
+  await fs.unlink(entry);
+  const missing = run();
+  assert.notEqual(missing.status, 0);
+  assert.doesNotMatch(
+    missing.stdout + missing.stderr,
+    /VSCUSE_DCR_UPDATE_READY/,
   );
 });
 
@@ -1320,18 +1401,18 @@ test("VCB-184: update verification cannot precede the second Provision", async (
   );
 });
 
-test("VCB-184: every DCR update stage clears notifications before its terminal opens", async () => {
+test("VCB-184: every DCR update stage clears notifications before script execution", async () => {
   const result = await compileFixture(
     "da-mcp-dcr-update.yml",
     (value) => value,
   );
   assert.equal(result.ok, true, JSON.stringify(result.diagnostics));
   const { plan } = result.value[0];
-  const opens = plan.steps.filter((step) =>
-    step.step_id.startsWith("step_dcrUpdate_openTerminal_"),
+  const stages = plan.steps.filter((step) =>
+    step.tags.includes("operation:dcr-update-stage"),
   );
-  assert.equal(opens.length, 5);
-  for (const step of opens) {
+  assert.equal(stages.length, 5);
+  for (const step of stages) {
     const previousText = plan.steps
       .slice(0, plan.steps.indexOf(step))
       .filter((item) => item.tool === "type_text")

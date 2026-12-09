@@ -10,10 +10,15 @@
   policy. The original URL-transition requirement remains unsupported; the
   historical URL runs below are retained. The current action contract rejects
   immutable name/URL inputs locally, with separate negative regression coverage.
-- **Current result:** Passed 236 steps, 0 errors in
+- **Previous terminal-executor result:** Passed 236 steps, 0 errors in
   [run 40585000490](https://github.com/OfficeDev/microsoft-365-agents-toolkit/actions/runs/40585000490),
   workflow 1604, attempt 1 for this case. All four requested cases are green
   after a single failed-job-only SSO rerun in attempt 2.
+- **Fixture executor:** Preparation and readback now use fixed `script`/`python`
+  steps and process exit status, as specified by
+  [VCB-228](../../operations/product/compile-vscuse-case-bundles.md).
+  The historical result above predates this migration and is not a live pass
+  of the script-executor plan. UI Provision and policy acceptance are unchanged.
 - **Completion gate:** Initial Provision must finish 6/6 actions; subsequent
   runs must increment the Teams app manifest patch version and finish 7/7 with
   no active Provision progress or failed/cancelled operation. An old 6/6
@@ -55,7 +60,7 @@ last configuration operation in the lifecycle.
 | DCR-UI-UPD-02 | L1      | operation-integration | required                | Temporary workspace and read-only service boundary | Baseline requires project-owned fresh DCR metadata, a nonempty ID, the real endpoint and explicit Enterprise account policy; reserve baseline exclusively and persist no credentials.                                                                                                |
 | DCR-UI-UPD-03 | L1      | operation-integration | required                | Real workspace mutation                            | Add exactly one sparse dcr/update with the original ID reference and includePersonalMicrosoftAccounts:true. Retain the original registration and all plugin/local MCP/environment bytes. Increment the Teams app manifest patch version before each repeated shared-scope Provision. |
 | DCR-UI-UPD-04 | L1      | operation-integration | required                | Read-only service boundary and temporary project   | Require persisted Enterprise, Consumer account policy and unchanged ID, URLs, unrelated policy and references. Retry only bounded stale policy reads; reject failed, malformed, foreign or unrelated changed state immediately.                                                      |
-| DCR-UI-UPD-05 | L1      | operation-integration | required                | Real fixture entry point                           | Read/authentication errors fail explicitly before a ready marker; no mutation API or replacement registration fallback exists. No-op verification requires a prior successful update checkpoint.                                                                                     |
+| DCR-UI-UPD-05 | L1      | operation-integration | required                | Real fixture entry point                           | Fixed script execution propagates read/authentication errors as a nonzero process exit before a ready marker; no mutation API or replacement registration fallback exists. No-op verification requires a prior successful update checkpoint.                                         |
 | DCR-UI-UPD-06 | L3      | surface               | required-for-live-claim | Clean vscuse CLI with real TGS and Copilot         | Register the real endpoint, enable personal accounts through VS Code, read back persistence, repeat Provision and invoke real whoami, auth_flow_probe and add tools with the original configuration reference.                                                                       |
 
 ## Invariants
@@ -64,8 +69,9 @@ last configuration operation in the lifecycle.
 - No shared SSO registration or mini-managed AAD/SP changes.
 - Keep normal product defaults; do not force DT, DCR or V4 flags.
 - Account/client secrets and access tokens never enter plans, baseline or logs.
-- Use exact terminal execution and a project/phase/UUID-bound completion marker,
-  not CodeAgent sample execution.
+- Use fixed script execution with a fail-closed process-exit gate, not CodeAgent
+  sample execution or terminal screenshot assertions. Retain the
+  project/phase/UUID-bound completion marker in diagnostic output.
 - A ready marker is printed only after the stage completes successfully.
 - Product registration discovers metadata from the real endpoint; do not
   substitute metadata or simulate a successful registration.
