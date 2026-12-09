@@ -18,7 +18,7 @@
       },
       "description": "Execute the fixed DCR update {{text:phase}} fixture and require a successful process exit. Helpers prepare files or read the service; only VS Code Provision performs the update.",
       "content_refs": [],
-      "timeout": 120,
+      "timeout": 240,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [],

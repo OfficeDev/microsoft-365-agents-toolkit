@@ -19,6 +19,10 @@
   [VCB-228](../../operations/product/compile-vscuse-case-bundles.md).
   The historical result above predates this migration and is not a live pass
   of the script-executor plan. UI Provision and policy acceptance are unchanged.
+  The executor retains the extended budget from
+  [PR #17013](https://github.com/OfficeDev/microsoft-365-agents-toolkit/pull/17013):
+  at most 90 reads two seconds apart and a 240-second script timeout, still
+  requiring three consecutive matching snapshots.
 - **Completion gate:** Initial Provision must finish 6/6 actions; subsequent
   runs must increment the Teams app manifest patch version and finish 7/7 with
   no active Provision progress or failed/cancelled operation. An old 6/6
@@ -199,7 +203,7 @@ previously unchanged account policy.
 A subsequent owned-record timing probe measured 31,999 ms for the enabled
 policy to reach three consecutive matching reads, and 29,831 ms for restoration.
 The former fifteen-read/one-second fixture window was therefore too short even
-after a successful PATCH. Verification now uses the same measured-service
+after a successful PATCH. At that time, verification used the same measured-service
 budget as the real compiled-driver probe: at most 30 reads, two seconds apart,
 requiring three consecutive matching snapshots. Every read still validates
 identity, URLs and unrelated policy; read/authentication errors fail immediately,

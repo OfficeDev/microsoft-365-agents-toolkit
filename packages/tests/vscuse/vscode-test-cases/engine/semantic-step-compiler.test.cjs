@@ -1192,6 +1192,7 @@ test("VCB-228: DCR fixture scripts execute once and propagate output and exit st
       Buffer.from(dcrUpdateScript(phase), "utf8").toString("base64"),
     ]);
     assert.equal(stage.retry_count, 0);
+    assert.equal(stage.timeout, 240);
     assert.ok(stage.tags.includes("step_retry_timeout:0"));
     assert.equal(stage.continue_on_error, "false");
   }
@@ -1349,7 +1350,7 @@ test("VCB-196: the actual serialized DCR verifier requires stable readback rathe
     "base64",
   ).toString("utf8");
   assert.ok(program.includes("consecutive >= 3"));
-  assert.ok(program.includes("attempt < 30"));
+  assert.ok(program.includes("attempt < 90"));
   assert.ok(program.includes("sleep(2000)"));
 });
 
