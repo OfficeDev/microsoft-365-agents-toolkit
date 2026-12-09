@@ -637,7 +637,7 @@ describe("NodeJS Installer", () => {
       vi.spyOn(nodejsInstaller, "getBestMirror").mockResolvedValue(NpmMirror);
       vi.spyOn(context.ui, "confirm").mockResolvedValue(ok({ type: "success", result: true }));
       vi.spyOn(nodejsInstaller, "fetchBinary").mockResolvedValue(ok(Buffer.from("test buffer")));
-      vi.spyOn(nodejsInstaller, "extractPackage").mockReturnValue();
+      vi.spyOn(nodejsInstaller, "extractPackage").mockResolvedValue();
       const downloadDir = path.join(os.homedir(), `.${ConfigFolderName}`, "bin", "nodejs");
       const targetDir = path.join(downloadDir, "node-v22.14.0-win-x64");
       const res = await nodejsInstaller.ensureNodeJS(context, true, true);
@@ -645,6 +645,51 @@ describe("NodeJS Installer", () => {
       if (res.isOk()) {
         assert.equal(res.value.status, "installed");
         assert.equal(res.value.installPath, targetDir);
+      }
+    });
+
+    it("waits for tar extraction before reporting installation success", async () => {
+      const mirror: NodeDownloadMirror = {
+        ...NodejsMirrors[0],
+        version: "v22.14.0",
+        packageUrl: "https://nodejs.org/dist/v22.14.0/node-v22.14.0-linux-x64.tar.gz",
+      };
+      vi.spyOn(nodejsInstaller, "getNameAndExt").mockReturnValue({
+        name: "linux-x64",
+        ext: ".tar.gz",
+      });
+      vi.spyOn(nodejsInstaller, "getBestMirror").mockResolvedValue(mirror);
+      vi.spyOn(context.ui, "confirm").mockResolvedValue(ok({ type: "success", result: true }));
+      vi.spyOn(nodejsInstaller, "fetchBinary").mockResolvedValue(ok(Buffer.from("test buffer")));
+
+      let finishExtraction!: () => void;
+      const extraction = new Promise<void>((resolve) => {
+        finishExtraction = resolve;
+      });
+      const extractionStarted = new Promise<void>((resolve) => {
+        vi.spyOn(nodejsInstaller, "extractTar").mockImplementation(() => {
+          resolve();
+          return extraction;
+        });
+      });
+      let installationSettled = false;
+      const installation = nodejsInstaller.ensureNodeJS(context, false, false).finally(() => {
+        installationSettled = true;
+      });
+
+      try {
+        await extractionStarted;
+        await new Promise<void>((resolve) => setImmediate(resolve));
+        assert.isFalse(installationSettled);
+      } finally {
+        finishExtraction();
+        await installation;
+      }
+
+      const result = await installation;
+      assert.isTrue(result.isOk());
+      if (result.isOk()) {
+        assert.equal(result.value.status, "installed");
       }
     });
 
@@ -663,7 +708,7 @@ describe("NodeJS Installer", () => {
       vi.spyOn(nodejsInstaller, "getBestMirror").mockResolvedValue(NpmMirror);
       vi.spyOn(context.ui, "confirm").mockResolvedValue(ok({ type: "success", result: true }));
       vi.spyOn(nodejsInstaller, "fetchBinary").mockResolvedValue(ok(Buffer.from("test buffer")));
-      vi.spyOn(nodejsInstaller, "extractPackage").mockReturnValue();
+      vi.spyOn(nodejsInstaller, "extractPackage").mockResolvedValue();
       const downloadDir = path.join(os.homedir(), `.${ConfigFolderName}`, "bin", "nodejs");
       const targetDir = path.join(downloadDir, "node-v22.14.0-win-x64");
       const res = await nodejsInstaller.ensureNodeJS(context, true, true);
