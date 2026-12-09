@@ -75,11 +75,6 @@ extends:
               # the same source the vsix and templates releases are consumed from.
               - pwsh: |
                   $ErrorActionPreference = 'Stop'
-                  $headers = @{
-                    Accept                 = 'application/vnd.github+json'
-                    'X-GitHub-Api-Version' = '2022-11-28'
-                    'User-Agent'           = 'atk-esrp-npm-publish'
-                  }
 
                   $tag = $env:GITHUB_RELEASE_TAG
                   if (-not $tag) {
@@ -90,18 +85,16 @@ extends:
                   if ($tag -notmatch '^npm-packages-[0-9]+-[0-9]+$') {
                     throw "Expected a release tag in the form npm-packages-<run-id>-<attempt>."
                   }
-                  $relUrl = "https://api.github.com/repos/$(githubRepo)/releases/tags/$([uri]::EscapeDataString($tag))"
+                  # Use public asset URLs, not the rate-limited anonymous REST API.
+                  $downloadUrl = "https://github.com/$(githubRepo)/releases/download/$tag"
                   $deadline = [DateTime]::UtcNow.AddMinutes(10)
-                  $marker = @()
                   do {
-                    $release = $null
                     try {
-                      $release = Invoke-RestMethod -Uri $relUrl -Headers $headers -TimeoutSec 30
+                      $manifest = Invoke-RestMethod -Uri "$downloadUrl/npm-release-manifest.json" -TimeoutSec 30
+                      break
                     } catch {
                       if ($null -eq $_.Exception.Response -or [int]$_.Exception.Response.StatusCode -ne 404) { throw }
                     }
-                    $marker = @($release.assets | Where-Object { $_.name -eq 'npm-release-manifest.json' })
-                    if ($marker.Count -eq 1) { break }
                     if ([DateTime]::UtcNow -ge $deadline) {
                       throw "Timed out waiting for the completed npm handoff manifest."
                     }
@@ -109,15 +102,11 @@ extends:
                     Start-Sleep -Seconds 15
                   } while ($true)
 
-                  $manifest = Invoke-RestMethod -Uri $marker[0].browser_download_url -TimeoutSec 30
                   if ($manifest.schemaVersion -ne 1 -or $manifest.tag -cne $tag -or @($manifest.packages).Count -eq 0) {
                     throw "Invalid npm handoff manifest."
                   }
-                  $assets = @($release.assets | Where-Object { $_.name -like '*.tgz' })
-                  if ($assets.Count -ne @($manifest.packages).Count) {
-                    throw "Release assets do not match the completed npm handoff."
-                  }
 
+                  # The completion manifest defines the exact set handed to ESRP.
                   New-Item -ItemType Directory -Path '$(npmPackagesDir)' -ErrorAction Stop | Out-Null
                   $seen = @{}
                   foreach ($entry in $manifest.packages) {
@@ -127,12 +116,8 @@ extends:
                       throw "Invalid or duplicate package entry in npm handoff manifest."
                     }
                     $seen[$entry.name] = $true
-                    $asset = @($assets | Where-Object { $_.name -ceq $entry.name })
-                    if ($asset.Count -ne 1 -or $asset[0].size -ne $entry.size) {
-                      throw "Missing or unexpected release asset: $($entry.name)."
-                    }
                     $dest = Join-Path '$(npmPackagesDir)' $entry.name
-                    Invoke-WebRequest -Uri $asset[0].browser_download_url -OutFile $dest -TimeoutSec 120
+                    Invoke-WebRequest -Uri "$downloadUrl/$($entry.name)" -OutFile $dest -TimeoutSec 120
                     if ((Get-Item $dest).Length -ne $entry.size -or
                         (Get-FileHash $dest -Algorithm SHA256).Hash -ine $entry.sha256) {
                       throw "Downloaded package does not match manifest: $($entry.name)."

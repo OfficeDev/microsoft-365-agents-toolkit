@@ -104,7 +104,7 @@ test("handoff tag is unique per attempt and completion manifest is uploaded last
   assert.ok(cd.includes('gh release upload "$RELEASE_TAG"'));
 });
 
-test("AzDO waits for completion and rejects mismatched or unsafe handoffs", (t) => {
+test("AzDO downloads public assets without the GitHub API and validates completed handoffs", (t) => {
   const dir = scratch(t);
   const mocks = `
 $ErrorActionPreference = 'Stop'
@@ -112,44 +112,61 @@ $script:polls = 0
 $script:sleeps = 0
 function Start-Sleep { param($Seconds) $script:sleeps++ }
 function Invoke-RestMethod {
-  param($Uri, $Headers, $TimeoutSec)
-  if ($Uri -eq 'https://example.test/manifest') {
-    return (Get-Content $env:TEST_MANIFEST -Raw | ConvertFrom-Json)
+  param($Uri, $TimeoutSec)
+  if ($Uri -cne 'https://github.com/OfficeDev/microsoft-365-agents-toolkit/releases/download/npm-packages-123-2/npm-release-manifest.json') {
+    throw "Unexpected manifest URL: $Uri"
   }
   $script:polls++
-  $assets = @([pscustomobject]@{name='a.tgz';size=7;browser_download_url='https://example.test/package'})
-  if ($script:polls -gt 1) {
-    $assets += [pscustomobject]@{name='npm-release-manifest.json';browser_download_url='https://example.test/manifest'}
+  if ($script:polls -eq 1 -or $env:TEST_CASE -in @('timeout', 'forbidden')) {
+    $status = if ($env:TEST_CASE -eq 'forbidden') { 403 } else { 404 }
+    $response = [System.Net.Http.HttpResponseMessage]::new($status)
+    throw [Microsoft.PowerShell.Commands.HttpResponseException]::new('HTTP failure', $response)
   }
-  if ($env:TEST_CASE -eq 'extra') { $assets += [pscustomobject]@{name='b.tgz';size=7} }
-  return [pscustomobject]@{assets=$assets}
+  return (Get-Content $env:TEST_MANIFEST -Raw | ConvertFrom-Json)
 }
 function Invoke-WebRequest {
   param($Uri, $OutFile, $TimeoutSec)
+  if ($Uri -cne 'https://github.com/OfficeDev/microsoft-365-agents-toolkit/releases/download/npm-packages-123-2/a.tgz') {
+    throw "Missing or unexpected asset URL: $Uri"
+  }
+  if ($env:TEST_CASE -eq 'download') { throw 'Asset download failed' }
   [IO.File]::WriteAllText($OutFile, 'package')
 }
 `;
   assert.ok(ado.includes("GITHUB_RELEASE_TAG: ${{ parameters.githubReleaseTag }}"));
   assert.ok(!download.includes("${{ parameters.githubReleaseTag }}"));
-  for (const scenario of ["valid", "hash", "extra", "missing", "duplicate", "unsafe"]) {
+  assert.ok(!download.includes("api.github.com"));
+  for (const scenario of [
+    "valid", "triggered", "hash", "size", "missing", "duplicate", "unsafe",
+    "filename", "schema", "tag", "empty", "zero", "download", "timeout", "forbidden",
+  ]) {
     const out = path.join(dir, scenario);
-    const entry = { name: scenario === "missing" ? "b.tgz" : "a.tgz", size: 7,
+    const entry = { name: scenario === "missing" ? "b.tgz" : scenario === "filename" ? "../a.tgz" : "a.tgz",
+      size: scenario === "size" ? 8 : scenario === "zero" ? 0 : 7,
       sha256: scenario === "hash" ? "0".repeat(64) : crypto.createHash("sha256").update("package").digest("hex") };
-    const manifest = { schemaVersion: 1, tag: "npm-packages-123-2",
-      packages: scenario === "duplicate" ? [entry, entry] : [entry] };
+    const manifest = { schemaVersion: scenario === "schema" ? 2 : 1,
+      tag: scenario === "tag" ? "npm-packages-456-1" : "npm-packages-123-2",
+      packages: scenario === "duplicate" ? [entry, entry] : scenario === "empty" ? [] : [entry] };
     const file = path.join(dir, "manifest.json");
     fs.writeFileSync(file, JSON.stringify(manifest));
     const script = path.join(dir, "validate.ps1");
-    fs.writeFileSync(script, mocks + download
+    const scriptBody = scenario === "timeout" ? download.replace("AddMinutes(10)", "AddMinutes(-1)") : download;
+    fs.writeFileSync(script, mocks + scriptBody
       .replaceAll("$(githubRepo)", "OfficeDev/microsoft-365-agents-toolkit")
       .replaceAll("$(npmPackagesDir)", out.replaceAll("'", "''")) +
-      '\nif ($script:sleeps -ne 1) { throw "Did not wait for manifest" }\n');
+      '\nif ($script:sleeps -ne 1 -or $script:polls -ne 2) { throw "Did not wait for manifest" }\n');
     const result = run("pwsh", ["-NoProfile", "-File", script], {
-      GITHUB_RELEASE_TAG: scenario === "unsafe" ? "npm-packages-1-1'; throw 'injected" : manifest.tag,
+      GITHUB_RELEASE_TAG: scenario === "unsafe" ? "npm-packages-1-1'; throw 'injected"
+        : scenario === "triggered" ? "" : "npm-packages-123-2",
+      BUILD_SOURCEBRANCH: "refs/tags/npm-packages-123-2",
       TEST_MANIFEST: file, TEST_CASE: scenario,
     }, dir);
-    assert.equal(result.status, scenario === "valid" ? 0 : 1, result.stdout + result.stderr);
+    const valid = scenario === "valid" || scenario === "triggered";
+    assert.equal(result.status, valid ? 0 : 1, result.stdout + result.stderr);
     if (scenario === "unsafe") assert.ok(!fs.existsSync(out));
-    if (scenario === "valid") assert.equal(fs.readFileSync(path.join(out, "a.tgz"), "utf8"), "package");
+    if (valid) assert.equal(fs.readFileSync(path.join(out, "a.tgz"), "utf8"), "package");
+    if (scenario === "hash" || scenario === "size") assert.match(result.stderr, /Downloaded package does not match manifest/);
+    if (scenario === "timeout") assert.match(result.stderr, /Timed out waiting/);
+    if (scenario === "forbidden") assert.match(result.stderr, /HTTP failure/);
   }
 });
