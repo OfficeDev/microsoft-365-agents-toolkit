@@ -5,7 +5,8 @@ import { ConfigFolderName, err, ok } from "@microsoft/teamsfx-api";
 import fs from "fs-extra";
 import os from "os";
 import path from "path";
-import stream, { Readable } from "stream";
+import { Readable } from "stream";
+import { create } from "tar";
 import { getLocalizedString } from "../../../../src/common/localizeUtils";
 import { NodeChecker } from "../../../../src/component/deps-checker/internal/nodeChecker";
 import * as httpClientDeps from "../../../../src/component/driver/devTool/httpClient";
@@ -18,7 +19,7 @@ import {
 import { UserCancelError } from "../../../../src/error";
 import { InstallNodeJSError } from "../../../../src/error/depCheck";
 import { MockedLogProvider, MockedUserInteraction } from "../../../plugins/solution/util";
-import { assert, vi } from "vitest";
+import { assert, expect, vi } from "vitest";
 
 describe("NodeJS Installer", () => {
   const sandbox = vi;
@@ -471,18 +472,44 @@ describe("NodeJS Installer", () => {
       } as any);
       nodejsInstaller.extractZip(Buffer.from(""), "/path/to/dest");
     });
-    it("extractTar", async () => {
-      vi.spyOn(stream.PassThrough.prototype, "end").mockReturnValue({} as any);
-      vi.spyOn(stream.PassThrough.prototype, "pipe").mockReturnValue({} as any);
-      nodejsInstaller.extractTar(Buffer.from(""), "test.tar.gz", "/path/to/dest");
-      nodejsInstaller.extractTar(Buffer.from(""), "test.tar.xz", "/path/to/dest");
+    it("propagates tar extraction errors", async () => {
+      const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "atk-node-tar-"));
+      try {
+        for (const fileName of ["test.tar.gz", "test.tar.xz"]) {
+          await expect(
+            nodejsInstaller.extractTar(Buffer.from("invalid archive"), fileName, tempDir)
+          ).rejects.toThrow();
+        }
+      } finally {
+        await fs.remove(tempDir);
+      }
+    });
+    it("extracts a gzip archive with the installed tar dependency", async () => {
+      const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "atk-node-tar-"));
+      try {
+        const sourceDir = path.join(tempDir, "source");
+        const targetDir = path.join(tempDir, "target");
+        const archivePath = path.join(tempDir, "node.tar.gz");
+        const relativePath = path.join("node", "bin", "node");
+        await fs.outputFile(path.join(sourceDir, relativePath), "node executable");
+        await fs.ensureDir(targetDir);
+        await create({ cwd: sourceDir, file: archivePath, gzip: true }, ["node"]);
+        const buffer = await fs.readFile(archivePath);
+        await nodejsInstaller.extractPackage(buffer, "node.tar.gz", targetDir);
+        assert.equal(
+          await fs.readFile(path.join(targetDir, relativePath), "utf8"),
+          "node executable"
+        );
+      } finally {
+        await fs.remove(tempDir);
+      }
     });
     it("extractPackage", async () => {
       vi.spyOn(nodejsInstaller, "extractZip").mockReturnValue();
-      vi.spyOn(nodejsInstaller, "extractTar").mockReturnValue();
-      nodejsInstaller.extractPackage(Buffer.from(""), "test.tar.gz", "/path/to/dest");
-      nodejsInstaller.extractPackage(Buffer.from(""), "test.tar.xz", "/path/to/dest");
-      nodejsInstaller.extractPackage(Buffer.from(""), "test.zip", "/path/to/dest");
+      vi.spyOn(nodejsInstaller, "extractTar").mockResolvedValue();
+      await nodejsInstaller.extractPackage(Buffer.from(""), "test.tar.gz", "/path/to/dest");
+      await nodejsInstaller.extractPackage(Buffer.from(""), "test.tar.xz", "/path/to/dest");
+      await nodejsInstaller.extractPackage(Buffer.from(""), "test.zip", "/path/to/dest");
     });
   });
 
