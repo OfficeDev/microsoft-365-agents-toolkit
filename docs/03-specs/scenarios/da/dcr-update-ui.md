@@ -16,7 +16,7 @@
   after a single failed-job-only SSO rerun in attempt 2.
 - **Fixture executor:** Preparation and readback now use fixed `script`/`python`
   steps and process exit status, as specified by
-  [VCB-228](../../operations/product/compile-vscuse-case-bundles.md).
+  [VCB-231](../../operations/product/compile-vscuse-case-bundles.md).
   The historical result above predates this migration and is not a live pass
   of the script-executor plan. UI Provision and policy acceptance are unchanged.
   The executor retains the extended budget from

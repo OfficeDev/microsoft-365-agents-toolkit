@@ -965,6 +965,7 @@ test("VCB-216 / VCB-220 / VCB-221 / VCB-222 / VCB-223: every Copilot Chrome targ
               port,
               `/home/vscode/AgentsToolkitProjects/\${{var:app_name}}/appPackage/build/manifest.${environment}.json`,
             ],
+            show_script: true,
           },
           caseId,
         );
@@ -1165,7 +1166,7 @@ test("VCB-191: the generated standalone update executes a real-endpoint policy t
   );
 });
 
-test("VCB-228: DCR fixture scripts execute once and propagate output and exit status", async (t) => {
+test("VCB-231: DCR fixture scripts execute once and propagate output and exit status", async (t) => {
   const result = await compileFixture(
     "da-mcp-dcr-update.yml",
     (value) => value,
@@ -1183,6 +1184,7 @@ test("VCB-228: DCR fixture scripts execute once and propagate output and exit st
       .split(":")[1];
     assert.equal(stage.agent, "script");
     assert.equal(stage.tool, "python");
+    assert.equal(stage.parameters.show_script, true);
     assert.equal(
       stage.parameters.path,
       "components/workspace/run-dcr-update-stage.py",
@@ -3291,6 +3293,9 @@ test("VCB-164: Chrome target acquires input focus with OCR before account entry"
   const accountAssertion = generated.plan.steps.find((step) =>
     step.step_id.includes("browserM365SignIn_assertAccount"),
   );
+  const selectAccount = generated.plan.steps.find((step) =>
+    step.step_id.includes("browserM365SignIn_selectAccount"),
+  );
   const accountEntry = generated.plan.steps.find((step) =>
     step.step_id.includes("browserM365SignIn_enterAccount"),
   );
@@ -3303,6 +3308,7 @@ test("VCB-164: Chrome target acquires input focus with OCR before account entry"
 
   assert.notEqual(pageAssertion, undefined);
   assert.notEqual(focusAccount, undefined);
+  assert.notEqual(selectAccount, undefined);
   assert.equal(pageAssertion.agent, "assertion");
   assert.doesNotMatch(pageAssertion.description, /focused/);
   assert.equal(focusAccount.tool, "click");
@@ -3315,8 +3321,11 @@ test("VCB-164: Chrome target acquires input focus with OCR before account entry"
     accountAssertion.description,
     "@assertion the Microsoft sign-in page is visible in Chrome with an email or username input that is focused.",
   );
+  assert.equal(selectAccount.tool, "keyboard_shortcut");
+  assert.deepEqual(selectAccount.parameters, { keys: "ctrl+a" });
+  assert.deepEqual(selectAccount.depends_on, [accountAssertion.step_id]);
   assert.equal(accountEntry.tool, "type_text");
-  assert.deepEqual(accountEntry.depends_on, [accountAssertion.step_id]);
+  assert.deepEqual(accountEntry.depends_on, [selectAccount.step_id]);
   assert.equal(enteredAccountAssertion.agent, "assertion");
   assert.equal(
     enteredAccountAssertion.description,
@@ -3329,11 +3338,12 @@ test("VCB-164: Chrome target acquires input focus with OCR before account entry"
   assert.deepEqual(
     generated.plan.steps
       .filter((step) => step.step_id.includes("browserM365SignIn"))
-      .slice(0, 6),
+      .slice(0, 7),
     [
       pageAssertion,
       focusAccount,
       accountAssertion,
+      selectAccount,
       accountEntry,
       enteredAccountAssertion,
       accountSubmit,
@@ -3487,8 +3497,8 @@ test("VCB-227: Regular DA sends only after identifying the agent chat and verify
     ],
   );
   const [, ready, focus, focused, type, draft, send, result] = tail;
-  for (const step of [ready, focused, draft]) {
-    assert.ok(step.description.includes("${{var:app_name}}"));
+  for (const step of [ready, focused, draft, result]) {
+    assert.ok(step.description.includes("${{var:app_name}}dev"));
     assert.equal(step.continue_on_error, "false");
   }
   assert.ok(focus.tags.includes("ocr:true"));
@@ -4907,6 +4917,7 @@ test("VCB-224: verify the project environment on disk instead of reading a termi
   assert.equal(step.agent, "script");
   assert.equal(step.tool, "python");
   assert.equal(step.continue_on_error, "false");
+  assert.equal(step.parameters.show_script, true);
   assert.deepEqual(step.parameters.args, [
     "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
     "AGENT_SCOPE",
@@ -5927,18 +5938,12 @@ test("VCB-165: M365 login clicks resolve live targets and guard credential entry
     [
       "da-no-action.yml",
       "signInM365",
-      [
-        ["focusAccount", { button: "left", x: 369, y: 350 }],
-        ["next", { button: "left", x: 629, y: 484 }],
-      ],
+      [["focusAccount", { button: "left", x: 369, y: 350 }]],
     ],
     [
       "weather-agent.yml",
       "signInM365FromPicker",
-      [
-        ["useAnotherAccount", { button: "left", x: 447, y: 487 }],
-        ["next", { button: "left", x: 655, y: 505 }],
-      ],
+      [["useAnotherAccount", { button: "left", x: 447, y: 487 }]],
     ],
   ]) {
     const result = await compileFixture(fileName, (sourceText) => sourceText);
@@ -5959,18 +5964,42 @@ test("VCB-165: M365 login clicks resolve live targets and guard credential entry
       assert.match(guard.description, /Microsoft.*(Sign in|Pick an account)/);
       assert.deepEqual(click.depends_on, [guard.step_id]);
     }
+    const nextIndex = steps.findIndex((step) =>
+      step.step_id.startsWith(`step_${component}_next_`),
+    );
+    assert.equal(nextIndex >= 0, true, `${component}: next`);
+    const next = steps[nextIndex];
+    const enteredGuard = steps[nextIndex - 1];
+    assert.equal(next.tool, "key_press");
+    assert.deepEqual(next.parameters, { key: "enter" });
+    assert.deepEqual(next.preconditions, []);
+    assert.equal(next.tags.includes("ocr:true"), false, next.step_id);
+    assert.equal(enteredGuard.agent, "assertion");
+    assert.deepEqual(next.depends_on, [enteredGuard.step_id]);
+
     for (const action of ["typeAccount", "typePassword"]) {
       const entryIndex = steps.findIndex((step) =>
         step.step_id.startsWith(`step_${component}_${action}_`),
       );
       assert.equal(entryIndex >= 0, true, `${component}: ${action}`);
       const entry = steps[entryIndex];
-      const guard = steps[entryIndex - 1];
       assert.equal(entry.tool, "type_text");
       assert.deepEqual(entry.preconditions, []);
-      assert.equal(guard.agent, "assertion");
-      assert.match(guard.description, /input.*focused/);
-      assert.deepEqual(entry.depends_on, [guard.step_id]);
+      if (action === "typeAccount") {
+        const select = steps[entryIndex - 1];
+        const guard = steps[entryIndex - 2];
+        assert.equal(select.tool, "keyboard_shortcut");
+        assert.deepEqual(select.parameters, { keys: "ctrl+a" });
+        assert.equal(guard.agent, "assertion");
+        assert.match(guard.description, /input.*focused/);
+        assert.deepEqual(select.depends_on, [guard.step_id]);
+        assert.deepEqual(entry.depends_on, [select.step_id]);
+      } else {
+        const guard = steps[entryIndex - 1];
+        assert.equal(guard.agent, "assertion");
+        assert.match(guard.description, /input.*focused/);
+        assert.deepEqual(entry.depends_on, [guard.step_id]);
+      }
     }
   }
 });

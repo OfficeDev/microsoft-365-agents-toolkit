@@ -15,7 +15,8 @@
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "{{text:variableName}}",
           "{{text:variableValue}}"
-        ]
+        ],
+        "show_script": true
       },
       "description": "Set {{text:variableName}} in the dev project environment and verify the saved entry.",
       "content_refs": [],

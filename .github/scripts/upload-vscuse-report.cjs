@@ -21,10 +21,13 @@ const contentTypes = {
   ".zip": "application/zip",
 };
 
+const retryableStatusCodes = new Set([429, 500, 502, 503, 504]);
+const defaultRetryDelaysMs = [2_000, 5_000];
+
 async function uploadReport(
   reportPath,
   guid,
-  { key, endpoint = apimUploadEndpoint },
+  { key, endpoint = apimUploadEndpoint, retryDelaysMs = defaultRetryDelaysMs },
 ) {
   if (!key?.trim()) {
     throw new Error("VSCUSE_REPORT_APIM_KEY is not set.");
@@ -60,30 +63,49 @@ async function uploadReport(
   }
   for (const { localPath, blobPath, size } of files) {
     const encodedPath = blobPath.split("/").map(encodeURIComponent).join("/");
-    const body = size === 0 ? undefined : fs.createReadStream(localPath);
-    try {
-      const response = await fetch(`${endpoint}/${guid}/${encodedPath}`, {
-        method: "PUT",
-        headers: {
-          "Ocp-Apim-Subscription-Key": key,
-          "Content-Length": String(size),
-          "Content-Type":
-            contentTypes[path.extname(blobPath).toLowerCase()] ??
-            "application/octet-stream",
-        },
-        body,
-        duplex: "half",
-        redirect: "manual",
-        signal: AbortSignal.timeout(120_000),
-      });
-      await response.body?.cancel();
-      if (response.status !== 201) {
-        throw new Error(
+    for (let attempt = 0; attempt <= retryDelaysMs.length; attempt++) {
+      const body = size === 0 ? undefined : fs.createReadStream(localPath);
+      try {
+        const response = await fetch(`${endpoint}/${guid}/${encodedPath}`, {
+          method: "PUT",
+          headers: {
+            "Ocp-Apim-Subscription-Key": key,
+            "Content-Length": String(size),
+            "Content-Type":
+              contentTypes[path.extname(blobPath).toLowerCase()] ??
+              "application/octet-stream",
+          },
+          body,
+          duplex: "half",
+          redirect: "manual",
+          signal: AbortSignal.timeout(120_000),
+        });
+        await response.body?.cancel();
+        if (response.status === 201) {
+          break;
+        }
+        const error = new Error(
           `APIM report upload failed (HTTP ${response.status}): ${blobPath}`,
         );
+        if (
+          !retryableStatusCodes.has(response.status) ||
+          attempt === retryDelaysMs.length
+        ) {
+          throw error;
+        }
+      } catch (error) {
+        if (
+          error.message?.startsWith("APIM report upload failed (HTTP ") ||
+          attempt === retryDelaysMs.length
+        ) {
+          throw error;
+        }
+      } finally {
+        body?.destroy();
       }
-    } finally {
-      body?.destroy();
+      await new Promise((resolve) =>
+        setTimeout(resolve, retryDelaysMs[attempt]),
+      );
     }
   }
 }

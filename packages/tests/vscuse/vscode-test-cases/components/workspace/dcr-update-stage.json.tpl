@@ -11,6 +11,7 @@
       "tool": "python",
       "parameters": {
         "path": "components/workspace/run-dcr-update-stage.py",
+        "show_script": true,
         "args": [
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "{{text:scriptBase64}}"
