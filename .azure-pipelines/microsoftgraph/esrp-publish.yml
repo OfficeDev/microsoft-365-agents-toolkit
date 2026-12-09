@@ -16,9 +16,8 @@ pr: none
 
 parameters:
   # Tag of the GitHub Release holding the packed .tgz assets, produced by
-  # .github/workflows/cd.yml. Release assets are anonymous on this
-  # public repo, so no credential is involved — the same source the vsix and
-  # templates releases are consumed from today.
+  # .github/workflows/cd.yml. Release metadata uses GitHub App authentication;
+  # public release assets are downloaded without forwarding that token.
   # Empty on a tag-triggered run = derive the tag from Build.SourceBranchName.
   # Empty on a manual run = skip the publish stage.
   - name: githubReleaseTag
@@ -30,6 +29,10 @@ variables:
     value: 'OfficeDev/microsoft-365-agents-toolkit'
   - name: npmPackagesDir
     value: '$(Build.SourcesDirectory)/npm-packages'
+  - name: githubAppId
+    value: '1253626'
+  - name: githubAppInstallationId
+    value: '70006406'
 
 resources:
   repositories:
@@ -71,11 +74,66 @@ extends:
             steps:
               - checkout: none
 
-              # Release assets are public, so no credential is involved at all —
-              # the same source the vsix and templates releases are consumed from.
+              - task: AzureKeyVault@2
+                displayName: Fetch GitHub App private key
+                inputs:
+                  azureSubscription: 'ATK-GitHubApp-KeyVault-SC'
+                  KeyVaultName: 'KeyVaultForOneCert'
+                  SecretsFilter: 'ATK-GitHubAPP-PrivateKey'
+
               - pwsh: |
                   $ErrorActionPreference = 'Stop'
+                  if ($env:GITHUB_APP_ID -notmatch '^[0-9]+$' -or
+                      $env:GITHUB_APP_INSTALLATION_ID -notmatch '^[0-9]+$' -or
+                      [string]::IsNullOrWhiteSpace($env:GITHUB_APP_PRIVATE_KEY)) {
+                    throw "GitHub App ID, installation ID, and private key must be configured."
+                  }
+                  $rsa = [System.Security.Cryptography.RSA]::Create()
+                  try {
+                    $bytesRead = 0
+                    $rsa.ImportRSAPrivateKey([Convert]::FromBase64String($env:GITHUB_APP_PRIVATE_KEY), [ref]$bytesRead)
+                    function ConvertTo-Base64Url([byte[]]$Bytes) {
+                      [Convert]::ToBase64String($Bytes).TrimEnd('=') -replace '\+', '-' -replace '/', '_'
+                    }
+                    $now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+                    $header = ConvertTo-Base64Url ([Text.Encoding]::UTF8.GetBytes('{"alg":"RS256","typ":"JWT"}'))
+                    $payload = @{ iat = $now - 60; exp = $now + 540; iss = $env:GITHUB_APP_ID } | ConvertTo-Json -Compress
+                    $data = "$header.$(ConvertTo-Base64Url ([Text.Encoding]::UTF8.GetBytes($payload)))"
+                    $signature = $rsa.SignData([Text.Encoding]::UTF8.GetBytes($data), [System.Security.Cryptography.HashAlgorithmName]::SHA256, [System.Security.Cryptography.RSASignaturePadding]::Pkcs1)
+                    $jwt = "$data.$(ConvertTo-Base64Url $signature)"
+                    $body = @{ repositories = @('microsoft-365-agents-toolkit'); permissions = @{ contents = 'read' } } | ConvertTo-Json
+                    try {
+                      $response = Invoke-RestMethod -Method Post `
+                        -Uri "https://api.github.com/app/installations/$env:GITHUB_APP_INSTALLATION_ID/access_tokens" `
+                        -Headers @{ Authorization = "Bearer $jwt"; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' } `
+                        -Body $body -ContentType 'application/json' -TimeoutSec 30
+                    } catch {
+                      throw "Failed to obtain a GitHub App installation token. Check App configuration, permissions, and GitHub availability."
+                    }
+                    if ([string]::IsNullOrWhiteSpace($response.token)) {
+                      throw "GitHub returned an empty installation token."
+                    }
+                    Write-Host "##vso[task.setvariable variable=GH_TOKEN;issecret=true]$($response.token)"
+                  } finally {
+                    $rsa.Dispose()
+                  }
+                env:
+                  GITHUB_APP_ID: $(githubAppId)
+                  GITHUB_APP_INSTALLATION_ID: $(githubAppInstallationId)
+                  GITHUB_APP_PRIVATE_KEY: $(ATK-GitHubAPP-PrivateKey)
+                displayName: Generate GitHub App installation token
 
+              - pwsh: |
+                  $ErrorActionPreference = 'Stop'
+                  if ([string]::IsNullOrWhiteSpace($env:GH_TOKEN)) {
+                    throw "GitHub App installation token is required."
+                  }
+                  $headers = @{
+                    Authorization          = "Bearer $env:GH_TOKEN"
+                    Accept                 = 'application/vnd.github+json'
+                    'X-GitHub-Api-Version' = '2022-11-28'
+                    'User-Agent'           = 'atk-esrp-npm-publish'
+                  }
                   $tag = $env:GITHUB_RELEASE_TAG
                   if (-not $tag) {
                     # Read the triggering ref as data, not interpolated script.
@@ -85,28 +143,51 @@ extends:
                   if ($tag -notmatch '^npm-packages-[0-9]+-[0-9]+$') {
                     throw "Expected a release tag in the form npm-packages-<run-id>-<attempt>."
                   }
-                  # Use public asset URLs, not the rate-limited anonymous REST API.
-                  $downloadUrl = "https://github.com/$(githubRepo)/releases/download/$tag"
+                  $releaseUrl = "https://api.github.com/repos/$(githubRepo)/releases/tags/$([uri]::EscapeDataString($tag))"
                   $deadline = [DateTime]::UtcNow.AddMinutes(10)
                   do {
+                    $release = $null
+                    $retrySeconds = 15
                     try {
-                      $manifest = Invoke-RestMethod -Uri "$downloadUrl/npm-release-manifest.json" -TimeoutSec 30
-                      break
+                      $release = Invoke-RestMethod -Uri $releaseUrl -Headers $headers -TimeoutSec 30
                     } catch {
-                      if ($null -eq $_.Exception.Response -or [int]$_.Exception.Response.StatusCode -ne 404) { throw }
+                      $response = $_.Exception.Response
+                      if ($null -eq $response) { throw }
+                      $status = [int]$response.StatusCode
+                      $remaining = @($response.Headers | Where-Object Key -eq 'X-RateLimit-Remaining' | ForEach-Object Value)[0]
+                      $reset = @($response.Headers | Where-Object Key -eq 'X-RateLimit-Reset' | ForEach-Object Value)[0]
+                      $rateLimited = $status -eq 429 -or ($status -eq 403 -and
+                        ($remaining -eq '0' -or $null -ne $response.Headers.RetryAfter -or $_.ErrorDetails.Message -match 'rate limit'))
+                      if ($status -ne 404 -and -not $rateLimited -and $status -notin @(408, 500, 502, 503, 504)) { throw }
+                      if ($response.Headers.RetryAfter.Delta) {
+                        $retrySeconds = [Math]::Max($retrySeconds, $response.Headers.RetryAfter.Delta.TotalSeconds)
+                      } elseif ($response.Headers.RetryAfter.Date) {
+                        $retrySeconds = [Math]::Max($retrySeconds, ($response.Headers.RetryAfter.Date - [DateTimeOffset]::UtcNow).TotalSeconds)
+                      }
+                      $resetSeconds = 0L
+                      if ($rateLimited -and [long]::TryParse($reset, [ref]$resetSeconds)) {
+                        $retrySeconds = [Math]::Max($retrySeconds, $resetSeconds - [DateTimeOffset]::UtcNow.ToUnixTimeSeconds())
+                      }
+                      Write-Host "GitHub release query returned HTTP $status; retry delay is $retrySeconds seconds."
                     }
-                    if ([DateTime]::UtcNow -ge $deadline) {
+                    $marker = @($release.assets | Where-Object { $_.name -eq 'npm-release-manifest.json' })
+                    if ($marker.Count -eq 1) { break }
+                    if ([DateTime]::UtcNow.AddSeconds($retrySeconds) -ge $deadline) {
                       throw "Timed out waiting for the completed npm handoff manifest."
                     }
                     Write-Host "Waiting for GitHub to finish uploading the npm release."
-                    Start-Sleep -Seconds 15
+                    Start-Sleep -Seconds $retrySeconds
                   } while ($true)
 
+                  $manifest = Invoke-RestMethod -Uri $marker[0].browser_download_url -TimeoutSec 30
                   if ($manifest.schemaVersion -ne 1 -or $manifest.tag -cne $tag -or @($manifest.packages).Count -eq 0) {
                     throw "Invalid npm handoff manifest."
                   }
+                  $assets = @($release.assets | Where-Object { $_.name -like '*.tgz' })
+                  if ($assets.Count -ne @($manifest.packages).Count) {
+                    throw "Release assets do not match the completed npm handoff."
+                  }
 
-                  # The completion manifest defines the exact set handed to ESRP.
                   New-Item -ItemType Directory -Path '$(npmPackagesDir)' -ErrorAction Stop | Out-Null
                   $seen = @{}
                   foreach ($entry in $manifest.packages) {
@@ -116,8 +197,12 @@ extends:
                       throw "Invalid or duplicate package entry in npm handoff manifest."
                     }
                     $seen[$entry.name] = $true
+                    $asset = @($assets | Where-Object { $_.name -ceq $entry.name })
+                    if ($asset.Count -ne 1 -or $asset[0].size -ne $entry.size) {
+                      throw "Missing or unexpected release asset: $($entry.name)."
+                    }
                     $dest = Join-Path '$(npmPackagesDir)' $entry.name
-                    Invoke-WebRequest -Uri "$downloadUrl/$($entry.name)" -OutFile $dest -TimeoutSec 120
+                    Invoke-WebRequest -Uri $asset[0].browser_download_url -OutFile $dest -TimeoutSec 120
                     if ((Get-Item $dest).Length -ne $entry.size -or
                         (Get-FileHash $dest -Algorithm SHA256).Hash -ine $entry.sha256) {
                       throw "Downloaded package does not match manifest: $($entry.name)."
@@ -125,6 +210,7 @@ extends:
                   }
                 env:
                   GITHUB_RELEASE_TAG: ${{ parameters.githubReleaseTag }}
+                  GH_TOKEN: $(GH_TOKEN)
                 displayName: Download .tgz release assets
 
               - pwsh: |
