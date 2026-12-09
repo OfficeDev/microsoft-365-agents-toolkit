@@ -659,6 +659,56 @@ describe("NodeJS Installer", () => {
       }
     });
 
+    it.each([
+      { failure: new Error("corrupt archive"), withUI: true },
+      { failure: "disk error", withUI: false },
+    ])(
+      "returns an installation error when extraction fails (withUI: $withUI)",
+      async ({ failure, withUI }) => {
+        const mirror: NodeDownloadMirror = {
+          ...NodejsMirrors[0],
+          version: "v22.14.0",
+          packageUrl: "https://nodejs.org/dist/v22.14.0/node-v22.14.0-linux-x64.tar.gz",
+        };
+        const ui = new MockedUserInteraction();
+        const progressBar = ui.createProgressBar("test", 5);
+        const end = vi.spyOn(progressBar, "end");
+        vi.spyOn(ui, "createProgressBar").mockReturnValue(progressBar);
+        const logProvider = new MockedLogProvider();
+        const info = vi.spyOn(logProvider, "info");
+        vi.spyOn(nodejsInstaller, "getNameAndExt").mockReturnValue({
+          name: "linux-x64",
+          ext: ".tar.gz",
+        });
+        vi.spyOn(nodejsInstaller, "getBestMirror").mockResolvedValue(mirror);
+        vi.spyOn(nodejsInstaller, "fetchBinary").mockResolvedValue(ok(Buffer.from("test buffer")));
+        vi.spyOn(nodejsInstaller, "extractTar").mockRejectedValue(failure);
+
+        const result = await nodejsInstaller.ensureNodeJS(
+          { ...context, ui: withUI ? ui : undefined, logProvider },
+          false,
+          false
+        );
+
+        assert.isTrue(result.isErr());
+        if (result.isErr()) {
+          assert.instanceOf(result.error, InstallNodeJSError);
+          assert.include(
+            result.error.message,
+            failure instanceof Error ? failure.message : failure
+          );
+        }
+        if (withUI) {
+          expect(end).toHaveBeenCalledExactlyOnceWith(false);
+        } else {
+          expect(end).not.toHaveBeenCalled();
+        }
+        expect(info).toHaveBeenLastCalledWith(
+          getLocalizedString("action.devTool.nodeInstaller.Progress5")
+        );
+      }
+    );
+
     it("waits for tar extraction before reporting installation success", async () => {
       const mirror: NodeDownloadMirror = {
         ...NodejsMirrors[0],

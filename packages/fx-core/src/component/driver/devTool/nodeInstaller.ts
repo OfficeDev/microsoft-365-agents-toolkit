@@ -377,7 +377,12 @@ export class NodejsInstaller {
     progressText = getLocalizedString("action.devTool.nodeInstaller.Progress5");
     context.logProvider?.info(progressText);
     progressBar?.next(progressText);
-    await nodejsInstaller.extractPackage(binary, bestMirror.packageUrl, downloadDir);
+    try {
+      await nodejsInstaller.extractPackage(binary, bestMirror.packageUrl, downloadDir);
+    } catch (error: unknown) {
+      await progressBar?.end(false);
+      return err(new InstallNodeJSError(error instanceof Error ? error.message : String(error)));
+    }
     const t3 = Date.now();
     const targetNodeJSPath = path.join(downloadDir, `node-${bestMirror.version}-${name}`);
     context.logProvider?.info(
