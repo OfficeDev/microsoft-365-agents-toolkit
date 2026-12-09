@@ -5,7 +5,7 @@
   "types": "build/index.d.ts",
   "license": "MIT",
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": ">=22.12.0"
   },
   "repository": {
     "type": "git",
@@ -99,7 +99,7 @@
     "shell-quote": "^1.8.1",
     "strip-bom": "^4.0.0",
     "swagger2openapi": "^7.0.8",
-    "tar": "^7.4.3",
+    "tar": "^8.0.5",
     "tmp": "^0.2.5",
     "typedi": "^0.10.0",
     "uuid": "^11.1.1",

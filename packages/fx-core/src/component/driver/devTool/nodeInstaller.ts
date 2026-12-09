@@ -12,7 +12,6 @@ import { NodeChecker } from "../../deps-checker/internal/nodeChecker";
 import { WrapDriverContext } from "../util/wrapUtil";
 import { httpClient } from "./httpClient";
 import { getLocalizedString } from "../../../common/localizeUtils";
-import stream from "stream";
 import * as Handlebars from "handlebars";
 
 export const ComponentName = "NodeInstaller";
@@ -230,23 +229,17 @@ export class NodejsInstaller {
     zip.extractAllTo(targetDir, true);
   }
 
-  extractTar(buffer: Buffer, fileName: string, targetDir: string): void {
-    if (fileName.endsWith(".tar.gz")) {
-      const bufferStream = new stream.PassThrough();
-      bufferStream.end(buffer);
-      bufferStream.pipe(extract({ cwd: targetDir }));
-    } else if (fileName.endsWith(".tar.xz")) {
-      const bufferStream = new stream.PassThrough();
-      bufferStream.end(buffer);
-      bufferStream.pipe(extract({ cwd: targetDir }));
+  async extractTar(buffer: Buffer, fileName: string, targetDir: string): Promise<void> {
+    if (fileName.endsWith(".tar.gz") || fileName.endsWith(".tar.xz")) {
+      await extract({ input: buffer, cwd: targetDir });
     }
   }
 
-  extractPackage(buffer: Buffer, fileName: string, targetDir: string): void {
+  async extractPackage(buffer: Buffer, fileName: string, targetDir: string): Promise<void> {
     if (fileName.endsWith(".zip")) {
       this.extractZip(buffer, targetDir);
     } else if (fileName.endsWith(".tar.gz") || fileName.endsWith(".tar.xz")) {
-      this.extractTar(buffer, fileName, targetDir);
+      await this.extractTar(buffer, fileName, targetDir);
     }
   }
 
@@ -384,7 +377,12 @@ export class NodejsInstaller {
     progressText = getLocalizedString("action.devTool.nodeInstaller.Progress5");
     context.logProvider?.info(progressText);
     progressBar?.next(progressText);
-    nodejsInstaller.extractPackage(binary, bestMirror.packageUrl, downloadDir);
+    try {
+      await nodejsInstaller.extractPackage(binary, bestMirror.packageUrl, downloadDir);
+    } catch (error: unknown) {
+      await progressBar?.end(false);
+      return err(new InstallNodeJSError(error instanceof Error ? error.message : String(error)));
+    }
     const t3 = Date.now();
     const targetNodeJSPath = path.join(downloadDir, `node-${bestMirror.version}-${name}`);
     context.logProvider?.info(

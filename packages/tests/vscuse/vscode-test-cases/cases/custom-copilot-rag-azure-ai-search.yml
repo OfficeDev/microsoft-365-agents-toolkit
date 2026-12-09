@@ -120,19 +120,18 @@ cases:
   - id: feature-local-debug-ai-search-without-openai-keys
     scenarioId: SCN-CREATE-RAG-AZURE-SEARCH-04
     workItemIds: [31256782, 33502084]
+    plainOpenAIEnvironment: true
     steps:
       [
         scaffold-rag-search-py-openai-deferred,
         check-rag-search-py-deferred,
         check-rag-search-py-openai-deferred-config,
         fill-azure-search-endpoint,
-        use-gpt-4o-mini-py,
         create-python-environment-verified,
-        redirect-openai-base-url,
         login-m365,
-        f5-teams-local-with-openai-key,
+        f5-teams-local-with-invalid-openai-key,
         open-app,
-        check-rag-search-chat,
+        check-rag-search-invalid-openai-key,
       ]
 
   - id: rag-azure-ai-search-ts-azure-openai-remote-teams
@@ -891,13 +890,13 @@ steps:
         azureOpenAIEmbeddingDeploymentName: "${{env:AZURE_OPENAI_EMBEDDING_DEPLOYMENT_NAME}}"
         azureSearchKey: "${{secret:AZURE_SEARCH_KEY}}"
 
-  f5-teams-local-with-openai-key:
+  f5-teams-local-with-invalid-openai-key:
     type: target
     with:
       profile: "Debug in Teams (Chrome)"
       profileSelection: first
       runtimeInputs:
-        openAIKey: "${{secret:AZURE_OPENAI_API_KEY}}"
+        openAIKey: { literal: fake }
         azureSearchKey: "${{secret:AZURE_SEARCH_KEY}}"
 
   f5-teams-remote-node:
@@ -943,6 +942,18 @@ steps:
         expect:
           replied: true
           notContains: ["error"]
+
+  check-rag-search-invalid-openai-key:
+    type: checks
+    with:
+      - type: chat
+        entryState: initial-conversation
+        send: What is the Contoso Electronics PerksPlus program?
+      - type: terminal
+        requestOutput: "Existing messages before sending to prompt: 0 messages"
+        expect:
+          contains:
+            - "Error code: 401 - {'error': {'message': 'Incorrect API key provided"
 
   check-rag-search-playground-chat:
     type: checks

@@ -303,7 +303,7 @@ test("VCB-191: stale account-policy reads are bounded and unrelated changes fail
   assert.equal(invalidReads, 1);
 });
 
-test("VCB-196: extended policy lag requires three stable reads within a bounded budget", async (context) => {
+test("VCB-196: three matching reads at the end of the propagation window pass verification", async (context) => {
   const run = runtime();
   const f = await fixture(context);
   await run("baseline", f.project, f.options);
@@ -317,17 +317,17 @@ test("VCB-196: extended policy lag requires three stable reads within a bounded 
     },
     readSnapshot: async () => {
       reads++;
-      return reads <= 60
+      return reads <= 87
         ? f.state()
         : { ...f.state(), supportedAccountTypes: "Enterprise, Consumer" };
     },
   });
-  assert.equal(reads, 63);
-  assert.equal(waits.length, 62);
+  assert.equal(reads, 90);
+  assert.equal(waits.length, 89);
   assert.ok(waits.every((ms) => ms === 2000));
 });
 
-test("VCB-196: permanently stale policy exhausts exactly ninety reads and creates no checkpoint", async (context) => {
+test("VCB-196: permanently stale policy exhausts ninety reads and creates no checkpoint", async (context) => {
   const run = runtime();
   const f = await fixture(context);
   await run("baseline", f.project, f.options);
