@@ -5,7 +5,8 @@ import { ConfigFolderName, err, ok } from "@microsoft/teamsfx-api";
 import fs from "fs-extra";
 import os from "os";
 import path from "path";
-import stream, { Readable } from "stream";
+import { Readable } from "stream";
+import { create } from "tar";
 import { getLocalizedString } from "../../../../src/common/localizeUtils";
 import { NodeChecker } from "../../../../src/component/deps-checker/internal/nodeChecker";
 import * as httpClientDeps from "../../../../src/component/driver/devTool/httpClient";
@@ -18,7 +19,7 @@ import {
 import { UserCancelError } from "../../../../src/error";
 import { InstallNodeJSError } from "../../../../src/error/depCheck";
 import { MockedLogProvider, MockedUserInteraction } from "../../../plugins/solution/util";
-import { assert, vi } from "vitest";
+import { assert, expect, vi } from "vitest";
 
 describe("NodeJS Installer", () => {
   const sandbox = vi;
@@ -471,18 +472,55 @@ describe("NodeJS Installer", () => {
       } as any);
       nodejsInstaller.extractZip(Buffer.from(""), "/path/to/dest");
     });
-    it("extractTar", async () => {
-      vi.spyOn(stream.PassThrough.prototype, "end").mockReturnValue({} as any);
-      vi.spyOn(stream.PassThrough.prototype, "pipe").mockReturnValue({} as any);
-      nodejsInstaller.extractTar(Buffer.from(""), "test.tar.gz", "/path/to/dest");
-      nodejsInstaller.extractTar(Buffer.from(""), "test.tar.xz", "/path/to/dest");
+    it("does not extract unsupported archive extensions", async () => {
+      const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "atk-node-tar-"));
+      try {
+        const buffer = Buffer.from("invalid archive");
+        await nodejsInstaller.extractTar(buffer, "node.7z", tempDir);
+        await nodejsInstaller.extractPackage(buffer, "node.7z", tempDir);
+        assert.deepEqual(await fs.readdir(tempDir), []);
+      } finally {
+        await fs.remove(tempDir);
+      }
+    });
+    it("propagates tar extraction errors", async () => {
+      const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "atk-node-tar-"));
+      try {
+        for (const fileName of ["test.tar.gz", "test.tar.xz"]) {
+          await expect(
+            nodejsInstaller.extractTar(Buffer.from("invalid archive"), fileName, tempDir)
+          ).rejects.toThrow();
+        }
+      } finally {
+        await fs.remove(tempDir);
+      }
+    });
+    it("extracts a gzip archive with the installed tar dependency", async () => {
+      const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "atk-node-tar-"));
+      try {
+        const sourceDir = path.join(tempDir, "source");
+        const targetDir = path.join(tempDir, "target");
+        const archivePath = path.join(tempDir, "node.tar.gz");
+        const relativePath = path.join("node", "bin", "node");
+        await fs.outputFile(path.join(sourceDir, relativePath), "node executable");
+        await fs.ensureDir(targetDir);
+        await create({ cwd: sourceDir, file: archivePath, gzip: true }, ["node"]);
+        const buffer = await fs.readFile(archivePath);
+        await nodejsInstaller.extractPackage(buffer, "node.tar.gz", targetDir);
+        assert.equal(
+          await fs.readFile(path.join(targetDir, relativePath), "utf8"),
+          "node executable"
+        );
+      } finally {
+        await fs.remove(tempDir);
+      }
     });
     it("extractPackage", async () => {
       vi.spyOn(nodejsInstaller, "extractZip").mockReturnValue();
-      vi.spyOn(nodejsInstaller, "extractTar").mockReturnValue();
-      nodejsInstaller.extractPackage(Buffer.from(""), "test.tar.gz", "/path/to/dest");
-      nodejsInstaller.extractPackage(Buffer.from(""), "test.tar.xz", "/path/to/dest");
-      nodejsInstaller.extractPackage(Buffer.from(""), "test.zip", "/path/to/dest");
+      vi.spyOn(nodejsInstaller, "extractTar").mockResolvedValue();
+      await nodejsInstaller.extractPackage(Buffer.from(""), "test.tar.gz", "/path/to/dest");
+      await nodejsInstaller.extractPackage(Buffer.from(""), "test.tar.xz", "/path/to/dest");
+      await nodejsInstaller.extractPackage(Buffer.from(""), "test.zip", "/path/to/dest");
     });
   });
 
@@ -610,7 +648,7 @@ describe("NodeJS Installer", () => {
       vi.spyOn(nodejsInstaller, "getBestMirror").mockResolvedValue(NpmMirror);
       vi.spyOn(context.ui, "confirm").mockResolvedValue(ok({ type: "success", result: true }));
       vi.spyOn(nodejsInstaller, "fetchBinary").mockResolvedValue(ok(Buffer.from("test buffer")));
-      vi.spyOn(nodejsInstaller, "extractPackage").mockReturnValue();
+      vi.spyOn(nodejsInstaller, "extractPackage").mockResolvedValue();
       const downloadDir = path.join(os.homedir(), `.${ConfigFolderName}`, "bin", "nodejs");
       const targetDir = path.join(downloadDir, "node-v22.14.0-win-x64");
       const res = await nodejsInstaller.ensureNodeJS(context, true, true);
@@ -618,6 +656,101 @@ describe("NodeJS Installer", () => {
       if (res.isOk()) {
         assert.equal(res.value.status, "installed");
         assert.equal(res.value.installPath, targetDir);
+      }
+    });
+
+    it.each([
+      { failure: new Error("corrupt archive"), withUI: true },
+      { failure: "disk error", withUI: false },
+    ])(
+      "returns an installation error when extraction fails (withUI: $withUI)",
+      async ({ failure, withUI }) => {
+        const mirror: NodeDownloadMirror = {
+          ...NodejsMirrors[0],
+          version: "v22.14.0",
+          packageUrl: "https://nodejs.org/dist/v22.14.0/node-v22.14.0-linux-x64.tar.gz",
+        };
+        const ui = new MockedUserInteraction();
+        const progressBar = ui.createProgressBar("test", 5);
+        const end = vi.spyOn(progressBar, "end");
+        vi.spyOn(ui, "createProgressBar").mockReturnValue(progressBar);
+        const logProvider = new MockedLogProvider();
+        const info = vi.spyOn(logProvider, "info");
+        vi.spyOn(nodejsInstaller, "getNameAndExt").mockReturnValue({
+          name: "linux-x64",
+          ext: ".tar.gz",
+        });
+        vi.spyOn(nodejsInstaller, "getBestMirror").mockResolvedValue(mirror);
+        vi.spyOn(nodejsInstaller, "fetchBinary").mockResolvedValue(ok(Buffer.from("test buffer")));
+        vi.spyOn(nodejsInstaller, "extractTar").mockRejectedValue(failure);
+
+        const result = await nodejsInstaller.ensureNodeJS(
+          { ...context, ui: withUI ? ui : undefined, logProvider },
+          false,
+          false
+        );
+
+        assert.isTrue(result.isErr());
+        if (result.isErr()) {
+          assert.instanceOf(result.error, InstallNodeJSError);
+          assert.include(
+            result.error.message,
+            failure instanceof Error ? failure.message : failure
+          );
+        }
+        if (withUI) {
+          expect(end).toHaveBeenCalledExactlyOnceWith(false);
+        } else {
+          expect(end).not.toHaveBeenCalled();
+        }
+        expect(info).toHaveBeenLastCalledWith(
+          getLocalizedString("action.devTool.nodeInstaller.Progress5")
+        );
+      }
+    );
+
+    it("waits for tar extraction before reporting installation success", async () => {
+      const mirror: NodeDownloadMirror = {
+        ...NodejsMirrors[0],
+        version: "v22.14.0",
+        packageUrl: "https://nodejs.org/dist/v22.14.0/node-v22.14.0-linux-x64.tar.gz",
+      };
+      vi.spyOn(nodejsInstaller, "getNameAndExt").mockReturnValue({
+        name: "linux-x64",
+        ext: ".tar.gz",
+      });
+      vi.spyOn(nodejsInstaller, "getBestMirror").mockResolvedValue(mirror);
+      vi.spyOn(context.ui, "confirm").mockResolvedValue(ok({ type: "success", result: true }));
+      vi.spyOn(nodejsInstaller, "fetchBinary").mockResolvedValue(ok(Buffer.from("test buffer")));
+
+      let finishExtraction!: () => void;
+      const extraction = new Promise<void>((resolve) => {
+        finishExtraction = resolve;
+      });
+      const extractionStarted = new Promise<void>((resolve) => {
+        vi.spyOn(nodejsInstaller, "extractTar").mockImplementation(() => {
+          resolve();
+          return extraction;
+        });
+      });
+      let installationSettled = false;
+      const installation = nodejsInstaller.ensureNodeJS(context, false, false).finally(() => {
+        installationSettled = true;
+      });
+
+      try {
+        await extractionStarted;
+        await new Promise<void>((resolve) => setImmediate(resolve));
+        assert.isFalse(installationSettled);
+      } finally {
+        finishExtraction();
+        await installation;
+      }
+
+      const result = await installation;
+      assert.isTrue(result.isOk());
+      if (result.isOk()) {
+        assert.equal(result.value.status, "installed");
       }
     });
 
@@ -636,7 +769,7 @@ describe("NodeJS Installer", () => {
       vi.spyOn(nodejsInstaller, "getBestMirror").mockResolvedValue(NpmMirror);
       vi.spyOn(context.ui, "confirm").mockResolvedValue(ok({ type: "success", result: true }));
       vi.spyOn(nodejsInstaller, "fetchBinary").mockResolvedValue(ok(Buffer.from("test buffer")));
-      vi.spyOn(nodejsInstaller, "extractPackage").mockReturnValue();
+      vi.spyOn(nodejsInstaller, "extractPackage").mockResolvedValue();
       const downloadDir = path.join(os.homedir(), `.${ConfigFolderName}`, "bin", "nodejs");
       const targetDir = path.join(downloadDir, "node-v22.14.0-win-x64");
       const res = await nodejsInstaller.ensureNodeJS(context, true, true);

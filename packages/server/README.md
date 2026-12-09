@@ -4,7 +4,7 @@ TeamsFx Server is a server which depends on JSON-RPC protocol and will be used b
 
 ## Requirements
 
-Requires Node.js 20.19.0 or later in the 20.x series, or Node.js 22.12.0 or later, matching the core engine's runtime requirements.
+Requires Node.js 22.12.0 or later.
 
 ## Extensibility Model
 
