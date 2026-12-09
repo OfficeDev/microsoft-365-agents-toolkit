@@ -118,6 +118,9 @@ test("AzDO creates a scoped installation token using a signed GitHub App JWT", (
   assert.ok(ado.includes("azureSubscription: 'ATK-GitHubApp-KeyVault-SC'"));
   assert.ok(ado.includes("KeyVaultName: 'KeyVaultForOneCert'"));
   assert.ok(ado.includes("SecretsFilter: 'ATK-GitHubAPP-PrivateKey'"));
+  assert.ok(ado.includes("GITHUB_APP_ID: $(githubAppId)"));
+  assert.ok(ado.includes("GITHUB_APP_INSTALLATION_ID: $(githubAppInstallationId)"));
+  assert.doesNotMatch(ado, /- name: githubApp(?:Id|InstallationId)\b/);
   const mocks = `
 function Invoke-RestMethod {
   param($Method, $Uri, $Headers, $Body, $ContentType, $TimeoutSec)
@@ -174,7 +177,7 @@ function Invoke-RestMethod {
   }
 });
 
-test("AzDO authenticates release queries, retries transient failures, and validates the complete asset set", (t) => {
+test("AzDO authenticates release queries and preserves handoff validation and error handling", (t) => {
   const dir = scratch(t);
   const mocks = `
 $ErrorActionPreference = 'Stop'
@@ -183,10 +186,7 @@ $script:sleeps = 0
 function Start-Sleep {
   param($Seconds)
   $script:sleeps++
-  if ($env:TEST_CASE -in @('rate403', 'rate429') -and $Seconds -lt 120) {
-    throw 'Ignored Retry-After'
-  }
-  if ($env:TEST_CASE -eq 'reset' -and $Seconds -lt 80) { throw 'Ignored rate limit reset' }
+  if ($Seconds -ne 15) { throw 'Changed the original polling interval' }
 }
 function Invoke-RestMethod {
   param($Uri, $Headers, $TimeoutSec)
@@ -199,20 +199,18 @@ function Invoke-RestMethod {
     throw 'Release query was not authenticated correctly'
   }
   $script:polls++
-  if (($script:polls -eq 1 -and $env:TEST_CASE -in @('notfound', 'rate403', 'rate429', 'reset', 'server', 'long-reset')) -or
+  if (($script:polls -eq 1 -and $env:TEST_CASE -in @('notfound', 'rate403', 'rate429', 'server')) -or
       $env:TEST_CASE -in @('timeout', 'forbidden', 'unauthorized')) {
     $status = switch ($env:TEST_CASE) {
-      'forbidden' { 403 }; 'unauthorized' { 401 }; 'rate403' { 403 }; 'reset' { 403 }
-      'long-reset' { 403 }; 'rate429' { 429 }; 'server' { 503 }; default { 404 }
+      'forbidden' { 403 }; 'unauthorized' { 401 }; 'rate403' { 403 }
+      'rate429' { 429 }; 'server' { 503 }; default { 404 }
     }
     $response = [System.Net.Http.HttpResponseMessage]::new($status)
     if ($env:TEST_CASE -in @('rate403', 'rate429')) {
       $response.Headers.TryAddWithoutValidation('Retry-After', '120') | Out-Null
     }
-    if ($env:TEST_CASE -in @('reset', 'long-reset')) {
+    if ($env:TEST_CASE -eq 'rate403') {
       $response.Headers.TryAddWithoutValidation('X-RateLimit-Remaining', '0') | Out-Null
-      $delay = if ($env:TEST_CASE -eq 'long-reset') { 3600 } else { 90 }
-      $response.Headers.TryAddWithoutValidation('X-RateLimit-Reset', [string]([DateTimeOffset]::UtcNow.ToUnixTimeSeconds() + $delay)) | Out-Null
     }
     throw [Microsoft.PowerShell.Commands.HttpResponseException]::new('HTTP failure', $response)
   }
@@ -239,7 +237,7 @@ function Invoke-WebRequest {
   for (const scenario of [
     "valid", "triggered", "hash", "size", "missing", "duplicate", "unsafe",
     "filename", "schema", "tag", "empty", "zero", "download", "timeout", "forbidden", "unauthorized",
-    "extra", "asset-size", "notfound", "rate403", "rate429", "reset", "long-reset", "server", "missing-token",
+    "extra", "asset-size", "notfound", "rate403", "rate429", "server", "missing-token",
   ]) {
     const out = path.join(dir, scenario);
     const entry = { name: scenario === "missing" ? "b.tgz" : scenario === "filename" ? "../a.tgz" : "a.tgz",
@@ -263,13 +261,15 @@ function Invoke-WebRequest {
       GH_TOKEN: scenario === "missing-token" ? "" : "test-token",
       TEST_MANIFEST: file, TEST_CASE: scenario,
     }, dir);
-    const valid = ["valid", "triggered", "notfound", "rate403", "rate429", "reset", "server"].includes(scenario);
+    const valid = ["valid", "triggered", "notfound"].includes(scenario);
     assert.equal(result.status, valid ? 0 : 1, result.stdout + result.stderr);
     if (scenario === "unsafe") assert.ok(!fs.existsSync(out));
     if (valid) assert.equal(fs.readFileSync(path.join(out, "a.tgz"), "utf8"), "package");
     if (scenario === "hash" || scenario === "size") assert.match(result.stderr, /Downloaded package does not match manifest/);
-    if (scenario === "timeout" || scenario === "long-reset") assert.match(result.stderr, /Timed out waiting/);
-    if (scenario === "forbidden" || scenario === "unauthorized") assert.match(result.stderr, /HTTP failure/);
+    if (scenario === "timeout") assert.match(result.stderr, /Timed out waiting/);
+    if (["forbidden", "unauthorized", "rate403", "rate429", "server"].includes(scenario)) {
+      assert.match(result.stderr, /HTTP failure/);
+    }
     if (scenario === "extra" || scenario === "duplicate") assert.match(result.stderr, /Release assets do not match/);
     if (scenario === "asset-size" || scenario === "missing") assert.match(result.stderr, /Missing or unexpected release asset/);
   }
