@@ -15,7 +15,7 @@ const lane = cd.split("      - name: Validate npm release lane\n")[1]
   .replace(/^          /gm, "");
 function powerShellStep(name) {
   const step = ado.split("              - pwsh: |\n").slice(1)
-    .find(block => block.includes(`displayName: ${name}\n`));
+    .find(block => block.includes(`displayName: "[ATK] ${name}"\n`));
   assert.ok(step, `Missing PowerShell step: ${name}`);
   return step.split("\n                env:")[0].replace(/^                  /gm, "");
 }
@@ -169,8 +169,14 @@ function Invoke-RestMethod {
     assert.ok(!result.stdout.includes(privateBytes));
     assert.ok(!result.stderr.includes(privateBytes));
     assert.ok(!result.stderr.includes("sensitive-request-value"));
+    const visibleOutput = result.stdout.split(/\r?\n/)
+      .filter(line => !line.startsWith("##vso[task.setvariable variable=GH_TOKEN;issecret=true]"))
+      .join("\n");
+    assert.ok(!visibleOutput.includes("test-installation-token"));
+    assert.doesNotMatch(visibleOutput, /eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/);
     if (scenario === "valid") {
       assert.match(result.stdout, /variable=GH_TOKEN;issecret=true]test-installation-token/);
+      assert.match(visibleOutput, /Installation token acquired/);
     } else {
       assert.ok(!result.stdout.includes("task.setvariable"));
     }
@@ -264,7 +270,14 @@ function Invoke-WebRequest {
     const valid = ["valid", "triggered", "notfound"].includes(scenario);
     assert.equal(result.status, valid ? 0 : 1, result.stdout + result.stderr);
     if (scenario === "unsafe") assert.ok(!fs.existsSync(out));
-    if (valid) assert.equal(fs.readFileSync(path.join(out, "a.tgz"), "utf8"), "package");
+    if (valid) {
+      assert.equal(fs.readFileSync(path.join(out, "a.tgz"), "utf8"), "package");
+      assert.match(result.stdout, /Downloading a.tgz \(7 bytes\)/);
+      assert.match(result.stdout, /Verified a.tgz: 7 bytes; SHA256=/);
+      assert.match(result.stdout, /Downloaded and verified all 1 npm package/);
+    } else {
+      assert.doesNotMatch(result.stdout, /Downloaded and verified all/);
+    }
     if (scenario === "hash" || scenario === "size") assert.match(result.stderr, /Downloaded package does not match manifest/);
     if (scenario === "timeout") assert.match(result.stderr, /Timed out waiting/);
     if (["forbidden", "unauthorized", "rate403", "rate429", "server"].includes(scenario)) {

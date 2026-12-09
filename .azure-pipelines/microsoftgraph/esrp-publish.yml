@@ -51,7 +51,7 @@ extends:
 
     stages:
       - stage: publish_npm
-        displayName: Publish npm packages through ESRP
+        displayName: "[ATK] Publish npm packages through ESRP"
         condition: >-
           or(
             ${{ ne(parameters.githubReleaseTag, '') }},
@@ -71,7 +71,7 @@ extends:
               - checkout: none
 
               - task: AzureKeyVault@2
-                displayName: Fetch GitHub App private key
+                displayName: "[ATK] Fetch GitHub App private key"
                 inputs:
                   azureSubscription: 'ATK-GitHubApp-KeyVault-SC'
                   KeyVaultName: 'KeyVaultForOneCert'
@@ -79,11 +79,13 @@ extends:
 
               - pwsh: |
                   $ErrorActionPreference = 'Stop'
+                  Write-Host "Checking GitHub App configuration and Key Vault secret availability."
                   if ($env:GITHUB_APP_ID -notmatch '^[0-9]+$' -or
                       $env:GITHUB_APP_INSTALLATION_ID -notmatch '^[0-9]+$' -or
                       [string]::IsNullOrWhiteSpace($env:GITHUB_APP_PRIVATE_KEY)) {
                     throw "GitHub App ID, installation ID, and private key must be configured."
                   }
+                  Write-Host "GitHub App configuration is present; preparing a short-lived JWT."
                   $rsa = [System.Security.Cryptography.RSA]::Create()
                   try {
                     $bytesRead = 0
@@ -98,6 +100,7 @@ extends:
                     $signature = $rsa.SignData([Text.Encoding]::UTF8.GetBytes($data), [System.Security.Cryptography.HashAlgorithmName]::SHA256, [System.Security.Cryptography.RSASignaturePadding]::Pkcs1)
                     $jwt = "$data.$(ConvertTo-Base64Url $signature)"
                     $body = @{ repositories = @('microsoft-365-agents-toolkit'); permissions = @{ contents = 'read' } } | ConvertTo-Json
+                    Write-Host "Requesting an installation token restricted to microsoft-365-agents-toolkit with contents:read permission."
                     try {
                       $response = Invoke-RestMethod -Method Post `
                         -Uri "https://api.github.com/app/installations/$env:GITHUB_APP_INSTALLATION_ID/access_tokens" `
@@ -110,6 +113,7 @@ extends:
                       throw "GitHub returned an empty installation token."
                     }
                     Write-Host "##vso[task.setvariable variable=GH_TOKEN;issecret=true]$($response.token)"
+                    Write-Host "Installation token acquired and registered as a secret pipeline variable."
                   } finally {
                     $rsa.Dispose()
                   }
@@ -117,7 +121,7 @@ extends:
                   GITHUB_APP_ID: $(ATK_GitHubAPP_ID)
                   GITHUB_APP_INSTALLATION_ID: $(ATK-GitHubAPP-InstallationId)
                   GITHUB_APP_PRIVATE_KEY: $(ATK-GitHubAPP-PrivateKey)
-                displayName: Generate GitHub App installation token
+                displayName: "[ATK] Generate GitHub App installation token"
 
               - pwsh: |
                   $ErrorActionPreference = 'Stop'
@@ -140,15 +144,19 @@ extends:
                   if ($tag -notmatch '^npm-packages-[0-9]+-[0-9]+$') {
                     throw "Expected a release tag in the form npm-packages-<run-id>-<attempt>."
                   }
+                  Write-Host "Download target: $(githubRepo), release '$tag'. Metadata queries use GitHub App authentication."
                   $relUrl = "https://api.github.com/repos/$(githubRepo)/releases/tags/$([uri]::EscapeDataString($tag))"
                   $deadline = [DateTime]::UtcNow.AddMinutes(10)
                   $marker = @()
                   do {
                     $release = $null
+                    Write-Host "Querying release metadata and checking for the completed handoff manifest."
                     try {
                       $release = Invoke-RestMethod -Uri $relUrl -Headers $headers -TimeoutSec 30
+                      Write-Host "Release metadata received: $(@($release.assets).Count) asset(s)."
                     } catch {
                       if ($null -eq $_.Exception.Response -or [int]$_.Exception.Response.StatusCode -ne 404) { throw }
+                      Write-Host "Release is not available yet (HTTP 404)."
                     }
                     $marker = @($release.assets | Where-Object { $_.name -eq 'npm-release-manifest.json' })
                     if ($marker.Count -eq 1) { break }
@@ -159,6 +167,7 @@ extends:
                     Start-Sleep -Seconds 15
                   } while ($true)
 
+                  Write-Host "Completion marker found; downloading npm-release-manifest.json."
                   $manifest = Invoke-RestMethod -Uri $marker[0].browser_download_url -TimeoutSec 30
                   if ($manifest.schemaVersion -ne 1 -or $manifest.tag -cne $tag -or @($manifest.packages).Count -eq 0) {
                     throw "Invalid npm handoff manifest."
@@ -167,7 +176,9 @@ extends:
                   if ($assets.Count -ne @($manifest.packages).Count) {
                     throw "Release assets do not match the completed npm handoff."
                   }
+                  Write-Host "Manifest schema and tag validated; $($assets.Count) package asset(s) match the manifest count."
 
+                  Write-Host "Preparing download directory: $(npmPackagesDir)"
                   New-Item -ItemType Directory -Path '$(npmPackagesDir)' -ErrorAction Stop | Out-Null
                   $seen = @{}
                   foreach ($entry in $manifest.packages) {
@@ -182,16 +193,20 @@ extends:
                       throw "Missing or unexpected release asset: $($entry.name)."
                     }
                     $dest = Join-Path '$(npmPackagesDir)' $entry.name
+                    Write-Host "Downloading $($entry.name) ($($entry.size) bytes)."
                     Invoke-WebRequest -Uri $asset[0].browser_download_url -OutFile $dest -TimeoutSec 120
+                    Write-Host "Download complete; checking size and SHA256 for $($entry.name)."
                     if ((Get-Item $dest).Length -ne $entry.size -or
                         (Get-FileHash $dest -Algorithm SHA256).Hash -ine $entry.sha256) {
                       throw "Downloaded package does not match manifest: $($entry.name)."
                     }
+                    Write-Host "Verified $($entry.name): $($entry.size) bytes; SHA256=$($entry.sha256)."
                   }
+                  Write-Host "Downloaded and verified all $($seen.Count) npm package(s)."
                 env:
                   GITHUB_RELEASE_TAG: ${{ parameters.githubReleaseTag }}
                   GH_TOKEN: $(GH_TOKEN)
-                displayName: Download .tgz release assets
+                displayName: "[ATK] Download .tgz release assets"
 
               - pwsh: |
                   $ErrorActionPreference = 'Stop'
@@ -242,11 +257,11 @@ extends:
                     Write-Host ("  {0}@{1} -> {2} ({3:N0} bytes)" -f $package.name, $package.version, $tag, $archive.Length)
                   }
                   Write-Host "Validated $($tgz.Count) npm package(s) for ESRP."
-                displayName: Validate downloaded npm packages
+                displayName: "[ATK] Validate downloaded npm packages"
 
               # Temporarily disabled for download-only validation; restore before merging.
               # - task: EsrpRelease@12
-              #   displayName: Publish npm packages through ESRP
+              #   displayName: "[ATK] Publish npm packages through ESRP"
               #   inputs:
               #     connectedservicename: 'ATK ESRP Connection'
               #     # The service connection uses a federated credential to let the
