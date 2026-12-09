@@ -272,7 +272,7 @@ function Invoke-WebRequest {
     if (scenario === "unsafe") assert.ok(!fs.existsSync(out));
     if (valid) {
       assert.equal(fs.readFileSync(path.join(out, "a.tgz"), "utf8"), "package");
-      assert.match(result.stdout, /Downloading a.tgz \(7 bytes\)/);
+      assert.doesNotMatch(result.stdout, /Downloading a.tgz|Download complete; checking/);
       assert.match(result.stdout, /Verified a.tgz: 7 bytes; SHA256=/);
       assert.match(result.stdout, /Downloaded and verified all 1 npm package/);
     } else {

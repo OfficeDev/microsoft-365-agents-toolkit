@@ -51,7 +51,7 @@ extends:
 
     stages:
       - stage: publish_npm
-        displayName: "[ATK] Publish npm packages through ESRP"
+        displayName: Publish npm packages through ESRP
         condition: >-
           or(
             ${{ ne(parameters.githubReleaseTag, '') }},
@@ -113,7 +113,7 @@ extends:
                       throw "GitHub returned an empty installation token."
                     }
                     Write-Host "##vso[task.setvariable variable=GH_TOKEN;issecret=true]$($response.token)"
-                    Write-Host "Installation token acquired and registered as a secret pipeline variable."
+                    Write-Host "Installation token acquired."
                   } finally {
                     $rsa.Dispose()
                   }
@@ -193,9 +193,7 @@ extends:
                       throw "Missing or unexpected release asset: $($entry.name)."
                     }
                     $dest = Join-Path '$(npmPackagesDir)' $entry.name
-                    Write-Host "Downloading $($entry.name) ($($entry.size) bytes)."
                     Invoke-WebRequest -Uri $asset[0].browser_download_url -OutFile $dest -TimeoutSec 120
-                    Write-Host "Download complete; checking size and SHA256 for $($entry.name)."
                     if ((Get-Item $dest).Length -ne $entry.size -or
                         (Get-FileHash $dest -Algorithm SHA256).Hash -ine $entry.sha256) {
                       throw "Downloaded package does not match manifest: $($entry.name)."
