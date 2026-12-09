@@ -285,7 +285,7 @@ cases:
         scaffold-basic-cea-ts-openai,
         check-basic-cea-ts,
         use-gpt-4o-mini-ts,
-        configure-openai-local,
+        configure-openai-playground,
         f5-playground,
         open-app,
         check-basic-cea-chat,
@@ -299,7 +299,7 @@ cases:
         scaffold-basic-cea-js-openai,
         check-basic-cea-js,
         use-gpt-4o-mini-js,
-        configure-openai-local,
+        configure-openai-playground,
         f5-playground,
         open-app,
         check-basic-cea-chat,
@@ -434,7 +434,7 @@ steps:
       - type: file
         path: appPackage/manifest.json
         expect:
-          contains: ['"manifestVersion": "1.30"']
+          contains: ['"manifestVersion": "1.31"']
 
   scaffold-basic-cea-js-azure-openai:
     type: scaffold
@@ -576,7 +576,7 @@ steps:
       - type: file
         path: appPackage/manifest.json
         expect:
-          contains: ['"manifestVersion": "1.30"']
+          contains: ['"manifestVersion": "1.31"']
       # The Python scaffold writes no Node project.
       - type: file
         path: package.json
@@ -597,6 +597,11 @@ steps:
 
   configure-openai-local:
     type: localEnvironment
+    with:
+      OPENAI_BASE_URL: "${{env:AZURE_OPENAI_ENDPOINT}}/openai/v1"
+
+  configure-openai-playground:
+    type: playgroundEnvironment
     with:
       OPENAI_BASE_URL: "${{env:AZURE_OPENAI_ENDPOINT}}/openai/v1"
 

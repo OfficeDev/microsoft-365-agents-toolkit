@@ -78,6 +78,7 @@ cases:
   - id: rag-customize-py-openai-local-teams
     scenarioId: SCN-CREATE-RAG-CUSTOMIZE-04
     workItemIds: [27551384]
+    plainOpenAIEnvironment: true
     steps:
       [
         scaffold-rag-customize-py-openai,
@@ -94,6 +95,7 @@ cases:
   - id: rag-customize-py-openai-local-copilot
     scenarioId: SCN-CREATE-RAG-CUSTOMIZE-04
     workItemIds: [36031920]
+    plainOpenAIEnvironment: true
     # The run workflow injects this before VS Code starts so scaffold renders
     # the Copilot profiles without mutating user settings or reloading.
     featureFlags:
@@ -534,7 +536,7 @@ steps:
       - type: file
         path: appPackage/manifest.json
         expect:
-          contains: ['"manifestVersion": "1.30"']
+          contains: ['"manifestVersion": "1.31"']
 
   scaffold-rag-customize-ts-openai:
     type: scaffold

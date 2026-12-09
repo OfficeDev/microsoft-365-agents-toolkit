@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 115,
+    "total_steps": 118,
     "name": "da-typespec-with-action-remote-preview",
     "description": {
       "owner": "",
@@ -75,6 +75,7 @@
       "step_signInM365_assertAccount_c00dfe362_5_2",
       "step_signInM365_focusAccount_c00dfe362_5_2",
       "step_signInM365_assertFocusedAccount_c00dfe362_5_2",
+      "step_signInM365_selectAccount_c00dfe362_5_2",
       "step_signInM365_typeAccount_c00dfe362_5_2",
       "step_signInM365_assertEnteredAccount_c00dfe362_5_2",
       "step_signInM365_next_c00dfe362_5_2",
@@ -112,6 +113,7 @@
       "step_browserM365SignIn_assertPage_c00dfe362_7_3",
       "step_browserM365SignIn_focusAccount_c00dfe362_7_3",
       "step_browserM365SignIn_assertAccount_c00dfe362_7_3",
+      "step_browserM365SignIn_selectAccount_c00dfe362_7_3",
       "step_browserM365SignIn_enterAccount_c00dfe362_7_3",
       "step_browserM365SignIn_assertEnteredAccount_c00dfe362_7_3",
       "step_browserM365SignIn_submitAccount_c00dfe362_7_3",
@@ -120,8 +122,9 @@
       "step_browserM365SignIn_submitPassword_c00dfe362_7_3",
       "step_browserM365SignIn_assertStaySignedIn_c00dfe362_7_3",
       "step_browserM365SignIn_confirmStaySignedIn_c00dfe362_7_3",
-      "step_assertReady_assertReady_c00dfe362_7_4",
-      "step_zoomOut_zoomOut_c00dfe362_7_5",
+      "step_addAgentIfOffered_c00dfe362_7_4",
+      "step_assertReady_assertReady_c00dfe362_7_5",
+      "step_zoomOut_zoomOut_c00dfe362_7_6",
       "step_sendCopilotMessage_assertInput_c00dfe362_9_1",
       "step_sendCopilotMessage_focusInput_c00dfe362_9_1",
       "step_sendCopilotMessage_type_c00dfe362_9_1",
@@ -1441,6 +1444,28 @@
       ]
     },
     {
+      "step_id": "step_signInM365_selectAccount_c00dfe362_5_2",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "ctrl+a"
+      },
+      "description": "Select any prefilled text in the focused Microsoft 365 account input before typing.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365_assertFocusedAccount_c00dfe362_5_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365"
+      ]
+    },
+    {
       "step_id": "step_signInM365_typeAccount_c00dfe362_5_2",
       "agent": "interaction",
       "tool": "type_text",
@@ -1453,7 +1478,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_assertFocusedAccount_c00dfe362_5_2"
+        "step_signInM365_selectAccount_c00dfe362_5_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1487,13 +1512,11 @@
     {
       "step_id": "step_signInM365_next_c00dfe362_5_2",
       "agent": "interaction",
-      "tool": "click",
+      "tool": "key_press",
       "parameters": {
-        "button": "left",
-        "x": 629,
-        "y": 484
+        "key": "enter"
       },
-      "description": "Click the blue Next button on the Microsoft Sign in page in Chrome to continue with the entered account.",
+      "description": "Press Enter to submit the verified Microsoft 365 account and continue to password entry.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -1506,8 +1529,7 @@
       "tags": [
         "component:authentication",
         "account:m365",
-        "delay:3",
-        "ocr:true"
+        "delay: 3"
       ]
     },
     {
@@ -2257,6 +2279,28 @@
       ]
     },
     {
+      "step_id": "step_browserM365SignIn_selectAccount_c00dfe362_7_3",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "ctrl+a"
+      },
+      "description": "Select any prefilled text in the focused Microsoft 365 account input before typing.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_browserM365SignIn_assertAccount_c00dfe362_7_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "surface:browser"
+      ]
+    },
+    {
       "step_id": "step_browserM365SignIn_enterAccount_c00dfe362_7_3",
       "agent": "interaction",
       "tool": "type_text",
@@ -2269,7 +2313,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_browserM365SignIn_assertAccount_c00dfe362_7_3"
+        "step_browserM365SignIn_selectAccount_c00dfe362_7_3"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2431,7 +2475,36 @@
       ]
     },
     {
-      "step_id": "step_assertReady_assertReady_c00dfe362_7_4",
+      "step_id": "step_addAgentIfOffered_c00dfe362_7_4",
+      "agent": "script",
+      "tool": "python",
+      "parameters": {
+        "path": "components/browser/copilot/add-if-offered.py",
+        "args": [
+          "9225",
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}/appPackage/build/manifest.dev.json"
+        ],
+        "show_script": true
+      },
+      "description": "Handle Add/Open if offered for the agent named by the built manifest. Chat readiness is checked next.",
+      "content_refs": [],
+      "timeout": 40,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_browserM365SignIn_confirmStaySignedIn_c00dfe362_7_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "host_surface:copilot",
+        "action:add-agent-if-offered",
+        "step_retry_timeout: 0"
+      ]
+    },
+    {
+      "step_id": "step_assertReady_assertReady_c00dfe362_7_5",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2441,7 +2514,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_browserM365SignIn_confirmStaySignedIn_c00dfe362_7_3"
+        "step_addAgentIfOffered_c00dfe362_7_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2452,7 +2525,7 @@
       ]
     },
     {
-      "step_id": "step_zoomOut_zoomOut_c00dfe362_7_5",
+      "step_id": "step_zoomOut_zoomOut_c00dfe362_7_6",
       "agent": "interaction",
       "tool": "keyboard_shortcut",
       "parameters": {
@@ -2464,7 +2537,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertReady_assertReady_c00dfe362_7_4"
+        "step_assertReady_assertReady_c00dfe362_7_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2484,7 +2557,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_zoomOut_zoomOut_c00dfe362_7_5"
+        "step_zoomOut_zoomOut_c00dfe362_7_6"
       ],
       "preconditions": [],
       "postconditions": [],

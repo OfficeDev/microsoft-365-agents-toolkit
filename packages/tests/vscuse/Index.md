@@ -2,6 +2,8 @@
 
 This document indexes all available VscUse (VS Code UI automation) test plans under `vscode-test-cases/plans/`.
 
+For local runs after removing Docker Desktop, see [local execution without Docker Desktop](../../../docs/03-specs/operations/product/run-vscuse-test-plans.md#local-execution-without-docker-desktop) for standalone Docker Engine in WSL2, Podman compatibility boundaries, and migration acceptance.
+
 > **PR-triggered test runs:** Add label `atk-vsuse-test` to a PR. GitHub Copilot will auto-select relevant plans based on the PR title, description, and changed files, then run the full pipeline (VSIX build -> Docker image -> UI tests). If the PR changes a test plan file under `vscode-test-cases/plans/`, that plan is automatically selected and run as an **impacted** case. See [`.github/workflows/pr-vscuse-test.yml`](../../.github/workflows/pr-vscuse-test.yml).
 
 ---
@@ -347,7 +349,12 @@ Trigger the workflow for the plan category via `workflow_dispatch`:
 | ---------------- | ----------------------------- | ----------------------------- |
 | `test_plan`      | Comma-separated plan names    | _(all plans in the category)_ |
 | `image_tag`      | Docker image tag              | `latest`                      |
-| `vscuse_version` | VSCUSE Python package version | `latest`                      |
+| `vscuse_version` | Exact Python runner release   | `v1.1.1`                      |
 | `max_retries`    | Retry attempts (1-20)         | `7`                           |
+
+The runner version is independent of `image_tag`. Use an exact published version
+at or above the CI baseline (`1.1.1` and `v1.1.1` select the same release).
+Leaving it blank uses the baseline for all plans, including on scheduled runs;
+`latest` is not accepted. The template APIM probe-only dispatch does not use a runner.
 
 **Docker image:** `ghcr.io/officedev/vscuse-atk-vscodejobs:<tag>`

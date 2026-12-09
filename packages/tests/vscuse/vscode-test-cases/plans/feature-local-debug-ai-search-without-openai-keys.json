@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 130,
+    "total_steps": 147,
     "name": "feature-local-debug-ai-search-without-openai-keys",
     "description": {
       "owner": "",
@@ -75,83 +75,101 @@
       "step_checkWorkspaceFiles_verify_c474953b6_2_7",
       "step_checkWorkspaceFiles_verify_c474953b6_3_1",
       "step_setLocalEnvironmentVariable_c474953b6_4_1",
-      "step_setOpenAIModel_c474953b6_5_1",
+      "step_executeCommand_open_c474953b6_5_1",
+      "step_executeCommand_assertPalette_c474953b6_5_1",
+      "step_executeCommand_filter_c474953b6_5_1",
+      "step_executeCommand_assertCommand_c474953b6_5_1",
+      "step_executeCommand_execute_c474953b6_5_1",
+      "step_filterOption_filter_c474953b6_5_2",
+      "step_filterOption_assertOption_c474953b6_5_2",
+      "step_filterOption_confirm_c474953b6_5_2",
+      "step_filterOption_filter_c474953b6_5_3",
+      "step_filterOption_assertOption_c474953b6_5_3",
+      "step_filterOption_confirm_c474953b6_5_3",
+      "step_pythonDependencies_assertQuestion_c474953b6_5_4",
+      "step_pythonDependencies_assertDependency_c474953b6_5_4",
+      "step_pythonDependencies_focusSelectAll_c474953b6_5_4",
+      "step_pythonDependencies_selectAll_c474953b6_5_4",
+      "step_pythonDependencies_restoreFocus_c474953b6_5_4",
+      "step_pythonDependencies_confirm_c474953b6_5_4",
+      "step_verifyPythonRequirements_c474953b6_5_5",
       "step_executeCommand_open_c474953b6_6_1",
       "step_executeCommand_assertPalette_c474953b6_6_1",
       "step_executeCommand_filter_c474953b6_6_1",
       "step_executeCommand_assertCommand_c474953b6_6_1",
       "step_executeCommand_execute_c474953b6_6_1",
-      "step_filterOption_filter_c474953b6_6_2",
-      "step_filterOption_assertOption_c474953b6_6_2",
-      "step_filterOption_confirm_c474953b6_6_2",
-      "step_filterOption_filter_c474953b6_6_3",
-      "step_filterOption_assertOption_c474953b6_6_3",
-      "step_filterOption_confirm_c474953b6_6_3",
-      "step_pythonDependencies_assertQuestion_c474953b6_6_4",
-      "step_pythonDependencies_assertDependency_c474953b6_6_4",
-      "step_pythonDependencies_focusSelectAll_c474953b6_6_4",
-      "step_pythonDependencies_selectAll_c474953b6_6_4",
-      "step_pythonDependencies_restoreFocus_c474953b6_6_4",
-      "step_pythonDependencies_confirm_c474953b6_6_4",
-      "step_verifyPythonRequirements_c474953b6_6_5",
-      "step_setLocalEnvironmentVariable_c474953b6_7_1",
-      "step_executeCommand_open_c474953b6_8_1",
-      "step_executeCommand_assertPalette_c474953b6_8_1",
-      "step_executeCommand_filter_c474953b6_8_1",
-      "step_executeCommand_assertCommand_c474953b6_8_1",
-      "step_executeCommand_execute_c474953b6_8_1",
-      "step_signInM365_assertOption_c474953b6_8_2",
-      "step_signInM365_selectOption_c474953b6_8_2",
-      "step_signInM365_confirmSignIn_c474953b6_8_2",
-      "step_signInM365_assertAccount_c474953b6_8_2",
-      "step_signInM365_focusAccount_c474953b6_8_2",
-      "step_signInM365_assertFocusedAccount_c474953b6_8_2",
-      "step_signInM365_typeAccount_c474953b6_8_2",
-      "step_signInM365_assertEnteredAccount_c474953b6_8_2",
-      "step_signInM365_next_c474953b6_8_2",
-      "step_signInM365_assertPassword_c474953b6_8_2",
-      "step_signInM365_typePassword_c474953b6_8_2",
-      "step_signInM365_submit_c474953b6_8_2",
-      "step_signInM365_closeBrowser_c474953b6_8_2",
-      "step_signInM365_assertReady_c474953b6_8_2",
-      "step_executeCommand_open_c474953b6_9_1",
-      "step_executeCommand_assertPalette_c474953b6_9_1",
-      "step_executeCommand_filter_c474953b6_9_1",
-      "step_executeCommand_assertCommand_c474953b6_9_1",
-      "step_executeCommand_execute_c474953b6_9_1",
-      "step_filterOption_filter_c474953b6_9_2",
-      "step_filterOption_assertOption_c474953b6_9_2",
-      "step_filterOption_confirm_c474953b6_9_2",
-      "step_deferredTextInput_assertQuestion_c474953b6_9_3",
-      "step_deferredTextInput_input_c474953b6_9_3",
-      "step_deferredTextInput_confirm_c474953b6_9_3",
-      "step_deferredTextInput_assertQuestion_c474953b6_9_4",
-      "step_deferredTextInput_input_c474953b6_9_4",
-      "step_deferredTextInput_confirm_c474953b6_9_4",
-      "step_browserM365PasswordSignIn_assertPassword_c474953b6_9_5",
-      "step_browserM365PasswordSignIn_focusPassword_c474953b6_9_5",
-      "step_browserM365PasswordSignIn_enterPassword_c474953b6_9_5",
-      "step_browserM365PasswordSignIn_submitPassword_c474953b6_9_5",
-      "step_browserM365PasswordSignIn_assertStaySignedIn_c474953b6_9_5",
-      "step_browserM365PasswordSignIn_confirmStaySignedIn_c474953b6_9_5",
-      "step_assertReady_assertReady_c474953b6_9_6",
-      "step_addAndOpenApp_assertAdd_c474953b6_10_1",
-      "step_addAndOpenApp_add_c474953b6_10_1",
-      "step_addAndOpenApp_assertAdded_c474953b6_10_1",
-      "step_addAndOpenApp_open_c474953b6_10_1",
-      "step_addAndOpenApp_assertReady_c474953b6_10_1",
-      "step_sendTeamsMessage_assertInput_c474953b6_11_1",
-      "step_sendTeamsMessage_focusInput_c474953b6_11_1",
-      "step_sendTeamsMessage_type_c474953b6_11_1",
-      "step_sendTeamsMessage_send_c474953b6_11_1",
-      "step_assertChatReplied_assert_c474953b6_11_2",
-      "step_assertChatNotContains_assert_c474953b6_11_3"
+      "step_signInM365_assertOption_c474953b6_6_2",
+      "step_signInM365_selectOption_c474953b6_6_2",
+      "step_signInM365_confirmSignIn_c474953b6_6_2",
+      "step_signInM365_assertAccount_c474953b6_6_2",
+      "step_signInM365_focusAccount_c474953b6_6_2",
+      "step_signInM365_assertFocusedAccount_c474953b6_6_2",
+      "step_signInM365_selectAccount_c474953b6_6_2",
+      "step_signInM365_typeAccount_c474953b6_6_2",
+      "step_signInM365_assertEnteredAccount_c474953b6_6_2",
+      "step_signInM365_next_c474953b6_6_2",
+      "step_signInM365_assertPassword_c474953b6_6_2",
+      "step_signInM365_typePassword_c474953b6_6_2",
+      "step_signInM365_submit_c474953b6_6_2",
+      "step_signInM365_closeBrowser_c474953b6_6_2",
+      "step_signInM365_assertReady_c474953b6_6_2",
+      "step_executeCommand_open_c474953b6_7_1",
+      "step_executeCommand_assertPalette_c474953b6_7_1",
+      "step_executeCommand_filter_c474953b6_7_1",
+      "step_executeCommand_assertCommand_c474953b6_7_1",
+      "step_executeCommand_execute_c474953b6_7_1",
+      "step_filterOption_filter_c474953b6_7_2",
+      "step_filterOption_assertOption_c474953b6_7_2",
+      "step_filterOption_confirm_c474953b6_7_2",
+      "step_deferredTextInput_assertQuestion_c474953b6_7_3",
+      "step_deferredTextInput_input_c474953b6_7_3",
+      "step_deferredTextInput_confirm_c474953b6_7_3",
+      "step_deferredTextInput_assertQuestion_c474953b6_7_4",
+      "step_deferredTextInput_input_c474953b6_7_4",
+      "step_deferredTextInput_confirm_c474953b6_7_4",
+      "step_browserM365PasswordSignIn_assertPassword_c474953b6_7_5",
+      "step_browserM365PasswordSignIn_focusPassword_c474953b6_7_5",
+      "step_browserM365PasswordSignIn_enterPassword_c474953b6_7_5",
+      "step_browserM365PasswordSignIn_submitPassword_c474953b6_7_5",
+      "step_browserM365PasswordSignIn_assertStaySignedIn_c474953b6_7_5",
+      "step_browserM365PasswordSignIn_confirmStaySignedIn_c474953b6_7_5",
+      "step_assertReady_assertReady_c474953b6_7_6",
+      "step_addAndOpenApp_assertAdd_c474953b6_8_1",
+      "step_addAndOpenApp_add_c474953b6_8_1",
+      "step_addAndOpenApp_assertAdded_c474953b6_8_1",
+      "step_addAndOpenApp_open_c474953b6_8_1",
+      "step_addAndOpenApp_assertReady_c474953b6_8_1",
+      "step_sendTeamsMessage_dismissHover_c474953b6_9_1",
+      "step_sendTeamsMessage_assertInput_c474953b6_9_1",
+      "step_sendTeamsMessage_focusInput_c474953b6_9_1",
+      "step_sendTeamsMessage_type_c474953b6_9_1",
+      "step_sendTeamsMessage_assertDraft_c474953b6_9_1",
+      "step_sendTeamsMessage_send_c474953b6_9_1",
+      "step_sendTeamsMessage_assertSent_c474953b6_9_1",
+      "step_focusApplicationTerminal_switchWindow_c474953b6_9_2",
+      "step_focusApplicationTerminal_assertWorkbench_c474953b6_9_2",
+      "step_executeCommand_open_c474953b6_9_3",
+      "step_executeCommand_assertPalette_c474953b6_9_3",
+      "step_executeCommand_filter_c474953b6_9_3",
+      "step_executeCommand_assertCommand_c474953b6_9_3",
+      "step_executeCommand_execute_c474953b6_9_3",
+      "step_executeCommand_open_c474953b6_9_4",
+      "step_executeCommand_assertPalette_c474953b6_9_4",
+      "step_executeCommand_filter_c474953b6_9_4",
+      "step_executeCommand_assertCommand_c474953b6_9_4",
+      "step_executeCommand_execute_c474953b6_9_4",
+      "step_filterOption_filter_c474953b6_9_5",
+      "step_filterOption_assertOption_c474953b6_9_5",
+      "step_filterOption_confirm_c474953b6_9_5",
+      "step_applicationTerminal_waitForRequest_c474953b6_9_6",
+      "step_applicationTerminal_assertDiagnostic_c474953b6_9_6"
     ],
     "tags": [
       "case_id:feature-local-debug-ai-search-without-openai-keys",
       "scenario_id:SCN-CREATE-RAG-AZURE-SEARCH-04",
       "template_id:custom-copilot-rag-azure-ai-search",
-      "gate:pr"
+      "gate:pr",
+      "app_env:plain_openai"
     ]
   },
   "steps": [
@@ -1446,13 +1464,13 @@
       ]
     },
     {
-      "step_id": "step_setOpenAIModel_c474953b6_5_1",
-      "agent": "code",
-      "tool": "",
+      "step_id": "step_executeCommand_open_c474953b6_5_1",
+      "agent": "interaction",
+      "tool": "key_press",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" RELATIVE_PATH=\"src/config.py\" CURRENT_MODEL=\"gpt-3.5-turbo\" python3 - <<'PY'\nimport os\nfrom pathlib import Path\n\nproject_dir = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nsource_file = (project_dir / os.environ[\"RELATIVE_PATH\"]).resolve()\nif project_dir not in source_file.parents:\n    raise AssertionError(\"The model file must remain inside the project\")\ncurrent = os.environ[\"CURRENT_MODEL\"]\ntarget = \"gpt-4o-mini\"\ntext = source_file.read_text(encoding=\"utf-8\")\nif text.count(current) != 1:\n    raise AssertionError(\"The current OpenAI model must occur exactly once\")\nupdated = text.replace(current, target)\nsource_file.write_text(updated, encoding=\"utf-8\")\nwritten = source_file.read_text(encoding=\"utf-8\")\nif current in written or written.count(target) != 1:\n    raise AssertionError(\"The OpenAI model was not replaced exactly once\")\nPY\n```"
+        "key": "f1"
       },
-      "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; replace the unsupported gpt-3.5-turbo model in src/config.py with gpt-4o-mini and verify the generated file, do not reinterpret or regenerate the script, and do not use /workspace.",
+      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -1463,9 +1481,377 @@
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:workspace",
-        "operation:openai-model",
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertPalette_c474953b6_5_1",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_open_c474953b6_5_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_filter_c474953b6_5_1",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Python: Create Environment..."
+      },
+      "description": "Type the resolved command title into the active Command Palette.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertPalette_c474953b6_5_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertCommand_c474953b6_5_1",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Command Palette input box reads >Python: Create Environment... and the highlighted command listed under it is titled Python: Create Environment....",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_filter_c474953b6_5_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_execute_c474953b6_5_1",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to execute the selected Command Palette command.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertCommand_c474953b6_5_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_filterOption_filter_c474953b6_5_2",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Venv"
+      },
+      "description": "Type the resolved option label into the active option picker.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_execute_c474953b6_5_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect"
+      ]
+    },
+    {
+      "step_id": "step_filterOption_assertOption_c474953b6_5_2",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the option Venv is visible and selectable in the filtered option picker.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_filterOption_filter_c474953b6_5_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_filterOption_confirm_c474953b6_5_2",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to confirm the filtered option.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_filterOption_assertOption_c474953b6_5_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect"
+      ]
+    },
+    {
+      "step_id": "step_filterOption_filter_c474953b6_5_3",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Python 3.12"
+      },
+      "description": "Type the resolved option label into the active option picker.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_filterOption_confirm_c474953b6_5_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect"
+      ]
+    },
+    {
+      "step_id": "step_filterOption_assertOption_c474953b6_5_3",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the option Python 3.12 is visible and selectable in the filtered option picker.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_filterOption_filter_c474953b6_5_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_filterOption_confirm_c474953b6_5_3",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to confirm the filtered option.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_filterOption_assertOption_c474953b6_5_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect"
+      ]
+    },
+    {
+      "step_id": "step_pythonDependencies_assertQuestion_c474953b6_5_4",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the active multi-select prompt titled Select dependencies to install is visible.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_filterOption_confirm_c474953b6_5_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:multiSelect",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_pythonDependencies_assertDependency_c474953b6_5_4",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the active multi-select prompt titled Select dependencies to install has finished loading and lists the selectable dependency option labeled src/requirements.txt.",
+      "content_refs": [],
+      "timeout": 120,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_pythonDependencies_assertQuestion_c474953b6_5_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:multiSelect",
         "step_retry_timeout: 120"
+      ]
+    },
+    {
+      "step_id": "step_pythonDependencies_focusSelectAll_c474953b6_5_4",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "shift+tab"
+      },
+      "description": "Move focus from the multi-select input box to the select-all checkbox of the prompt.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_pythonDependencies_assertDependency_c474953b6_5_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:multiSelect"
+      ]
+    },
+    {
+      "step_id": "step_pythonDependencies_selectAll_c474953b6_5_4",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "space"
+      },
+      "description": "Press Space to check every option of the multi-select prompt.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_pythonDependencies_focusSelectAll_c474953b6_5_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:multiSelect"
+      ]
+    },
+    {
+      "step_id": "step_pythonDependencies_restoreFocus_c474953b6_5_4",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "tab"
+      },
+      "description": "Move focus from the select-all checkbox back to the multi-select input box.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_pythonDependencies_selectAll_c474953b6_5_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:multiSelect"
+      ]
+    },
+    {
+      "step_id": "step_pythonDependencies_confirm_c474953b6_5_4",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to confirm the multi-select prompt.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_pythonDependencies_restoreFocus_c474953b6_5_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:multiSelect"
+      ]
+    },
+    {
+      "step_id": "step_verifyPythonRequirements_c474953b6_5_5",
+      "agent": "code",
+      "tool": "",
+      "parameters": {
+        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nexport PROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\"\nREQUIREMENTS_PATH=\"src/requirements.txt\" \"$PROJECT_DIR/.venv/bin/python\" - <<'PY'\nimport os\nimport sys\nfrom importlib.metadata import version\nfrom pathlib import Path\nfrom pip._vendor.packaging.requirements import Requirement\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nif Path(sys.prefix).resolve() != project / \".venv\":\n    raise AssertionError(\"The project virtual environment is not active\")\nrequirements = (project / os.environ[\"REQUIREMENTS_PATH\"]).read_text(encoding=\"utf-8\")\nchecked = 0\nfor line in requirements.splitlines():\n    line = line.strip()\n    if not line or line.startswith(\"#\"):\n        continue\n    requirement = Requirement(line)\n    if requirement.marker and not requirement.marker.evaluate():\n        continue\n    installed = version(requirement.name)\n    if not requirement.specifier.contains(installed, prereleases=True):\n        raise AssertionError(f\"Installed version does not satisfy {requirement.name}\")\n    checked += 1\nif checked == 0:\n    raise AssertionError(\"No active Python requirements were verified\")\nprint(f\"Verified {checked} installed Python requirements\")\nPY\n\"$PROJECT_DIR/.venv/bin/python\" -m pip check\n```"
+      },
+      "description": "@code execute the supplied generated bash script exactly as authored; verify the project's Python virtual environment satisfies its declared requirements and has no broken dependencies, without installing packages or logging file contents.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_pythonDependencies_confirm_c474953b6_5_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:checks",
+        "assertion:python-requirements",
+        "step_retry_timeout:300"
       ]
     },
     {
@@ -1481,7 +1867,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_setOpenAIModel_c474953b6_5_1"
+        "step_verifyPythonRequirements_c474953b6_5_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1516,7 +1902,7 @@
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "Python: Create Environment..."
+        "text": "View: Show Microsoft 365 Agents Toolkit"
       },
       "description": "Type the resolved command title into the active Command Palette.",
       "content_refs": [],
@@ -1538,7 +1924,7 @@
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the Command Palette input box reads >Python: Create Environment... and the highlighted command listed under it is titled Python: Create Environment....",
+      "description": "@assertion the Command Palette input box reads >View: Show Microsoft 365 Agents Toolkit and the highlighted command listed under it is titled View: Show Microsoft 365 Agents Toolkit.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -1577,421 +1963,7 @@
       ]
     },
     {
-      "step_id": "step_filterOption_filter_c474953b6_6_2",
-      "agent": "interaction",
-      "tool": "type_text",
-      "parameters": {
-        "text": "Venv"
-      },
-      "description": "Type the resolved option label into the active option picker.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_execute_c474953b6_6_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:quick-input",
-        "answer_type:singleSelect"
-      ]
-    },
-    {
-      "step_id": "step_filterOption_assertOption_c474953b6_6_2",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the option Venv is visible and selectable in the filtered option picker.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_filterOption_filter_c474953b6_6_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:quick-input",
-        "answer_type:singleSelect",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_filterOption_confirm_c474953b6_6_2",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "enter"
-      },
-      "description": "Press Enter to confirm the filtered option.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_filterOption_assertOption_c474953b6_6_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:quick-input",
-        "answer_type:singleSelect"
-      ]
-    },
-    {
-      "step_id": "step_filterOption_filter_c474953b6_6_3",
-      "agent": "interaction",
-      "tool": "type_text",
-      "parameters": {
-        "text": "Python 3.12"
-      },
-      "description": "Type the resolved option label into the active option picker.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_filterOption_confirm_c474953b6_6_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:quick-input",
-        "answer_type:singleSelect"
-      ]
-    },
-    {
-      "step_id": "step_filterOption_assertOption_c474953b6_6_3",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the option Python 3.12 is visible and selectable in the filtered option picker.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_filterOption_filter_c474953b6_6_3"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:quick-input",
-        "answer_type:singleSelect",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_filterOption_confirm_c474953b6_6_3",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "enter"
-      },
-      "description": "Press Enter to confirm the filtered option.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_filterOption_assertOption_c474953b6_6_3"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:quick-input",
-        "answer_type:singleSelect"
-      ]
-    },
-    {
-      "step_id": "step_pythonDependencies_assertQuestion_c474953b6_6_4",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the active multi-select prompt titled Select dependencies to install is visible.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_filterOption_confirm_c474953b6_6_3"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:quick-input",
-        "answer_type:multiSelect",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_pythonDependencies_assertDependency_c474953b6_6_4",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the active multi-select prompt titled Select dependencies to install has finished loading and lists the selectable dependency option labeled src/requirements.txt.",
-      "content_refs": [],
-      "timeout": 120,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_pythonDependencies_assertQuestion_c474953b6_6_4"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:quick-input",
-        "answer_type:multiSelect",
-        "step_retry_timeout: 120"
-      ]
-    },
-    {
-      "step_id": "step_pythonDependencies_focusSelectAll_c474953b6_6_4",
-      "agent": "interaction",
-      "tool": "keyboard_shortcut",
-      "parameters": {
-        "keys": "shift+tab"
-      },
-      "description": "Move focus from the multi-select input box to the select-all checkbox of the prompt.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_pythonDependencies_assertDependency_c474953b6_6_4"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:quick-input",
-        "answer_type:multiSelect"
-      ]
-    },
-    {
-      "step_id": "step_pythonDependencies_selectAll_c474953b6_6_4",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "space"
-      },
-      "description": "Press Space to check every option of the multi-select prompt.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_pythonDependencies_focusSelectAll_c474953b6_6_4"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:quick-input",
-        "answer_type:multiSelect"
-      ]
-    },
-    {
-      "step_id": "step_pythonDependencies_restoreFocus_c474953b6_6_4",
-      "agent": "interaction",
-      "tool": "keyboard_shortcut",
-      "parameters": {
-        "keys": "tab"
-      },
-      "description": "Move focus from the select-all checkbox back to the multi-select input box.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_pythonDependencies_selectAll_c474953b6_6_4"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:quick-input",
-        "answer_type:multiSelect"
-      ]
-    },
-    {
-      "step_id": "step_pythonDependencies_confirm_c474953b6_6_4",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "enter"
-      },
-      "description": "Press Enter to confirm the multi-select prompt.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_pythonDependencies_restoreFocus_c474953b6_6_4"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:quick-input",
-        "answer_type:multiSelect"
-      ]
-    },
-    {
-      "step_id": "step_verifyPythonRequirements_c474953b6_6_5",
-      "agent": "code",
-      "tool": "",
-      "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nexport PROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\"\nREQUIREMENTS_PATH=\"src/requirements.txt\" \"$PROJECT_DIR/.venv/bin/python\" - <<'PY'\nimport os\nimport sys\nfrom importlib.metadata import version\nfrom pathlib import Path\nfrom pip._vendor.packaging.requirements import Requirement\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nif Path(sys.prefix).resolve() != project / \".venv\":\n    raise AssertionError(\"The project virtual environment is not active\")\nrequirements = (project / os.environ[\"REQUIREMENTS_PATH\"]).read_text(encoding=\"utf-8\")\nchecked = 0\nfor line in requirements.splitlines():\n    line = line.strip()\n    if not line or line.startswith(\"#\"):\n        continue\n    requirement = Requirement(line)\n    if requirement.marker and not requirement.marker.evaluate():\n        continue\n    installed = version(requirement.name)\n    if not requirement.specifier.contains(installed, prereleases=True):\n        raise AssertionError(f\"Installed version does not satisfy {requirement.name}\")\n    checked += 1\nif checked == 0:\n    raise AssertionError(\"No active Python requirements were verified\")\nprint(f\"Verified {checked} installed Python requirements\")\nPY\n\"$PROJECT_DIR/.venv/bin/python\" -m pip check\n```"
-      },
-      "description": "@code execute the supplied generated bash script exactly as authored; verify the project's Python virtual environment satisfies its declared requirements and has no broken dependencies, without installing packages or logging file contents.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_pythonDependencies_confirm_c474953b6_6_4"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:checks",
-        "assertion:python-requirements",
-        "step_retry_timeout:300"
-      ]
-    },
-    {
-      "step_id": "step_setLocalEnvironmentVariable_c474953b6_7_1",
-      "agent": "code",
-      "tool": "",
-      "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" VARIABLE_NAME=\"OPENAI_BASE_URL\" VARIABLE_VALUE=\"${{env:AZURE_OPENAI_ENDPOINT}}/openai/v1\" python3 - <<'PY'\nimport os\nfrom pathlib import Path\n\nlifecycle = Path(os.environ[\"PROJECT_DIR\"]).resolve() / \"m365agents.local.yml\"\nname = os.environ[\"VARIABLE_NAME\"]\nvalue = os.environ[\"VARIABLE_VALUE\"]\nif not value:\n    raise AssertionError(\"The variable value resolved to nothing\")\nlines = lifecycle.read_text(encoding=\"utf-8\").splitlines()\ntargets = (\"target: ./.localConfigs\", \"target: ./.env\")\ntarget = next((index for index, line in enumerate(lines) if line.strip() in targets), None)\nif target is None:\n    raise AssertionError(\"The local lifecycle writes no runtime environment file\")\nheader = next((index for index in range(target + 1, len(lines)) if lines[index].strip() == \"envs:\"), None)\nif header is None:\n    raise AssertionError(\"The runtime environment file declares no envs mapping\")\nindent = \" \" * (len(lines[header]) - len(lines[header].lstrip()) + 2)\nend = header + 1\nwhile end < len(lines) and lines[end].startswith(indent) and lines[end].strip():\n    end += 1\nkept = [line for line in lines[header + 1 : end] if not line.strip().startswith(name + \":\")]\nlines[header + 1 : end] = kept + [indent + name + \": \" + value]\nlifecycle.write_text(\"\\n\".join(lines) + \"\\n\", encoding=\"utf-8\")\nwritten = [line for line in lifecycle.read_text(encoding=\"utf-8\").splitlines() if line.strip().startswith(name + \":\")]\nif written != [indent + name + \": \" + value]:\n    raise AssertionError(\"The variable was not written exactly once with its value\")\nPY\n```"
-      },
-      "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; set OPENAI_BASE_URL in the envs mapping the local lifecycle writes into the project's runtime environment file to exactly the value the script assigns, do not reinterpret or regenerate the script, do not use /workspace, and do not log that value.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_verifyPythonRequirements_c474953b6_6_5"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:workspace",
-        "operation:local-environment",
-        "step_retry_timeout: 120"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_open_c474953b6_8_1",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "f1"
-      },
-      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_setLocalEnvironmentVariable_c474953b6_7_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_assertPalette_c474953b6_8_1",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_open_c474953b6_8_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_filter_c474953b6_8_1",
-      "agent": "interaction",
-      "tool": "type_text",
-      "parameters": {
-        "text": "View: Show Microsoft 365 Agents Toolkit"
-      },
-      "description": "Type the resolved command title into the active Command Palette.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_assertPalette_c474953b6_8_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_assertCommand_c474953b6_8_1",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Command Palette input box reads >View: Show Microsoft 365 Agents Toolkit and the highlighted command listed under it is titled View: Show Microsoft 365 Agents Toolkit.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_filter_c474953b6_8_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_execute_c474953b6_8_1",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "enter"
-      },
-      "description": "Press Enter to execute the selected Command Palette command.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_assertCommand_c474953b6_8_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_assertOption_c474953b6_8_2",
+      "step_id": "step_signInM365_assertOption_c474953b6_6_2",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2001,7 +1973,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_execute_c474953b6_8_1"
+        "step_executeCommand_execute_c474953b6_6_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2013,7 +1985,7 @@
       ]
     },
     {
-      "step_id": "step_signInM365_selectOption_c474953b6_8_2",
+      "step_id": "step_signInM365_selectOption_c474953b6_6_2",
       "agent": "interaction",
       "tool": "click",
       "parameters": {
@@ -2027,7 +1999,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_assertOption_c474953b6_8_2"
+        "step_signInM365_assertOption_c474953b6_6_2"
       ],
       "preconditions": [
         "dhash:213:102:16:5:9c63d67674d4c718",
@@ -2041,7 +2013,7 @@
       ]
     },
     {
-      "step_id": "step_signInM365_confirmSignIn_c474953b6_8_2",
+      "step_id": "step_signInM365_confirmSignIn_c474953b6_6_2",
       "agent": "interaction",
       "tool": "click",
       "parameters": {
@@ -2055,7 +2027,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_selectOption_c474953b6_8_2"
+        "step_signInM365_selectOption_c474953b6_6_2"
       ],
       "preconditions": [
         "dhash:762:97:16:5:24b1a72ba9aba343",
@@ -2069,7 +2041,7 @@
       ]
     },
     {
-      "step_id": "step_signInM365_assertAccount_c474953b6_8_2",
+      "step_id": "step_signInM365_assertAccount_c474953b6_6_2",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2079,7 +2051,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_confirmSignIn_c474953b6_8_2"
+        "step_signInM365_confirmSignIn_c474953b6_6_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2090,7 +2062,7 @@
       ]
     },
     {
-      "step_id": "step_signInM365_focusAccount_c474953b6_8_2",
+      "step_id": "step_signInM365_focusAccount_c474953b6_6_2",
       "agent": "interaction",
       "tool": "click",
       "parameters": {
@@ -2104,7 +2076,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_assertAccount_c474953b6_8_2"
+        "step_signInM365_assertAccount_c474953b6_6_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2115,7 +2087,7 @@
       ]
     },
     {
-      "step_id": "step_signInM365_assertFocusedAccount_c474953b6_8_2",
+      "step_id": "step_signInM365_assertFocusedAccount_c474953b6_6_2",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2125,7 +2097,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_focusAccount_c474953b6_8_2"
+        "step_signInM365_focusAccount_c474953b6_6_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2136,7 +2108,29 @@
       ]
     },
     {
-      "step_id": "step_signInM365_typeAccount_c474953b6_8_2",
+      "step_id": "step_signInM365_selectAccount_c474953b6_6_2",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "ctrl+a"
+      },
+      "description": "Select any prefilled text in the focused Microsoft 365 account input before typing.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365_assertFocusedAccount_c474953b6_6_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365"
+      ]
+    },
+    {
+      "step_id": "step_signInM365_typeAccount_c474953b6_6_2",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
@@ -2148,7 +2142,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_assertFocusedAccount_c474953b6_8_2"
+        "step_signInM365_selectAccount_c474953b6_6_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2159,7 +2153,7 @@
       ]
     },
     {
-      "step_id": "step_signInM365_assertEnteredAccount_c474953b6_8_2",
+      "step_id": "step_signInM365_assertEnteredAccount_c474953b6_6_2",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2169,7 +2163,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_typeAccount_c474953b6_8_2"
+        "step_signInM365_typeAccount_c474953b6_6_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2180,33 +2174,30 @@
       ]
     },
     {
-      "step_id": "step_signInM365_next_c474953b6_8_2",
+      "step_id": "step_signInM365_next_c474953b6_6_2",
       "agent": "interaction",
-      "tool": "click",
+      "tool": "key_press",
       "parameters": {
-        "button": "left",
-        "x": 629,
-        "y": 484
+        "key": "enter"
       },
-      "description": "Click the blue Next button on the Microsoft Sign in page in Chrome to continue with the entered account.",
+      "description": "Press Enter to submit the verified Microsoft 365 account and continue to password entry.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_assertEnteredAccount_c474953b6_8_2"
+        "step_signInM365_assertEnteredAccount_c474953b6_6_2"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
         "component:authentication",
         "account:m365",
-        "delay:3",
-        "ocr:true"
+        "delay: 3"
       ]
     },
     {
-      "step_id": "step_signInM365_assertPassword_c474953b6_8_2",
+      "step_id": "step_signInM365_assertPassword_c474953b6_6_2",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2216,7 +2207,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_next_c474953b6_8_2"
+        "step_signInM365_next_c474953b6_6_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2227,7 +2218,7 @@
       ]
     },
     {
-      "step_id": "step_signInM365_typePassword_c474953b6_8_2",
+      "step_id": "step_signInM365_typePassword_c474953b6_6_2",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
@@ -2239,7 +2230,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_assertPassword_c474953b6_8_2"
+        "step_signInM365_assertPassword_c474953b6_6_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2250,7 +2241,7 @@
       ]
     },
     {
-      "step_id": "step_signInM365_submit_c474953b6_8_2",
+      "step_id": "step_signInM365_submit_c474953b6_6_2",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -2262,7 +2253,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_typePassword_c474953b6_8_2"
+        "step_signInM365_typePassword_c474953b6_6_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2273,7 +2264,7 @@
       ]
     },
     {
-      "step_id": "step_signInM365_closeBrowser_c474953b6_8_2",
+      "step_id": "step_signInM365_closeBrowser_c474953b6_6_2",
       "agent": "interaction",
       "tool": "click",
       "parameters": {
@@ -2287,7 +2278,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_submit_c474953b6_8_2"
+        "step_signInM365_submit_c474953b6_6_2"
       ],
       "preconditions": [
         "dhash:1004:19:16:5:aac833964c9633cc",
@@ -2302,7 +2293,7 @@
       ]
     },
     {
-      "step_id": "step_signInM365_assertReady_c474953b6_8_2",
+      "step_id": "step_signInM365_assertReady_c474953b6_6_2",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2312,7 +2303,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_closeBrowser_c474953b6_8_2"
+        "step_signInM365_closeBrowser_c474953b6_6_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2324,7 +2315,7 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_open_c474953b6_9_1",
+      "step_id": "step_executeCommand_open_c474953b6_7_1",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -2336,7 +2327,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_assertReady_c474953b6_8_2"
+        "step_signInM365_assertReady_c474953b6_6_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2346,7 +2337,7 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_assertPalette_c474953b6_9_1",
+      "step_id": "step_executeCommand_assertPalette_c474953b6_7_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2356,7 +2347,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_open_c474953b6_9_1"
+        "step_executeCommand_open_c474953b6_7_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2367,7 +2358,7 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_filter_c474953b6_9_1",
+      "step_id": "step_executeCommand_filter_c474953b6_7_1",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
@@ -2379,7 +2370,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_assertPalette_c474953b6_9_1"
+        "step_executeCommand_assertPalette_c474953b6_7_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2389,7 +2380,7 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_assertCommand_c474953b6_9_1",
+      "step_id": "step_executeCommand_assertCommand_c474953b6_7_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2399,7 +2390,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_filter_c474953b6_9_1"
+        "step_executeCommand_filter_c474953b6_7_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2410,7 +2401,7 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_execute_c474953b6_9_1",
+      "step_id": "step_executeCommand_execute_c474953b6_7_1",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -2422,7 +2413,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_assertCommand_c474953b6_9_1"
+        "step_executeCommand_assertCommand_c474953b6_7_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2432,7 +2423,7 @@
       ]
     },
     {
-      "step_id": "step_filterOption_filter_c474953b6_9_2",
+      "step_id": "step_filterOption_filter_c474953b6_7_2",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
@@ -2444,7 +2435,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_execute_c474953b6_9_1"
+        "step_executeCommand_execute_c474953b6_7_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2454,7 +2445,7 @@
       ]
     },
     {
-      "step_id": "step_filterOption_assertOption_c474953b6_9_2",
+      "step_id": "step_filterOption_assertOption_c474953b6_7_2",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2464,7 +2455,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_filterOption_filter_c474953b6_9_2"
+        "step_filterOption_filter_c474953b6_7_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2475,7 +2466,7 @@
       ]
     },
     {
-      "step_id": "step_filterOption_confirm_c474953b6_9_2",
+      "step_id": "step_filterOption_confirm_c474953b6_7_2",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -2487,7 +2478,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_filterOption_assertOption_c474953b6_9_2"
+        "step_filterOption_assertOption_c474953b6_7_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2497,7 +2488,7 @@
       ]
     },
     {
-      "step_id": "step_deferredTextInput_assertQuestion_c474953b6_9_3",
+      "step_id": "step_deferredTextInput_assertQuestion_c474953b6_7_3",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2507,7 +2498,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_filterOption_confirm_c474953b6_9_2"
+        "step_filterOption_confirm_c474953b6_7_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2518,11 +2509,11 @@
       ]
     },
     {
-      "step_id": "step_deferredTextInput_input_c474953b6_9_3",
+      "step_id": "step_deferredTextInput_input_c474953b6_7_3",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "${{secret:AZURE_OPENAI_API_KEY}}"
+        "text": "fake"
       },
       "description": "Type the authored value into the active text prompt.",
       "content_refs": [],
@@ -2530,7 +2521,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_deferredTextInput_assertQuestion_c474953b6_9_3"
+        "step_deferredTextInput_assertQuestion_c474953b6_7_3"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2540,7 +2531,7 @@
       ]
     },
     {
-      "step_id": "step_deferredTextInput_confirm_c474953b6_9_3",
+      "step_id": "step_deferredTextInput_confirm_c474953b6_7_3",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -2552,7 +2543,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_deferredTextInput_input_c474953b6_9_3"
+        "step_deferredTextInput_input_c474953b6_7_3"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2562,7 +2553,7 @@
       ]
     },
     {
-      "step_id": "step_deferredTextInput_assertQuestion_c474953b6_9_4",
+      "step_id": "step_deferredTextInput_assertQuestion_c474953b6_7_4",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2572,7 +2563,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_deferredTextInput_confirm_c474953b6_9_3"
+        "step_deferredTextInput_confirm_c474953b6_7_3"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2583,7 +2574,7 @@
       ]
     },
     {
-      "step_id": "step_deferredTextInput_input_c474953b6_9_4",
+      "step_id": "step_deferredTextInput_input_c474953b6_7_4",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
@@ -2595,7 +2586,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_deferredTextInput_assertQuestion_c474953b6_9_4"
+        "step_deferredTextInput_assertQuestion_c474953b6_7_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2605,7 +2596,7 @@
       ]
     },
     {
-      "step_id": "step_deferredTextInput_confirm_c474953b6_9_4",
+      "step_id": "step_deferredTextInput_confirm_c474953b6_7_4",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -2617,7 +2608,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_deferredTextInput_input_c474953b6_9_4"
+        "step_deferredTextInput_input_c474953b6_7_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2627,7 +2618,7 @@
       ]
     },
     {
-      "step_id": "step_browserM365PasswordSignIn_assertPassword_c474953b6_9_5",
+      "step_id": "step_browserM365PasswordSignIn_assertPassword_c474953b6_7_5",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2637,7 +2628,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_deferredTextInput_confirm_c474953b6_9_4"
+        "step_deferredTextInput_confirm_c474953b6_7_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2648,7 +2639,7 @@
       ]
     },
     {
-      "step_id": "step_browserM365PasswordSignIn_focusPassword_c474953b6_9_5",
+      "step_id": "step_browserM365PasswordSignIn_focusPassword_c474953b6_7_5",
       "agent": "interaction",
       "tool": "click",
       "parameters": {
@@ -2662,7 +2653,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_browserM365PasswordSignIn_assertPassword_c474953b6_9_5"
+        "step_browserM365PasswordSignIn_assertPassword_c474953b6_7_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2672,7 +2663,7 @@
       ]
     },
     {
-      "step_id": "step_browserM365PasswordSignIn_enterPassword_c474953b6_9_5",
+      "step_id": "step_browserM365PasswordSignIn_enterPassword_c474953b6_7_5",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
@@ -2684,7 +2675,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_browserM365PasswordSignIn_focusPassword_c474953b6_9_5"
+        "step_browserM365PasswordSignIn_focusPassword_c474953b6_7_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2694,7 +2685,7 @@
       ]
     },
     {
-      "step_id": "step_browserM365PasswordSignIn_submitPassword_c474953b6_9_5",
+      "step_id": "step_browserM365PasswordSignIn_submitPassword_c474953b6_7_5",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -2706,7 +2697,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_browserM365PasswordSignIn_enterPassword_c474953b6_9_5"
+        "step_browserM365PasswordSignIn_enterPassword_c474953b6_7_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2716,7 +2707,7 @@
       ]
     },
     {
-      "step_id": "step_browserM365PasswordSignIn_assertStaySignedIn_c474953b6_9_5",
+      "step_id": "step_browserM365PasswordSignIn_assertStaySignedIn_c474953b6_7_5",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2726,7 +2717,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_browserM365PasswordSignIn_submitPassword_c474953b6_9_5"
+        "step_browserM365PasswordSignIn_submitPassword_c474953b6_7_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2737,7 +2728,7 @@
       ]
     },
     {
-      "step_id": "step_browserM365PasswordSignIn_confirmStaySignedIn_c474953b6_9_5",
+      "step_id": "step_browserM365PasswordSignIn_confirmStaySignedIn_c474953b6_7_5",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -2749,7 +2740,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_browserM365PasswordSignIn_assertStaySignedIn_c474953b6_9_5"
+        "step_browserM365PasswordSignIn_assertStaySignedIn_c474953b6_7_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2760,7 +2751,7 @@
       ]
     },
     {
-      "step_id": "step_assertReady_assertReady_c474953b6_9_6",
+      "step_id": "step_assertReady_assertReady_c474953b6_7_6",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2770,7 +2761,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_browserM365PasswordSignIn_confirmStaySignedIn_c474953b6_9_5"
+        "step_browserM365PasswordSignIn_confirmStaySignedIn_c474953b6_7_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2781,7 +2772,7 @@
       ]
     },
     {
-      "step_id": "step_addAndOpenApp_assertAdd_c474953b6_10_1",
+      "step_id": "step_addAndOpenApp_assertAdd_c474953b6_8_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2791,7 +2782,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertReady_assertReady_c474953b6_9_6"
+        "step_assertReady_assertReady_c474953b6_7_6"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2803,7 +2794,7 @@
       ]
     },
     {
-      "step_id": "step_addAndOpenApp_add_c474953b6_10_1",
+      "step_id": "step_addAndOpenApp_add_c474953b6_8_1",
       "agent": "interaction",
       "tool": "click",
       "parameters": {
@@ -2817,7 +2808,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_addAndOpenApp_assertAdd_c474953b6_10_1"
+        "step_addAndOpenApp_assertAdd_c474953b6_8_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2829,7 +2820,7 @@
       ]
     },
     {
-      "step_id": "step_addAndOpenApp_assertAdded_c474953b6_10_1",
+      "step_id": "step_addAndOpenApp_assertAdded_c474953b6_8_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2839,7 +2830,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_addAndOpenApp_add_c474953b6_10_1"
+        "step_addAndOpenApp_add_c474953b6_8_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2851,7 +2842,7 @@
       ]
     },
     {
-      "step_id": "step_addAndOpenApp_open_c474953b6_10_1",
+      "step_id": "step_addAndOpenApp_open_c474953b6_8_1",
       "agent": "interaction",
       "tool": "click",
       "parameters": {
@@ -2865,7 +2856,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_addAndOpenApp_assertAdded_c474953b6_10_1"
+        "step_addAndOpenApp_assertAdded_c474953b6_8_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2877,7 +2868,7 @@
       ]
     },
     {
-      "step_id": "step_addAndOpenApp_assertReady_c474953b6_10_1",
+      "step_id": "step_addAndOpenApp_assertReady_c474953b6_8_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2887,7 +2878,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_addAndOpenApp_open_c474953b6_10_1"
+        "step_addAndOpenApp_open_c474953b6_8_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2899,30 +2890,52 @@
       ]
     },
     {
-      "step_id": "step_sendTeamsMessage_assertInput_c474953b6_11_1",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Teams \"Type a message\" input is visible.",
+      "step_id": "step_sendTeamsMessage_dismissHover_c474953b6_9_1",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "esc"
+      },
+      "description": "Press Escape to dismiss the app hover card before composing the first request.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_addAndOpenApp_assertReady_c474953b6_10_1"
+        "step_addAndOpenApp_assertReady_c474953b6_8_1"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
         "component:browser",
         "host_surface:teams",
-        "entry_state:chat-ready",
-        "action:send-message",
+        "entry_state:initial-conversation"
+      ]
+    },
+    {
+      "step_id": "step_sendTeamsMessage_assertInput_c474953b6_9_1",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Teams conversation for ${{var:app_name}}local is open with an empty Type a message input. An app hover card does not cover that input.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_sendTeamsMessage_dismissHover_c474953b6_9_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "host_surface:teams",
+        "entry_state:initial-conversation",
         "step_retry_timeout: 120"
       ]
     },
     {
-      "step_id": "step_sendTeamsMessage_focusInput_c474953b6_11_1",
+      "step_id": "step_sendTeamsMessage_focusInput_c474953b6_9_1",
       "agent": "interaction",
       "tool": "click",
       "parameters": {
@@ -2930,120 +2943,475 @@
         "x": 200,
         "y": 712
       },
-      "description": "Click the Teams \"Type a message\" input.",
+      "description": "Click inside the visible Type a message input in the Teams conversation for ${{var:app_name}}local, not the app name or hover card.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_sendTeamsMessage_assertInput_c474953b6_11_1"
+        "step_sendTeamsMessage_assertInput_c474953b6_9_1"
       ],
-      "preconditions": [
-        "dhash:200:712:16:5:258c421e0d2c2d1c",
-        "dhash:200:712:96:5:0020887362000200",
-        "dhash:200:712:0:10:24b4b08e8e8c81a1"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": [
         "component:browser",
         "host_surface:teams",
-        "entry_state:chat-ready",
-        "action:send-message"
+        "entry_state:initial-conversation",
+        "ocr:true"
       ]
     },
     {
-      "step_id": "step_sendTeamsMessage_type_c474953b6_11_1",
+      "step_id": "step_sendTeamsMessage_type_c474953b6_9_1",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
         "text": "What is the Contoso Electronics PerksPlus program?"
       },
-      "description": "Type \"What is the Contoso Electronics PerksPlus program?\" into the Teams message input.",
+      "description": "Type the authored request into the focused Teams message input.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_sendTeamsMessage_focusInput_c474953b6_11_1"
+        "step_sendTeamsMessage_focusInput_c474953b6_9_1"
       ],
-      "preconditions": [
-        "dhash:512:384:0:20:24b4b08e8e8c80a9"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": [
         "component:browser",
         "host_surface:teams",
-        "entry_state:chat-ready",
-        "action:send-message"
+        "entry_state:initial-conversation"
       ]
     },
     {
-      "step_id": "step_sendTeamsMessage_send_c474953b6_11_1",
+      "step_id": "step_sendTeamsMessage_assertDraft_c474953b6_9_1",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the editable message input for ${{var:app_name}}local visibly contains the complete draft What is the Contoso Electronics PerksPlus program?. Text elsewhere on the page does not count.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_sendTeamsMessage_type_c474953b6_9_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "host_surface:teams",
+        "entry_state:initial-conversation",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_sendTeamsMessage_send_c474953b6_9_1",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
         "key": "enter"
       },
-      "description": "Press Enter to send the Teams message.",
+      "description": "Press Enter to send the verified Teams draft to the running application.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_sendTeamsMessage_type_c474953b6_11_1"
+        "step_sendTeamsMessage_assertDraft_c474953b6_9_1"
       ],
-      "preconditions": [
-        "dhash:512:384:0:20:24b4b08e8e8c80b9"
-      ],
+      "preconditions": [],
       "postconditions": [],
       "tags": [
         "component:browser",
         "host_surface:teams",
-        "entry_state:chat-ready",
-        "action:send-message"
+        "entry_state:initial-conversation"
       ]
     },
     {
-      "step_id": "step_assertChatReplied_assert_c474953b6_11_2",
+      "step_id": "step_sendTeamsMessage_assertSent_c474953b6_9_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the current assistant turn is complete and contains a non-empty response.",
+      "description": "@assertion the conversation for ${{var:app_name}}local visibly contains a new outgoing user message What is the Contoso Electronics PerksPlus program? and the composer no longer contains that draft. A draft, prompt suggestion or failed-send indicator does not count. An assistant reply is not required.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_sendTeamsMessage_send_c474953b6_11_1"
+        "step_sendTeamsMessage_send_c474953b6_9_1"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
         "component:browser",
-        "action:assert-chat-response",
-        "expectation:replied",
+        "host_surface:teams",
+        "entry_state:initial-conversation",
         "step_retry_timeout: 120"
       ]
     },
     {
-      "step_id": "step_assertChatNotContains_assert_c474953b6_11_3",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the current assistant response does not contain \"error\".",
+      "step_id": "step_focusApplicationTerminal_switchWindow_c474953b6_9_2",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "alt+tab"
+      },
+      "description": "Switch from the Teams browser to the running application's Visual Studio Code window.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertChatReplied_assert_c474953b6_11_2"
+        "step_sendTeamsMessage_assertSent_c474953b6_9_1"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:browser",
-        "action:assert-chat-response",
-        "expectation:not-contains",
+        "component:terminal",
+        "action:focus-application"
+      ]
+    },
+    {
+      "step_id": "step_focusApplicationTerminal_assertWorkbench_c474953b6_9_2",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the foreground window is Visual Studio Code with the generated application's workspace and an active debug session, not the Teams browser.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_focusApplicationTerminal_switchWindow_c474953b6_9_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:terminal",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_open_c474953b6_9_3",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "f1"
+      },
+      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_focusApplicationTerminal_assertWorkbench_c474953b6_9_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertPalette_c474953b6_9_3",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_open_c474953b6_9_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_filter_c474953b6_9_3",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Terminal: Focus Terminal"
+      },
+      "description": "Type the resolved command title into the active Command Palette.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertPalette_c474953b6_9_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertCommand_c474953b6_9_3",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Command Palette input box reads >Terminal: Focus Terminal and the highlighted command listed under it is titled Terminal: Focus Terminal.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_filter_c474953b6_9_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_execute_c474953b6_9_3",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to execute the selected Command Palette command.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertCommand_c474953b6_9_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_open_c474953b6_9_4",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "f1"
+      },
+      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_execute_c474953b6_9_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertPalette_c474953b6_9_4",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_open_c474953b6_9_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_filter_c474953b6_9_4",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Terminal: Switch Active Terminal"
+      },
+      "description": "Type the resolved command title into the active Command Palette.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertPalette_c474953b6_9_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertCommand_c474953b6_9_4",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Command Palette input box reads >Terminal: Switch Active Terminal and the highlighted command listed under it is titled Terminal: Switch Active Terminal.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_filter_c474953b6_9_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_execute_c474953b6_9_4",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to execute the selected Command Palette command.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertCommand_c474953b6_9_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_filterOption_filter_c474953b6_9_5",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Python Debug Console"
+      },
+      "description": "Type the resolved option label into the active option picker.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_execute_c474953b6_9_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect"
+      ]
+    },
+    {
+      "step_id": "step_filterOption_assertOption_c474953b6_9_5",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the option Python Debug Console is visible and selectable in the filtered option picker.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_filterOption_filter_c474953b6_9_5"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_filterOption_confirm_c474953b6_9_5",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to confirm the filtered option.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_filterOption_assertOption_c474953b6_9_5"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect"
+      ]
+    },
+    {
+      "step_id": "step_applicationTerminal_waitForRequest_c474953b6_9_6",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the focused VS Code integrated terminal is the running application's Python Debug Console for src/app.py and visibly contains new application output from the Teams request just sent: Existing messages before sending to prompt: 0 messages. Startup logs, an earlier request, a shell command, or echoed text do not count.",
+      "content_refs": [],
+      "timeout": 120,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_filterOption_confirm_c474953b6_9_5"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:terminal",
+        "action:wait-application-request",
+        "step_retry_timeout: 120"
+      ]
+    },
+    {
+      "step_id": "step_applicationTerminal_assertDiagnostic_c474953b6_9_6",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the running application's Python Debug Console visibly contains this exact application-emitted diagnostic prefix after the new request output Existing messages before sending to prompt: 0 messages: Error code: 401 - {'error': {'message': 'Incorrect API key provided. Require the complete literal prefix, allowing visual line wrapping only. Do not accept echoed or mocked text, stale output, a generic status code, input validation, a chat error, or a Search configuration error. Do not transcribe any credential suffix.",
+      "content_refs": [],
+      "timeout": 120,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_applicationTerminal_waitForRequest_c474953b6_9_6"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:terminal",
+        "action:assert-application-diagnostic",
         "step_retry_timeout: 120"
       ]
     }

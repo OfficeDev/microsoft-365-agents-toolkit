@@ -5,6 +5,7 @@ const allowedCaseFields = new Set([
   "scenarioId",
   "workItemIds",
   "featureFlags",
+  "plainOpenAIEnvironment",
   "steps",
   "gate",
 ]);
@@ -181,6 +182,19 @@ function validateCaseBundle({ bundle, sourcePath }) {
         value: caseDefinition,
         yamlPath,
       });
+      if (
+        caseDefinition.plainOpenAIEnvironment !== undefined &&
+        typeof caseDefinition.plainOpenAIEnvironment !== "boolean"
+      ) {
+        diagnostics.push(
+          createDiagnostic(
+            "VCB_PLAIN_OPENAI_ENV_INVALID",
+            sourcePath,
+            `${yamlPath}.plainOpenAIEnvironment`,
+            "plainOpenAIEnvironment must be a boolean.",
+          ),
+        );
+      }
       if (
         featureFlagsAreInvalid(
           caseDefinition.featureFlags,

@@ -898,6 +898,214 @@ async function compileFixture(fileName, transform) {
   });
 }
 
+test("VCB-213: local no-action preview checks for Add before requiring chat and a reply", async () => {
+  const result = await compileFixture("da-no-action.yml", (text) => text);
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  const local = result.value.find(
+    ({ caseId }) => caseId === "da-no-action-local-copilot",
+  ).plan;
+  const install = (step) => step.tags.includes("action:add-agent-if-offered");
+  assert.equal(local.steps.filter(install).length, 1);
+  const index = local.steps.findIndex(install);
+  const [signIn, check, ready] = local.steps.slice(index - 1, index + 2);
+  assert.match(signIn.step_id, /confirmStaySignedIn/);
+  assert.equal(check.agent, "script");
+  assert.deepEqual(check.depends_on, [signIn.step_id]);
+  assert.deepEqual(ready.depends_on, [check.step_id]);
+  assert.match(ready.description, /chat open.*visible message input/i);
+  assert.equal(ready.continue_on_error, "false");
+  assert.ok(
+    local.steps
+      .slice(index + 2)
+      .some((step) =>
+        /current assistant turn is complete and contains a non-empty response/.test(
+          step.description,
+        ),
+      ),
+  );
+});
+
+test("VCB-216 / VCB-220 / VCB-221 / VCB-222 / VCB-223: every Copilot Chrome target handles its own card before chat readiness", async () => {
+  for (const file of (await fs.readdir(casesDirectory)).filter((name) =>
+    name.endsWith(".yml"),
+  )) {
+    const source = await fs.readFile(path.join(casesDirectory, file), "utf8");
+    const bundle = require("yaml").parse(source);
+    const result = compileInlineSource(source, file);
+    assert.ok(result.ok, JSON.stringify(result.diagnostics));
+    for (const { caseId, plan, templateId } of result.value) {
+      const { steps } = plan;
+      const authored = bundle.cases
+        .find((c) => c.id === caseId)
+        .steps.map((key) => bundle.steps[key]);
+      const targets = authored.filter(
+        (step) =>
+          step.type === "target" &&
+          step.with.profile.endsWith("Copilot (Chrome)"),
+      );
+      const cards = steps.filter((step) =>
+        step.tags?.includes("action:add-agent-if-offered"),
+      );
+      assert.equal(cards.length, targets.length, caseId);
+      for (const [index, card] of cards.entries()) {
+        const profile = targets[index].with.profile;
+        const remoteDA = profile === "Preview in Copilot (Chrome)";
+        const port =
+          remoteDA && templateId !== "da/mcp-server" ? "9225" : "9223";
+        const environment =
+          remoteDA || profile.includes("Remote") ? "dev" : "local";
+        assert.equal(card.agent, "script", caseId);
+        assert.equal(card.continue_on_error, "false", caseId);
+        assert.equal(card.tool, "python", caseId);
+        assert.deepEqual(
+          card.parameters,
+          {
+            path: "components/browser/copilot/add-if-offered.py",
+            args: [
+              port,
+              `/home/vscode/AgentsToolkitProjects/\${{var:app_name}}/appPackage/build/manifest.${environment}.json`,
+            ],
+            show_script: true,
+          },
+          caseId,
+        );
+        const i = steps.indexOf(card);
+        assert.match(steps[i - 1].step_id, /confirmStaySignedIn/);
+        assert.deepEqual(card.depends_on, [steps[i - 1].step_id]);
+        assert.deepEqual(steps[i + 1].depends_on, [card.step_id]);
+        assert.equal(steps[i + 1].continue_on_error, "false");
+        assert.match(
+          steps[i + 1].description,
+          /chat open.*visible message input/,
+        );
+        if (
+          authored.some(
+            (step) =>
+              step.type === "checks" &&
+              step.with.some((check) => check.type === "chat"),
+          )
+        ) {
+          assert.ok(
+            steps
+              .slice(i + 2)
+              .some((step) =>
+                step.step_id?.startsWith("step_sendCopilotMessage_send_"),
+              ),
+            caseId,
+          );
+        }
+      }
+    }
+  }
+  const legacyFlag = "\n      openAgentCardIfOffered: true";
+  const localProfile = 'profile: "Preview Local in Copilot (Chrome)"';
+  const implicit = await compileFixture("da-no-action.yml", (source) => source);
+  const explicit = await compileFixture("da-no-action.yml", (source) =>
+    source.replace(localProfile, localProfile + legacyFlag),
+  );
+  assert.deepEqual(explicit, implicit);
+  const teams = await compileFixture("da-no-action.yml", (source) =>
+    source.replace(
+      localProfile,
+      'profile: "Debug in Teams (Chrome)"' + legacyFlag,
+    ),
+  );
+  assert.equal(teams.ok, false);
+  assert.equal(teams.diagnostics[0].code, "VCB_TARGET_INPUT_INVALID");
+});
+
+test("VCB-217: only two fresh local Teams apps use the recorded confirmation before chat", async () => {
+  const cases = [
+    [
+      "custom-copilot-rag-azure-ai-search.yml",
+      "rag-azure-ai-search-py-azure-openai-local-teams",
+    ],
+    [
+      "custom-copilot-rag-custom-api.yml",
+      "rag-custom-api-py-openai-local-teams",
+    ],
+  ];
+  const recording = JSON.parse(
+    await fs.readFile(
+      path.join(casesDirectory, "../groups/group__debug_in_teams_local.json"),
+      "utf8",
+    ),
+  );
+  const recordedOpen = recording.steps.find(
+    (s) => s.step_id === "step_22db8609",
+  );
+  for (const [file, selected] of cases) {
+    const result = await compileFixture(file, (source) => source);
+    assert.ok(result.ok, JSON.stringify(result.diagnostics));
+    assert.ok(result.value.some((r) => r.caseId === selected));
+    for (const {
+      caseId,
+      plan: { steps },
+    } of result.value) {
+      const fresh = steps.filter((s) =>
+        s.step_id.startsWith("step_openFreshLocalApp_"),
+      );
+      if (caseId !== selected) {
+        assert.equal(fresh.length, 0, caseId);
+        continue;
+      }
+      assert.equal(fresh.length, 5, caseId);
+      const [details, add, installed, open, ready] = fresh;
+      assert.match(details.description, /\$\{\{var:app_name\}\}local.*Add/);
+      assert.match(add.description, /"Add"/);
+      assert.doesNotMatch(add.description, /Open/);
+      assert.match(
+        installed.description,
+        /installation confirmation.*\$\{\{var:app_name\}\}local.*Open/,
+      );
+      assert.deepEqual(open.parameters, recordedOpen.parameters);
+      assert.deepEqual(
+        open.preconditions,
+        recordedOpen.preconditions.filter((p) => !p.includes(":0:10:")),
+      );
+      assert.ok(!open.tags.includes("ocr:true"));
+      assert.match(
+        ready.description,
+        /conversation.*\$\{\{var:app_name\}\}.*message box/,
+      );
+      for (let i = 1; i < fresh.length; i++) {
+        assert.deepEqual(fresh[i].depends_on, [fresh[i - 1].step_id]);
+        assert.equal(fresh[i].continue_on_error, "false");
+      }
+      assert.ok(
+        !steps.some((s) => s.step_id.startsWith("step_addAndOpenApp_")),
+      );
+      assert.ok(
+        steps
+          .slice(steps.indexOf(ready) + 1)
+          .some((s) => s.tags.includes("expectation:replied")),
+      );
+    }
+  }
+});
+
+test("VCB-217: a fresh local Teams entry cannot be used on another activation", async () => {
+  const file = "custom-copilot-rag-custom-api.yml";
+  for (const [from, to] of [
+    ["entryState: fresh-local-app", "entryState: unknown"],
+    [
+      "destination: chat\n      entryState:",
+      "destination: page\n      entryState:",
+    ],
+    [
+      'profile: "Debug in Teams (Chrome)"',
+      'profile: "Debug in Microsoft 365 Agents Playground"',
+    ],
+  ]) {
+    const result = await compileFixture(file, (source) => {
+      assert.ok(source.includes(from));
+      return source.replace(from, to);
+    });
+    assert.equal(result.ok, false);
+    assert.equal(result.diagnostics[0].code, "VCB_OPEN_ADAPTER_UNKNOWN");
+  }
+});
+
 test("VCB-184 / DCR-UI-UPD-01: standalone DCR update owns three provisions and gated stages", async () => {
   const source = path.join(casesDirectory, "da-mcp-dcr-update.yml");
   assert.ok(fsSync.existsSync(source), "Missing independent DCR update case");
@@ -3002,6 +3210,9 @@ test("VCB-164: Chrome target acquires input focus with OCR before account entry"
   const accountAssertion = generated.plan.steps.find((step) =>
     step.step_id.includes("browserM365SignIn_assertAccount"),
   );
+  const selectAccount = generated.plan.steps.find((step) =>
+    step.step_id.includes("browserM365SignIn_selectAccount"),
+  );
   const accountEntry = generated.plan.steps.find((step) =>
     step.step_id.includes("browserM365SignIn_enterAccount"),
   );
@@ -3014,6 +3225,7 @@ test("VCB-164: Chrome target acquires input focus with OCR before account entry"
 
   assert.notEqual(pageAssertion, undefined);
   assert.notEqual(focusAccount, undefined);
+  assert.notEqual(selectAccount, undefined);
   assert.equal(pageAssertion.agent, "assertion");
   assert.doesNotMatch(pageAssertion.description, /focused/);
   assert.equal(focusAccount.tool, "click");
@@ -3026,8 +3238,11 @@ test("VCB-164: Chrome target acquires input focus with OCR before account entry"
     accountAssertion.description,
     "@assertion the Microsoft sign-in page is visible in Chrome with an email or username input that is focused.",
   );
+  assert.equal(selectAccount.tool, "keyboard_shortcut");
+  assert.deepEqual(selectAccount.parameters, { keys: "ctrl+a" });
+  assert.deepEqual(selectAccount.depends_on, [accountAssertion.step_id]);
   assert.equal(accountEntry.tool, "type_text");
-  assert.deepEqual(accountEntry.depends_on, [accountAssertion.step_id]);
+  assert.deepEqual(accountEntry.depends_on, [selectAccount.step_id]);
   assert.equal(enteredAccountAssertion.agent, "assertion");
   assert.equal(
     enteredAccountAssertion.description,
@@ -3040,16 +3255,181 @@ test("VCB-164: Chrome target acquires input focus with OCR before account entry"
   assert.deepEqual(
     generated.plan.steps
       .filter((step) => step.step_id.includes("browserM365SignIn"))
-      .slice(0, 6),
+      .slice(0, 7),
     [
       pageAssertion,
       focusAccount,
       accountAssertion,
+      selectAccount,
       accountEntry,
       enteredAccountAssertion,
       accountSubmit,
     ],
   );
+});
+
+test("VCB-225: the Regular DA recording guards account and password entry without relying on Next coordinates", async () => {
+  const plan = JSON.parse(
+    await fs.readFile(
+      path.join(
+        casesDirectory,
+        "../plans/Regular_DA_Add_Action_And_Capability_Remote_Debug.json",
+      ),
+      "utf8",
+    ),
+  );
+  const order = plan.plan_metadata.execution_order;
+  const steps = order
+    .slice(order.indexOf("step_21e8ad28") + 1, order.indexOf("step_8af34b7b"))
+    .map((id) => plan.steps.find((s) => s.step_id === id));
+  assert.deepEqual(
+    steps.map((s) => [s.agent, s.tool]),
+    [
+      ["assertion", ""],
+      ["interaction", "click"],
+      ["assertion", ""],
+      ["interaction", "keyboard_shortcut"],
+      ["interaction", "type_text"],
+      ["assertion", ""],
+      ["interaction", "key_press"],
+      ["assertion", ""],
+      ["interaction", "type_text"],
+      ["interaction", "key_press"],
+    ],
+  );
+  const [
+    page,
+    focus,
+    focused,
+    selectAccount,
+    account,
+    entered,
+    next,
+    passwordForm,
+    password,
+    submit,
+  ] = steps;
+  assert.match(page.description, /login\.microsoftonline\.com/);
+  assert.ok(focus.tags.includes("ocr:true"));
+  assert.deepEqual(focus.preconditions, []);
+  assert.match(focused.description, /focused/);
+  assert.equal(selectAccount.parameters.keys, "ctrl+a");
+  assert.deepEqual(selectAccount.depends_on, [focused.step_id]);
+  assert.equal(account.parameters.text, "${{env:M365_ACCOUNT_NAME}}");
+  assert.ok(entered.description.includes(account.parameters.text));
+  assert.equal(next.parameters.key, "enter");
+  assert.deepEqual(next.preconditions, []);
+  assert.ok(passwordForm.description.includes(account.parameters.text));
+  assert.match(passwordForm.description, /focused/);
+  assert.equal(password.parameters.text, "${{secret:M365_ACCOUNT_PASSWORD}}");
+  assert.equal(submit.parameters.key, "enter");
+  for (const step of steps)
+    assert.ok(!(step.tags ?? []).includes("force_run:true"));
+});
+
+test("VCB-226: identify the highlighted OAuth command even when the query and result are clipped", async () => {
+  const result = await compileFixture(
+    "feature-da-no-action-add-action.yml",
+    (text) => text,
+  );
+  assert.equal(result.ok, true);
+  const { steps } = result.value.find(
+    (p) => p.caseId === "feature-da-no-action-oauth-auth-remote-preview",
+  ).plan;
+  const title =
+    "Microsoft 365 Agents: Add Configurations to Support Actions with Authentication in Declarative Agent";
+  const index = steps.findIndex(
+    (s) => s.tool === "type_text" && s.parameters.text === title,
+  );
+  assert.ok(index > 0);
+  const [palette, filter, selection, enter, prompt] = steps.slice(
+    index - 1,
+    index + 4,
+  );
+  assert.match(palette.description, /> character/);
+  assert.deepEqual(filter.depends_on, [palette.step_id]);
+  const prefix = "Microsoft 365 Agents: Add Configurations to Support Actions";
+  const extension = path.join(casesDirectory, "../../../../vscode-extension");
+  const manifest = JSON.parse(
+    await fs.readFile(path.join(extension, "package.json"), "utf8"),
+  );
+  const nls = JSON.parse(
+    await fs.readFile(path.join(extension, "package.nls.json"), "utf8"),
+  );
+  const matchingCommands = manifest.contributes.commands.filter(
+    ({ category, title }) =>
+      `${category}: ${nls[title.slice(1, -1)] ?? title}`.startsWith(prefix),
+  );
+  assert.deepEqual(
+    matchingCommands.map((c) => c.command),
+    ["fx-extension.addAuthAction"],
+  );
+  assert.ok(selection.description.includes(`has the exact title ${title}.`));
+  assert.ok(selection.description.includes(`"${prefix}"`));
+  assert.match(selection.description, /ellipsis/);
+  assert.deepEqual(enter.depends_on, [selection.step_id]);
+  assert.equal(enter.parameters.key, "enter");
+  assert.match(prompt.description, /Import Manifest File/);
+  for (const { plan } of result.value) {
+    for (const [i, step] of plan.steps.entries()) {
+      if (!step.step_id.startsWith("step_executeCommand_assertCommand_"))
+        continue;
+      const command = plan.steps[i - 1].parameters.text;
+      assert.equal(
+        step.description,
+        command === title
+          ? selection.description
+          : `@assertion the Command Palette input box reads >${command} and the highlighted command listed under it is titled ${command}.`,
+        `${plan.plan_metadata.name}: ${command}`,
+      );
+    }
+  }
+});
+
+test("VCB-227: Regular DA sends only after identifying the agent chat and verifying its draft", async () => {
+  const plan = JSON.parse(
+    await fs.readFile(
+      path.join(
+        casesDirectory,
+        "../plans/Regular_DA_Add_Action_And_Capability_Remote_Debug.json",
+      ),
+      "utf8",
+    ),
+  );
+  const order = plan.plan_metadata.execution_order;
+  const tail = order
+    .slice(order.indexOf("step_addAgentIfOffered_regularDaRemote"))
+    .map((id) => plan.steps.find((s) => s.step_id === id));
+  assert.deepEqual(
+    tail.map((s) => [s.agent, s.tool]),
+    [
+      ["script", "python"],
+      ["assertion", ""],
+      ["interaction", "click"],
+      ["assertion", ""],
+      ["interaction", "type_text"],
+      ["assertion", ""],
+      ["interaction", "key_press"],
+      ["assertion", ""],
+    ],
+  );
+  const [, ready, focus, focused, type, draft, send, result] = tail;
+  for (const step of [ready, focused, draft, result]) {
+    assert.ok(step.description.includes("${{var:app_name}}dev"));
+    assert.equal(step.continue_on_error, "false");
+  }
+  assert.ok(focus.tags.includes("ocr:true"));
+  assert.match(focused.description, /focused/);
+  assert.equal(type.step_id, "step_28c1030c");
+  assert.ok(draft.description.includes(type.parameters.text));
+  assert.equal(send.step_id, "step_a9ea97c2");
+  assert.equal(send.parameters.key, "enter");
+  assert.match(result.description, /no errors/i);
+  for (const [i, step] of tail.entries()) {
+    if (i === 0) continue;
+    assert.deepEqual(step.depends_on, [tail[i - 1].step_id]);
+    assert.deepEqual(step.preconditions, []);
+  }
 });
 
 test("VCB-84: target profile selection follows the explicit case declaration", async () => {
@@ -3650,6 +4030,151 @@ test("VCB-161: Weather OpenAI Playground redirects use the Playground lifecycle"
     );
   }
 });
+
+test("VCB-214: basic CEA plain OpenAI redirects use the Playground lifecycle before launch", async (t) => {
+  const result = await compileFixture(
+    "basic-custom-engine-agent.yml",
+    (sourceText) => sourceText,
+  );
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+
+  for (const language of ["ts", "js"]) {
+    const caseId = `basic-cea-${language}-openai-playground`;
+    await t.test(caseId, () => {
+      const { plan } = result.value.find((entry) => entry.caseId === caseId);
+      const redirects = plan.steps.filter((step) =>
+        step.parameters.sample?.includes('VARIABLE_NAME="OPENAI_BASE_URL"'),
+      );
+      assert.equal(redirects.length, 1);
+      const [redirect] = redirects;
+      assert.ok(redirect.tags.includes("operation:playground-environment"));
+      const { sample } = redirect.parameters;
+      assert.ok(
+        sample.includes(
+          'VARIABLE_VALUE="${{env:AZURE_OPENAI_ENDPOINT}}/openai/v1"',
+        ),
+      );
+      assert.match(sample, /m365agents\.playground\.yml/);
+      assert.match(sample, /target: \.\/\.localConfigs\.playground/);
+      assert.doesNotMatch(sample, /m365agents\.local\.yml/);
+
+      const launch = plan.steps.find(
+        (step) =>
+          step.parameters.text === "Debug in Microsoft 365 Agents Playground",
+      );
+      const order = plan.plan_metadata.execution_order;
+      const redirectIndex = order.indexOf(redirect.step_id);
+      assert.ok(
+        redirectIndex >= 0 && redirectIndex < order.indexOf(launch.step_id),
+      );
+    });
+  }
+});
+
+test("VCB-215: the two Python local OpenAI cases isolate the app endpoint and keep the host v1 redirect", async () => {
+  const { parse } = require("yaml");
+  const { prepareVscuseConfig } = require("./prepare-vscuse-config.cjs");
+  const config = await fs.readFile(
+    path.join(__dirname, "..", "config.yaml"),
+    "utf8",
+  );
+  const shared = parse(config);
+  for (const [file, caseId] of [
+    ["general-teams-agent.yml", "general-teams-py-openai-local-teams"],
+    [
+      "custom-copilot-rag-azure-ai-search.yml",
+      "rag-azure-ai-search-py-openai-local-teams",
+    ],
+  ]) {
+    const result = await compileFixture(file, (sourceText) => sourceText);
+    assert.ok(result.ok, JSON.stringify(result.diagnostics));
+    const isolated = result.value.filter(({ plan }) =>
+      plan.plan_metadata.tags.includes("app_env:plain_openai"),
+    );
+    assert.deepEqual(
+      isolated.map((entry) => entry.caseId),
+      [caseId],
+    );
+    const { plan } = isolated[0];
+    assert.ok(
+      plan.steps.some((step) =>
+        step.parameters.sample?.includes(
+          'VARIABLE_NAME="OPENAI_BASE_URL" VARIABLE_VALUE="${{env:AZURE_OPENAI_ENDPOINT}}/openai/v1"',
+        ),
+      ),
+    );
+    assert.ok(
+      plan.steps.some(
+        (step) => step.parameters.text === "${{secret:AZURE_OPENAI_API_KEY}}",
+      ),
+    );
+    const prepared = parse(prepareVscuseConfig(config, JSON.stringify(plan)));
+    assert.deepEqual(prepared, {
+      ...shared,
+      docker: {
+        ...shared.docker,
+        environment: {
+          ...shared.docker.environment,
+          AZURE_OPENAI_ENDPOINT: "",
+        },
+      },
+    });
+    const azure = result.value.find(
+      (entry) =>
+        entry.caseId === caseId.replace("-py-openai-", "-py-azure-openai-"),
+    );
+    assert.deepEqual(
+      parse(prepareVscuseConfig(config, JSON.stringify(azure.plan))),
+      shared,
+    );
+  }
+});
+
+async function assertPlainOpenAIIsolation(file, expectedCaseIds) {
+  const { parse } = require("yaml");
+  const { prepareVscuseConfig } = require("./prepare-vscuse-config.cjs");
+  const config = await fs.readFile(
+    path.join(__dirname, "..", "config.yaml"),
+    "utf8",
+  );
+  const shared = parse(config);
+  const result = await compileFixture(file, (text) => text);
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  const isolated = result.value.filter(({ plan }) =>
+    plan.plan_metadata.tags.includes("app_env:plain_openai"),
+  );
+  assert.deepEqual(
+    new Set(isolated.map(({ caseId }) => caseId)),
+    new Set(expectedCaseIds),
+  );
+  for (const { caseId, plan } of isolated) {
+    const prepared = parse(prepareVscuseConfig(config, JSON.stringify(plan)));
+    assert.deepEqual(prepared.docker.environment, {
+      ...shared.docker.environment,
+      AZURE_OPENAI_ENDPOINT: "",
+      ...(caseId.endsWith("-copilot") ? { TEAMSFX_CEA_ENABLED: "true" } : {}),
+    });
+    assert.ok(
+      plan.steps.some((step) =>
+        step.parameters.sample?.includes(
+          'VARIABLE_NAME="OPENAI_BASE_URL" VARIABLE_VALUE="${{env:AZURE_OPENAI_ENDPOINT}}/openai/v1"',
+        ),
+      ),
+      caseId,
+    );
+  }
+}
+
+test("VCB-218: isolate only RAG Customize Python plain OpenAI local Teams and Copilot", () =>
+  assertPlainOpenAIIsolation("custom-copilot-rag-customize.yml", [
+    "rag-customize-py-openai-local-teams",
+    "rag-customize-py-openai-local-copilot",
+  ]));
+
+test("VCB-219: isolate only the RAG Custom API Python plain OpenAI local Teams case", () =>
+  assertPlainOpenAIIsolation("custom-copilot-rag-custom-api.yml", [
+    "rag-custom-api-py-openai-local-teams",
+  ]));
 
 test("VCB-68: a Python environment operation reads its interpreter from the case", async () => {
   const result = await compileFixture(
@@ -4290,6 +4815,75 @@ test("VCB-75: a local environment operation writes the variable into the local l
   );
   assert.equal(step.parameters.sample.includes("m365agents.local.yml"), true);
   assert.equal(step.parameters.sample.includes('"envs:"'), true);
+});
+
+test("VCB-224: verify the project environment on disk instead of reading a terminal screenshot", async (t) => {
+  const result = await compileFixture(
+    "feature-da-no-action-add-action.yml",
+    (source) => source,
+  );
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  const plan = result.value.find(
+    ({ caseId }) => caseId === "feature-da-no-action-entra-auth-remote-preview",
+  ).plan;
+  const mutation = plan.steps.filter((s) =>
+    s.tags?.includes("operation:project-environment"),
+  );
+  assert.equal(mutation.length, 1);
+  const [step] = mutation;
+  assert.equal(step.agent, "script");
+  assert.equal(step.tool, "python");
+  assert.equal(step.continue_on_error, "false");
+  assert.equal(step.parameters.show_script, true);
+  assert.deepEqual(step.parameters.args, [
+    "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+    "AGENT_SCOPE",
+    "personal",
+  ]);
+  const project = await fs.mkdtemp(
+    path.join(os.tmpdir(), "vscuse-project-env-"),
+  );
+  t.after(() => fs.rm(project, { recursive: true, force: true }));
+  const envFile = path.join(project, "env", ".env.dev");
+  await fs.mkdir(path.dirname(envFile));
+  const run = (value) =>
+    require("node:child_process").spawnSync(
+      process.platform === "win32" ? "python" : "python3",
+      [
+        path.join(casesDirectory, "..", step.parameters.path),
+        project,
+        step.parameters.args[1],
+        value,
+      ],
+      { encoding: "utf8" },
+    );
+  assert.notEqual(
+    run("personal").status,
+    0,
+    "missing file must not be created",
+  );
+  const valid = "OTHER=one\nAGENT_SCOPE=shared\n# keep me\n";
+  await fs.writeFile(envFile, valid);
+  const applied = run(step.parameters.args[2]);
+  assert.equal(applied.status, 0, applied.stderr);
+  assert.equal(
+    await fs.readFile(envFile, "utf8"),
+    valid.replace("=shared", "='personal'"),
+  );
+  for (const [before, value] of [
+    ["OTHER=one\n", "personal"],
+    [valid + "AGENT_SCOPE=two\n", "personal"],
+    [valid, "sensitive-canary\nEXTRA=x"],
+  ]) {
+    await fs.writeFile(envFile, before);
+    const invalid = run(value);
+    assert.notEqual(invalid.status, 0);
+    assert.doesNotMatch(
+      invalid.stdout + invalid.stderr,
+      /sensitive-canary|VSCUSE_PROJECT_ENVIRONMENT_UPDATED/,
+    );
+    assert.equal(await fs.readFile(envFile, "utf8"), before);
+  }
 });
 
 test("VCB-107: local user environment values update the fixed project file", async () => {
@@ -5261,18 +5855,12 @@ test("VCB-165: M365 login clicks resolve live targets and guard credential entry
     [
       "da-no-action.yml",
       "signInM365",
-      [
-        ["focusAccount", { button: "left", x: 369, y: 350 }],
-        ["next", { button: "left", x: 629, y: 484 }],
-      ],
+      [["focusAccount", { button: "left", x: 369, y: 350 }]],
     ],
     [
       "weather-agent.yml",
       "signInM365FromPicker",
-      [
-        ["useAnotherAccount", { button: "left", x: 447, y: 487 }],
-        ["next", { button: "left", x: 655, y: 505 }],
-      ],
+      [["useAnotherAccount", { button: "left", x: 447, y: 487 }]],
     ],
   ]) {
     const result = await compileFixture(fileName, (sourceText) => sourceText);
@@ -5293,18 +5881,42 @@ test("VCB-165: M365 login clicks resolve live targets and guard credential entry
       assert.match(guard.description, /Microsoft.*(Sign in|Pick an account)/);
       assert.deepEqual(click.depends_on, [guard.step_id]);
     }
+    const nextIndex = steps.findIndex((step) =>
+      step.step_id.startsWith(`step_${component}_next_`),
+    );
+    assert.equal(nextIndex >= 0, true, `${component}: next`);
+    const next = steps[nextIndex];
+    const enteredGuard = steps[nextIndex - 1];
+    assert.equal(next.tool, "key_press");
+    assert.deepEqual(next.parameters, { key: "enter" });
+    assert.deepEqual(next.preconditions, []);
+    assert.equal(next.tags.includes("ocr:true"), false, next.step_id);
+    assert.equal(enteredGuard.agent, "assertion");
+    assert.deepEqual(next.depends_on, [enteredGuard.step_id]);
+
     for (const action of ["typeAccount", "typePassword"]) {
       const entryIndex = steps.findIndex((step) =>
         step.step_id.startsWith(`step_${component}_${action}_`),
       );
       assert.equal(entryIndex >= 0, true, `${component}: ${action}`);
       const entry = steps[entryIndex];
-      const guard = steps[entryIndex - 1];
       assert.equal(entry.tool, "type_text");
       assert.deepEqual(entry.preconditions, []);
-      assert.equal(guard.agent, "assertion");
-      assert.match(guard.description, /input.*focused/);
-      assert.deepEqual(entry.depends_on, [guard.step_id]);
+      if (action === "typeAccount") {
+        const select = steps[entryIndex - 1];
+        const guard = steps[entryIndex - 2];
+        assert.equal(select.tool, "keyboard_shortcut");
+        assert.deepEqual(select.parameters, { keys: "ctrl+a" });
+        assert.equal(guard.agent, "assertion");
+        assert.match(guard.description, /input.*focused/);
+        assert.deepEqual(select.depends_on, [guard.step_id]);
+        assert.deepEqual(entry.depends_on, [select.step_id]);
+      } else {
+        const guard = steps[entryIndex - 1];
+        assert.equal(guard.agent, "assertion");
+        assert.match(guard.description, /input.*focused/);
+        assert.deepEqual(entry.depends_on, [guard.step_id]);
+      }
     }
   }
 });
@@ -7634,9 +8246,9 @@ test("VCB-146: exactly ten retained DA template success plans have semantic repl
 
     const fileAssertions = plan.steps.flatMap((step) => {
       const match = step.parameters.sample?.match(/ASSERTIONS_B64="([^"]+)"/);
-      return match === undefined
-        ? []
-        : JSON.parse(Buffer.from(match[1], "base64").toString("utf8"));
+      return match
+        ? JSON.parse(Buffer.from(match[1], "base64").toString("utf8"))
+        : [];
     });
     for (const filePath of expected.filePaths) {
       assert.equal(

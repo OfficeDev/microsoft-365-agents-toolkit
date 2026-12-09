@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 105,
+    "total_steps": 108,
     "name": "basic-cea-ts-azure-openai-local-copilot",
     "description": {
       "owner": "",
@@ -86,6 +86,7 @@
       "step_signInM365_assertAccount_cb2b7698a_3_2",
       "step_signInM365_focusAccount_cb2b7698a_3_2",
       "step_signInM365_assertFocusedAccount_cb2b7698a_3_2",
+      "step_signInM365_selectAccount_cb2b7698a_3_2",
       "step_signInM365_typeAccount_cb2b7698a_3_2",
       "step_signInM365_assertEnteredAccount_cb2b7698a_3_2",
       "step_signInM365_next_cb2b7698a_3_2",
@@ -105,6 +106,7 @@
       "step_browserM365SignIn_assertPage_cb2b7698a_4_3",
       "step_browserM365SignIn_focusAccount_cb2b7698a_4_3",
       "step_browserM365SignIn_assertAccount_cb2b7698a_4_3",
+      "step_browserM365SignIn_selectAccount_cb2b7698a_4_3",
       "step_browserM365SignIn_enterAccount_cb2b7698a_4_3",
       "step_browserM365SignIn_assertEnteredAccount_cb2b7698a_4_3",
       "step_browserM365SignIn_submitAccount_cb2b7698a_4_3",
@@ -113,8 +115,9 @@
       "step_browserM365SignIn_submitPassword_cb2b7698a_4_3",
       "step_browserM365SignIn_assertStaySignedIn_cb2b7698a_4_3",
       "step_browserM365SignIn_confirmStaySignedIn_cb2b7698a_4_3",
-      "step_assertReady_assertReady_cb2b7698a_4_4",
-      "step_zoomOut_zoomOut_cb2b7698a_4_5",
+      "step_addAgentIfOffered_cb2b7698a_4_4",
+      "step_assertReady_assertReady_cb2b7698a_4_5",
+      "step_zoomOut_zoomOut_cb2b7698a_4_6",
       "step_sendCopilotMessage_assertInput_cb2b7698a_6_1",
       "step_sendCopilotMessage_focusInput_cb2b7698a_6_1",
       "step_sendCopilotMessage_type_cb2b7698a_6_1",
@@ -1401,7 +1404,7 @@
       "agent": "code",
       "tool": "",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6ImFwcFBhY2thZ2UvbWFuaWZlc3QuanNvbiIsImV4aXN0cyI6dHJ1ZSwiY29udGFpbnMiOlsiXCJtYW5pZmVzdFZlcnNpb25cIjogXCIxLjMwXCIiXSwibm90Q29udGFpbnMiOltdfV0=\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
+        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6ImFwcFBhY2thZ2UvbWFuaWZlc3QuanNvbiIsImV4aXN0cyI6dHJ1ZSwiY29udGFpbnMiOlsiXCJtYW5pZmVzdFZlcnNpb25cIjogXCIxLjMxXCIiXSwibm90Q29udGFpbnMiOltdfV0=\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
       },
       "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; verify its project-relative file assertions, project files are not VS Code .code-workspace files, do not use /workspace, and do not log file contents.",
       "content_refs": [],
@@ -1673,6 +1676,28 @@
       ]
     },
     {
+      "step_id": "step_signInM365_selectAccount_cb2b7698a_3_2",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "ctrl+a"
+      },
+      "description": "Select any prefilled text in the focused Microsoft 365 account input before typing.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365_assertFocusedAccount_cb2b7698a_3_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365"
+      ]
+    },
+    {
       "step_id": "step_signInM365_typeAccount_cb2b7698a_3_2",
       "agent": "interaction",
       "tool": "type_text",
@@ -1685,7 +1710,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_assertFocusedAccount_cb2b7698a_3_2"
+        "step_signInM365_selectAccount_cb2b7698a_3_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1719,13 +1744,11 @@
     {
       "step_id": "step_signInM365_next_cb2b7698a_3_2",
       "agent": "interaction",
-      "tool": "click",
+      "tool": "key_press",
       "parameters": {
-        "button": "left",
-        "x": 629,
-        "y": 484
+        "key": "enter"
       },
-      "description": "Click the blue Next button on the Microsoft Sign in page in Chrome to continue with the entered account.",
+      "description": "Press Enter to submit the verified Microsoft 365 account and continue to password entry.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -1738,8 +1761,7 @@
       "tags": [
         "component:authentication",
         "account:m365",
-        "delay:3",
-        "ocr:true"
+        "delay: 3"
       ]
     },
     {
@@ -2101,6 +2123,28 @@
       ]
     },
     {
+      "step_id": "step_browserM365SignIn_selectAccount_cb2b7698a_4_3",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "ctrl+a"
+      },
+      "description": "Select any prefilled text in the focused Microsoft 365 account input before typing.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_browserM365SignIn_assertAccount_cb2b7698a_4_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "surface:browser"
+      ]
+    },
+    {
       "step_id": "step_browserM365SignIn_enterAccount_cb2b7698a_4_3",
       "agent": "interaction",
       "tool": "type_text",
@@ -2113,7 +2157,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_browserM365SignIn_assertAccount_cb2b7698a_4_3"
+        "step_browserM365SignIn_selectAccount_cb2b7698a_4_3"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2275,7 +2319,36 @@
       ]
     },
     {
-      "step_id": "step_assertReady_assertReady_cb2b7698a_4_4",
+      "step_id": "step_addAgentIfOffered_cb2b7698a_4_4",
+      "agent": "script",
+      "tool": "python",
+      "parameters": {
+        "path": "components/browser/copilot/add-if-offered.py",
+        "args": [
+          "9223",
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}/appPackage/build/manifest.local.json"
+        ],
+        "show_script": true
+      },
+      "description": "Handle Add/Open if offered for the agent named by the built manifest. Chat readiness is checked next.",
+      "content_refs": [],
+      "timeout": 40,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_browserM365SignIn_confirmStaySignedIn_cb2b7698a_4_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "host_surface:copilot",
+        "action:add-agent-if-offered",
+        "step_retry_timeout: 0"
+      ]
+    },
+    {
+      "step_id": "step_assertReady_assertReady_cb2b7698a_4_5",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2285,7 +2358,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_browserM365SignIn_confirmStaySignedIn_cb2b7698a_4_3"
+        "step_addAgentIfOffered_cb2b7698a_4_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2296,7 +2369,7 @@
       ]
     },
     {
-      "step_id": "step_zoomOut_zoomOut_cb2b7698a_4_5",
+      "step_id": "step_zoomOut_zoomOut_cb2b7698a_4_6",
       "agent": "interaction",
       "tool": "keyboard_shortcut",
       "parameters": {
@@ -2308,7 +2381,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertReady_assertReady_cb2b7698a_4_4"
+        "step_assertReady_assertReady_cb2b7698a_4_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2328,7 +2401,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_zoomOut_zoomOut_cb2b7698a_4_5"
+        "step_zoomOut_zoomOut_cb2b7698a_4_6"
       ],
       "preconditions": [],
       "postconditions": [],

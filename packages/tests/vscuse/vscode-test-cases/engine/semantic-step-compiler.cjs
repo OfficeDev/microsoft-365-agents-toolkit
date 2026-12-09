@@ -88,34 +88,6 @@ const userEnvironmentMutationScriptBase64 = Buffer.from(
   userEnvironmentMutationScript,
   "utf8",
 ).toString("base64");
-const projectEnvironmentMutationScript = String.raw`import os
-from pathlib import Path
-
-project_dir = Path(os.environ["PROJECT_DIR"]).resolve()
-environment_file = project_dir / "env" / ".env.dev"
-if not environment_file.is_file():
-  raise AssertionError("The project environment file must already exist")
-name = os.environ["VARIABLE_NAME"]
-value = os.environ["VARIABLE_VALUE"]
-if not value:
-  raise AssertionError("The variable value resolved to nothing")
-lines = environment_file.read_text(encoding="utf-8").splitlines()
-prefix = name + "="
-matches = [index for index, line in enumerate(lines) if line.startswith(prefix)]
-if len(matches) != 1:
-  raise AssertionError("The project environment variable must already exist exactly once")
-expected = name + "='" + value + "'"
-lines[matches[0]] = expected
-environment_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
-written = [line for line in environment_file.read_text(encoding="utf-8").splitlines() if line.startswith(prefix)]
-if written != [expected]:
-  raise AssertionError("The project environment variable was not written exactly once with its value")
-`;
-const projectEnvironmentMutationScriptBase64 = Buffer.from(
-  projectEnvironmentMutationScript,
-  "utf8",
-).toString("base64");
-
 const armJsonTemplatesMutationScriptBase64 = Buffer.from(
   String.raw`import json
 import os
@@ -760,6 +732,7 @@ const targetAdapters = {
     requires: ["login:azure", "login:m365", "provision", "deploy"],
   },
   "Preview in Copilot (Chrome)": {
+    agentCard: { debugPort: "9225", environment: "dev" },
     browserAuthentication: {
       component: "authentication/browser/m365-sign-in.json.tpl",
       credentials: "m365",
@@ -780,6 +753,7 @@ const targetAdapters = {
   // deployed bot behind it. The declarative-agent preview above needs only
   // provision, because the toolkit uploads the agent definition itself.
   "(Preview) Launch Remote in Copilot (Chrome)": {
+    agentCard: { debugPort: "9223", environment: "dev" },
     browserAuthentication: {
       component: "authentication/browser/m365-sign-in.json.tpl",
       credentials: "m365",
@@ -795,6 +769,7 @@ const targetAdapters = {
   // General Teams Agent templates expose the same custom-engine Copilot flow
   // without the preview prefix.
   "Launch Remote in Copilot (Chrome)": {
+    agentCard: { debugPort: "9223", environment: "dev" },
     browserAuthentication: {
       component: "authentication/browser/m365-sign-in.json.tpl",
       credentials: "m365",
@@ -840,6 +815,7 @@ const targetAdapters = {
     requires: ["login:m365"],
   },
   "(Preview) Debug in Copilot (Chrome)": {
+    agentCard: { debugPort: "9223", environment: "local" },
     browserAuthentication: {
       component: "authentication/browser/m365-sign-in.json.tpl",
       credentials: "m365",
@@ -853,6 +829,7 @@ const targetAdapters = {
     requires: ["login:m365"],
   },
   "Preview Local in Copilot (Chrome)": {
+    agentCard: { debugPort: "9223", environment: "local" },
     browserAuthentication: {
       component: "authentication/browser/m365-sign-in.json.tpl",
       credentials: "m365",
@@ -866,6 +843,7 @@ const targetAdapters = {
     requires: ["login:m365"],
   },
   "Debug in Copilot (Chrome)": {
+    agentCard: { debugPort: "9223", environment: "local" },
     browserAuthentication: {
       component: "authentication/browser/m365-sign-in.json.tpl",
       credentials: "m365",
@@ -951,6 +929,13 @@ function createSuffix(caseId, occurrence, componentIndex) {
   return `c${hash}_${occurrence}_${componentIndex}`;
 }
 
+function commandSelectionSubject(title) {
+  if (title === commandTitles.addApiAuthConfiguration) {
+    return `the highlighted command in the active VS Code Command Palette has the exact title ${title}. If the highlighted row ends in an ellipsis, its visible title must start with "Microsoft 365 Agents: Add Configurations to Support Actions" and all text before the ellipsis must match the command. Do not use the search input or another row as evidence`;
+  }
+  return `the Command Palette input box reads >${title} and the highlighted command listed under it is titled ${title}`;
+}
+
 function createSemanticStepCompiler() {
   const states = new Map();
 
@@ -965,6 +950,9 @@ function createSemanticStepCompiler() {
           state.occurrence,
           state.componentIndex,
         ),
+        ...(relativePath === "command-palette/execute-command.json.tpl" && {
+          selectionSubject: commandSelectionSubject(values.commandTitle),
+        }),
         ...values,
       },
     });
@@ -1904,7 +1892,6 @@ function createSemanticStepCompiler() {
       const error = append(
         output,
         render(state, "workspace/project-environment-variable.json.tpl", {
-          mutationScriptBase64: projectEnvironmentMutationScriptBase64,
           variableName: name,
           variableValue: variables[name],
         }),
@@ -3580,6 +3567,7 @@ ${mutation}`;
           "profileSelection",
           "runtimeInputs",
           "tenantMismatch",
+          "openAgentCardIfOffered",
         ]),
       )
     ) {
@@ -3611,6 +3599,15 @@ ${mutation}`;
       );
     }
     if (
+      inputs.openAgentCardIfOffered !== undefined &&
+      (inputs.openAgentCardIfOffered !== true || !profile.agentCard)
+    ) {
+      return failure(
+        "VCB_TARGET_INPUT_INVALID",
+        "openAgentCardIfOffered requires true and a supported Copilot Chrome target.",
+      );
+    }
+    if (
       state.template === "custom-copilot-basic" &&
       [
         "Launch Remote in Copilot (Chrome)",
@@ -3633,6 +3630,12 @@ ${mutation}`;
       );
     }
     const runtimeInputs = inputs.runtimeInputs;
+    const literalKey = runtimeInputs?.openAIKey;
+    const hasLiteralKey =
+      isRecord(literalKey) &&
+      hasOnlyFields(literalKey, new Set(["literal"])) &&
+      typeof literalKey.literal === "string" &&
+      /^[A-Za-z0-9_-]+$/.test(literalKey.literal);
     const runtimeQuestions =
       state.deferredLLMKey === "azureOpenAIKey"
         ? [
@@ -3677,10 +3680,11 @@ ${mutation}`;
         ) ||
         runtimeQuestions.some(
           ({ name, secret }) =>
-            typeof runtimeInputs[name] !== "string" ||
-            !(
-              secret ? secretExpressionPattern : environmentExpressionPattern
-            ).test(runtimeInputs[name]),
+            !(name === "openAIKey" && hasLiteralKey) &&
+            (typeof runtimeInputs[name] !== "string" ||
+              !(
+                secret ? secretExpressionPattern : environmentExpressionPattern
+              ).test(runtimeInputs[name])),
         )
       ) {
         return failure(
@@ -3728,7 +3732,10 @@ ${mutation}`;
       error = append(
         output,
         render(state, "quick-input/deferred-text.json.tpl", {
-          inputValue: runtimeInputs[question.name],
+          inputValue:
+            question.name === "openAIKey" && hasLiteralKey
+              ? literalKey.literal
+              : runtimeInputs[question.name],
           questionTitle: question.title,
         }),
       );
@@ -3793,6 +3800,19 @@ ${mutation}`;
       );
       if (error) return error;
     }
+    if (profile.host === "copilot") {
+      // The MCP template's identically named remote Chrome launch uses 9223, not 9225.
+      const agentCard =
+        state.template === "da/mcp-server" &&
+        profileTitle === "Preview in Copilot (Chrome)"
+          ? { ...profile.agentCard, debugPort: "9223" }
+          : profile.agentCard;
+      error = append(
+        output,
+        render(state, "browser/copilot/add-if-offered.json.tpl", agentCard),
+      );
+      if (error) return error;
+    }
     error = append(
       output,
       render(state, "browser/assert-ready.json.tpl", {
@@ -3812,6 +3832,7 @@ ${mutation}`;
 
   function compileOpen(state, definition) {
     const destination = definition.with?.destination;
+    const entryState = definition.with?.entryState;
     const activation =
       typeof destination === "string"
         ? state.profile?.open?.[destination]
@@ -3820,6 +3841,17 @@ ${mutation}`;
       return failure(
         "VCB_OPEN_ADAPTER_UNKNOWN",
         "The authored open operation has no compatible target adapter.",
+      );
+    }
+    if (
+      entryState !== undefined &&
+      (entryState !== "fresh-local-app" ||
+        state.profile !== targetAdapters["Debug in Teams (Chrome)"] ||
+        destination !== "chat")
+    ) {
+      return failure(
+        "VCB_OPEN_ADAPTER_UNKNOWN",
+        "The requested entry state is not supported for this target and destination.",
       );
     }
     const output = [];
@@ -3849,10 +3881,16 @@ ${mutation}`;
       // when a bot was scaffolded and for a tab page when a tab was.
       error = append(
         output,
-        render(state, "browser/teams/add-and-open-app.json.tpl", {
-          convergedSubject: activation.subject,
-          destination,
-        }),
+        render(
+          state,
+          entryState === "fresh-local-app"
+            ? "browser/teams/open-fresh-local-app.json.tpl"
+            : "browser/teams/add-and-open-app.json.tpl",
+          {
+            convergedSubject: activation.subject,
+            destination,
+          },
+        ),
       );
       if (error) return error;
       if (activation.adapter === "teams-add-local-page") {
@@ -3939,7 +3977,11 @@ ${mutation}`;
       sendComponent === undefined ||
       replyComponent === undefined ||
       !state.completed.has("chat-ready") ||
-      typeof assertion.send !== "string"
+      typeof assertion.send !== "string" ||
+      (assertion.entryState !== undefined &&
+        (assertion.entryState !== "initial-conversation" ||
+          state.profile !== targetAdapters["Debug in Teams (Chrome)"] ||
+          assertion.expect !== undefined))
     ) {
       return failure(
         "VCB_CHAT_ADAPTER_UNKNOWN",
@@ -3962,7 +4004,13 @@ ${mutation}`;
     const output = [];
     let error = append(
       output,
-      render(state, sendComponent, { message: assertion.send }),
+      render(
+        state,
+        assertion.entryState === "initial-conversation"
+          ? "browser/teams/send-initial-request.json.tpl"
+          : sendComponent,
+        { message: assertion.send },
+      ),
     );
     if (error) return error;
     if (assertion.connectOAuth === true) {
@@ -4074,6 +4122,51 @@ ${mutation}`;
       );
       if (error) return error;
     }
+    state.pendingTerminalRequest = assertion.expect === undefined;
+    return { ok: true, value: output };
+  }
+
+  function compileTerminalCheck(state, assertion) {
+    if (
+      state.profile !== targetAdapters["Debug in Teams (Chrome)"] ||
+      state.language !== "python" ||
+      !state.pendingTerminalRequest
+    ) {
+      return failure(
+        "VCB_TERMINAL_ADAPTER_UNKNOWN",
+        "Application terminal checks require a preceding send-only local Python Teams request.",
+      );
+    }
+    const output = [];
+    for (const [component, values] of [
+      ["terminal/focus-workbench.json.tpl", {}],
+      [
+        "command-palette/execute-command.json.tpl",
+        { commandTitle: "Terminal: Focus Terminal" },
+      ],
+      [
+        "command-palette/execute-command.json.tpl",
+        { commandTitle: "Terminal: Switch Active Terminal" },
+      ],
+      [
+        "quick-input/filter-option.json.tpl",
+        { optionLabel: "Python Debug Console" },
+      ],
+    ]) {
+      const error = append(output, render(state, component, values));
+      if (error) return error;
+    }
+    for (const expectedText of assertion.expect.contains) {
+      const error = append(
+        output,
+        render(state, "terminal/assert-application-output.json.tpl", {
+          requestOutput: assertion.requestOutput,
+          expectedText,
+        }),
+      );
+      if (error) return error;
+    }
+    state.pendingTerminalRequest = false;
     return { ok: true, value: output };
   }
 
@@ -4148,13 +4241,22 @@ ${mutation}`;
     const assertionFields =
       assertion.type === "file"
         ? new Set(["type", "path", "expect"])
-        : assertion.type === "browser" || assertion.type === "page"
-          ? new Set(["type", "expect"])
-          : assertion.type === "chat"
-            ? new Set(["type", "send", "allowAction", "connectOAuth", "expect"])
-            : assertion.type === "messageExtension"
-              ? new Set(["type"])
-              : undefined;
+        : assertion.type === "terminal"
+          ? new Set(["type", "requestOutput", "expect"])
+          : assertion.type === "browser" || assertion.type === "page"
+            ? new Set(["type", "expect"])
+            : assertion.type === "chat"
+              ? new Set([
+                  "type",
+                  "send",
+                  "entryState",
+                  "allowAction",
+                  "connectOAuth",
+                  "expect",
+                ])
+              : assertion.type === "messageExtension"
+                ? new Set(["type"])
+                : undefined;
     if (assertionFields === undefined) {
       return failure(
         "VCB_CHECK_ADAPTER_UNKNOWN",
@@ -4182,7 +4284,7 @@ ${mutation}`;
         ? new Set(["exists", "contains", "notContains"])
         : assertion.type === "browser"
           ? new Set(["role", "name", "namePrefix"])
-          : assertion.type === "page"
+          : assertion.type === "page" || assertion.type === "terminal"
             ? new Set(["contains"])
             : new Set([
                 "replied",
@@ -4221,6 +4323,12 @@ ${mutation}`;
             expected[field].length === 0 ||
             expected[field].some((value) => typeof value !== "string")),
       ) ||
+      (assertion.type === "terminal" &&
+        (typeof assertion.requestOutput !== "string" ||
+          assertion.requestOutput.trim().length === 0 ||
+          /[\r\n]/.test(assertion.requestOutput) ||
+          expected.contains === undefined ||
+          expected.contains.some((value) => value.length === 0))) ||
       (expected.exists !== undefined && typeof expected.exists !== "boolean") ||
       (expected.replied !== undefined &&
         typeof expected.replied !== "boolean") ||
@@ -4271,6 +4379,9 @@ ${mutation}`;
     for (const assertion of definition.with) {
       const validated = validateCheckAssertion(assertion);
       if (!validated.ok) return validated;
+      if (assertion.type !== "terminal") {
+        state.pendingTerminalRequest = false;
+      }
       const result =
         assertion.type === "file"
           ? compileFileCheck(state, assertion)
@@ -4280,12 +4391,14 @@ ${mutation}`;
               ? compilePageCheck(state, assertion)
               : assertion.type === "chat"
                 ? compileChatCheck(state, assertion)
-                : assertion.type === "messageExtension"
-                  ? compileMessageExtensionCheck(state)
-                  : failure(
-                      "VCB_CHECK_ADAPTER_UNKNOWN",
-                      "The assertion type is not supported by the semantic adapter.",
-                    );
+                : assertion.type === "terminal"
+                  ? compileTerminalCheck(state, assertion)
+                  : assertion.type === "messageExtension"
+                    ? compileMessageExtensionCheck(state)
+                    : failure(
+                        "VCB_CHECK_ADAPTER_UNKNOWN",
+                        "The assertion type is not supported by the semantic adapter.",
+                      );
       if (!result.ok) return result;
       output.push(...result.value);
     }
@@ -4353,6 +4466,9 @@ ${mutation}`;
     }
     state.occurrence = occurrence;
     state.componentIndex = 0;
+    if (definition.type !== "checks") {
+      state.pendingTerminalRequest = false;
+    }
     if (
       definition.type !== "scaffold" &&
       definition.type !== "checks" &&

@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 136,
+    "total_steps": 129,
     "name": "feature-da-two-openapi-actions-personal-provision",
     "description": {
       "owner": "",
@@ -106,15 +106,7 @@
       "step_checkWorkspaceFiles_verify_c73c7cfcf_5_3",
       "step_checkWorkspaceFiles_verify_c73c7cfcf_5_4",
       "step_checkWorkspaceFiles_verify_c73c7cfcf_5_5",
-      "step_setProjectEnvironmentVariable_openTerminal_c73c7cfcf_6_1",
-      "step_setProjectEnvironmentVariable_assertTerminal_c73c7cfcf_6_1",
-      "step_setProjectEnvironmentVariable_typeCommand_c73c7cfcf_6_1",
-      "step_setProjectEnvironmentVariable_runCommand_c73c7cfcf_6_1",
-      "step_setProjectEnvironmentVariable_typeValue_c73c7cfcf_6_1",
-      "step_setProjectEnvironmentVariable_submitValue_c73c7cfcf_6_1",
       "step_setProjectEnvironmentVariable_assertUpdated_c73c7cfcf_6_1",
-      "step_setProjectEnvironmentVariable_closeTerminal_c73c7cfcf_6_1",
-      "step_setProjectEnvironmentVariable_assertClosed_c73c7cfcf_6_1",
       "step_executeCommand_open_c73c7cfcf_7_1",
       "step_executeCommand_assertPalette_c73c7cfcf_7_1",
       "step_executeCommand_filter_c73c7cfcf_7_1",
@@ -126,6 +118,7 @@
       "step_signInM365_assertAccount_c73c7cfcf_7_2",
       "step_signInM365_focusAccount_c73c7cfcf_7_2",
       "step_signInM365_assertFocusedAccount_c73c7cfcf_7_2",
+      "step_signInM365_selectAccount_c73c7cfcf_7_2",
       "step_signInM365_typeAccount_c73c7cfcf_7_2",
       "step_signInM365_assertEnteredAccount_c73c7cfcf_7_2",
       "step_signInM365_next_c73c7cfcf_7_2",
@@ -2170,13 +2163,19 @@
       ]
     },
     {
-      "step_id": "step_setProjectEnvironmentVariable_openTerminal_c73c7cfcf_6_1",
-      "agent": "interaction",
-      "tool": "keyboard_shortcut",
+      "step_id": "step_setProjectEnvironmentVariable_assertUpdated_c73c7cfcf_6_1",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "keys": "ctrl+shift+~"
+        "path": "components/workspace/set-project-environment.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "AGENT_SCOPE",
+          "personal"
+        ],
+        "show_script": true
       },
-      "description": "Open a new integrated terminal in Visual Studio Code with Ctrl+Shift+~.",
+      "description": "Set AGENT_SCOPE in the dev project environment and verify the saved entry.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -2192,179 +2191,6 @@
       ]
     },
     {
-      "step_id": "step_setProjectEnvironmentVariable_assertTerminal_c73c7cfcf_6_1",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion a new VS Code integrated terminal is visible and focused with a Bash shell prompt ready for input.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_setProjectEnvironmentVariable_openTerminal_c73c7cfcf_6_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:workspace",
-        "operation:project-environment",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_setProjectEnvironmentVariable_typeCommand_c73c7cfcf_6_1",
-      "agent": "interaction",
-      "tool": "type_text",
-      "parameters": {
-        "text": "read -rs VARIABLE_VALUE && PROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" VARIABLE_NAME=\"AGENT_SCOPE\" VARIABLE_VALUE=\"$VARIABLE_VALUE\" python3 -c 'import base64;exec(base64.b64decode(\"aW1wb3J0IG9zCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aAoKcHJvamVjdF9kaXIgPSBQYXRoKG9zLmVudmlyb25bIlBST0pFQ1RfRElSIl0pLnJlc29sdmUoKQplbnZpcm9ubWVudF9maWxlID0gcHJvamVjdF9kaXIgLyAiZW52IiAvICIuZW52LmRldiIKaWYgbm90IGVudmlyb25tZW50X2ZpbGUuaXNfZmlsZSgpOgogIHJhaXNlIEFzc2VydGlvbkVycm9yKCJUaGUgcHJvamVjdCBlbnZpcm9ubWVudCBmaWxlIG11c3QgYWxyZWFkeSBleGlzdCIpCm5hbWUgPSBvcy5lbnZpcm9uWyJWQVJJQUJMRV9OQU1FIl0KdmFsdWUgPSBvcy5lbnZpcm9uWyJWQVJJQUJMRV9WQUxVRSJdCmlmIG5vdCB2YWx1ZToKICByYWlzZSBBc3NlcnRpb25FcnJvcigiVGhlIHZhcmlhYmxlIHZhbHVlIHJlc29sdmVkIHRvIG5vdGhpbmciKQpsaW5lcyA9IGVudmlyb25tZW50X2ZpbGUucmVhZF90ZXh0KGVuY29kaW5nPSJ1dGYtOCIpLnNwbGl0bGluZXMoKQpwcmVmaXggPSBuYW1lICsgIj0iCm1hdGNoZXMgPSBbaW5kZXggZm9yIGluZGV4LCBsaW5lIGluIGVudW1lcmF0ZShsaW5lcykgaWYgbGluZS5zdGFydHN3aXRoKHByZWZpeCldCmlmIGxlbihtYXRjaGVzKSAhPSAxOgogIHJhaXNlIEFzc2VydGlvbkVycm9yKCJUaGUgcHJvamVjdCBlbnZpcm9ubWVudCB2YXJpYWJsZSBtdXN0IGFscmVhZHkgZXhpc3QgZXhhY3RseSBvbmNlIikKZXhwZWN0ZWQgPSBuYW1lICsgIj0nIiArIHZhbHVlICsgIiciCmxpbmVzW21hdGNoZXNbMF1dID0gZXhwZWN0ZWQKZW52aXJvbm1lbnRfZmlsZS53cml0ZV90ZXh0KCJcbiIuam9pbihsaW5lcykgKyAiXG4iLCBlbmNvZGluZz0idXRmLTgiKQp3cml0dGVuID0gW2xpbmUgZm9yIGxpbmUgaW4gZW52aXJvbm1lbnRfZmlsZS5yZWFkX3RleHQoZW5jb2Rpbmc9InV0Zi04Iikuc3BsaXRsaW5lcygpIGlmIGxpbmUuc3RhcnRzd2l0aChwcmVmaXgpXQppZiB3cml0dGVuICE9IFtleHBlY3RlZF06CiAgcmFpc2UgQXNzZXJ0aW9uRXJyb3IoIlRoZSBwcm9qZWN0IGVudmlyb25tZW50IHZhcmlhYmxlIHdhcyBub3Qgd3JpdHRlbiBleGFjdGx5IG9uY2Ugd2l0aCBpdHMgdmFsdWUiKQo=\"))' && printf '\\nVSCUSE_PROJECT_ENVIRONMENT_%s\\n' UPDATED"
-      },
-      "description": "Type the compiler-owned AGENT_SCOPE mutation command for the dev project environment into the active integrated terminal.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_setProjectEnvironmentVariable_assertTerminal_c73c7cfcf_6_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:workspace",
-        "operation:project-environment"
-      ]
-    },
-    {
-      "step_id": "step_setProjectEnvironmentVariable_runCommand_c73c7cfcf_6_1",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "enter"
-      },
-      "description": "Press Enter to run the AGENT_SCOPE mutation command and begin hidden value input.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_setProjectEnvironmentVariable_typeCommand_c73c7cfcf_6_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:workspace",
-        "operation:project-environment"
-      ]
-    },
-    {
-      "step_id": "step_setProjectEnvironmentVariable_typeValue_c73c7cfcf_6_1",
-      "agent": "interaction",
-      "tool": "type_text",
-      "parameters": {
-        "text": "personal"
-      },
-      "description": "Type the resolved AGENT_SCOPE value into the Bash read command, which does not echo the value.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_setProjectEnvironmentVariable_runCommand_c73c7cfcf_6_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:workspace",
-        "operation:project-environment"
-      ]
-    },
-    {
-      "step_id": "step_setProjectEnvironmentVariable_submitValue_c73c7cfcf_6_1",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "enter"
-      },
-      "description": "Press Enter to submit the hidden AGENT_SCOPE value and finish the verified mutation.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_setProjectEnvironmentVariable_typeValue_c73c7cfcf_6_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:workspace",
-        "operation:project-environment"
-      ]
-    },
-    {
-      "step_id": "step_setProjectEnvironmentVariable_assertUpdated_c73c7cfcf_6_1",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the VS Code integrated terminal visibly shows the exact text VSCUSE_PROJECT_ENVIRONMENT_UPDATED on a standalone line, followed by a Bash shell prompt.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_setProjectEnvironmentVariable_submitValue_c73c7cfcf_6_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:workspace",
-        "operation:project-environment",
-        "step_retry_timeout: 120"
-      ]
-    },
-    {
-      "step_id": "step_setProjectEnvironmentVariable_closeTerminal_c73c7cfcf_6_1",
-      "agent": "interaction",
-      "tool": "keyboard_shortcut",
-      "parameters": {
-        "keys": "ctrl+`"
-      },
-      "description": "Close the verified integrated terminal with Ctrl+`.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_setProjectEnvironmentVariable_assertUpdated_c73c7cfcf_6_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:workspace",
-        "operation:project-environment"
-      ]
-    },
-    {
-      "step_id": "step_setProjectEnvironmentVariable_assertClosed_c73c7cfcf_6_1",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the integrated terminal panel is no longer visible and the Visual Studio Code workbench is ready.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_setProjectEnvironmentVariable_closeTerminal_c73c7cfcf_6_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:workspace",
-        "operation:project-environment",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
       "step_id": "step_executeCommand_open_c73c7cfcf_7_1",
       "agent": "interaction",
       "tool": "key_press",
@@ -2377,7 +2203,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_setProjectEnvironmentVariable_assertClosed_c73c7cfcf_6_1"
+        "step_setProjectEnvironmentVariable_assertUpdated_c73c7cfcf_6_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2618,6 +2444,28 @@
       ]
     },
     {
+      "step_id": "step_signInM365_selectAccount_c73c7cfcf_7_2",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "ctrl+a"
+      },
+      "description": "Select any prefilled text in the focused Microsoft 365 account input before typing.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365_assertFocusedAccount_c73c7cfcf_7_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365"
+      ]
+    },
+    {
       "step_id": "step_signInM365_typeAccount_c73c7cfcf_7_2",
       "agent": "interaction",
       "tool": "type_text",
@@ -2630,7 +2478,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_assertFocusedAccount_c73c7cfcf_7_2"
+        "step_signInM365_selectAccount_c73c7cfcf_7_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2664,13 +2512,11 @@
     {
       "step_id": "step_signInM365_next_c73c7cfcf_7_2",
       "agent": "interaction",
-      "tool": "click",
+      "tool": "key_press",
       "parameters": {
-        "button": "left",
-        "x": 629,
-        "y": 484
+        "key": "enter"
       },
-      "description": "Click the blue Next button on the Microsoft Sign in page in Chrome to continue with the entered account.",
+      "description": "Press Enter to submit the verified Microsoft 365 account and continue to password entry.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -2683,8 +2529,7 @@
       "tags": [
         "component:authentication",
         "account:m365",
-        "delay:3",
-        "ocr:true"
+        "delay: 3"
       ]
     },
     {

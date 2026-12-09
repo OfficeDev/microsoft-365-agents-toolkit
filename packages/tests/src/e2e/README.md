@@ -112,11 +112,19 @@ import { cleanUp } from "../commonUtils";
 
 **Github Action**
 
-Use GitHub Action to automate your test 
+Use the [E2E test workflow](../../../../../.github/workflows/e2e-test.yml) to
+automate your tests. Same-repository PRs use GitHub/Copilot case selection and
+execute selected cases in a GitHub Actions matrix. Reports are uploaded as
+workflow artifacts; Azure DevOps Test Plans and Azure CLI service-principal
+login are not required. Tests that access Azure or Microsoft 365 still need
+their existing test-account credentials.
+
+See the [workflow contract](../../../../../docs/03-specs/operations/product/run-cli-e2e-tests.md)
+for supported modes and cleanup behavior.
 
 ![github_action_e2e](../../img/github_action_e2e.png)
 
-To trigger the runner, you need to manually click "Run workflow".
+To trigger a manual run, click "Run workflow".
 
 select your own branch. (Make sure your change already 'git push' to your branch) and follow the instruction to input your test file path.
 

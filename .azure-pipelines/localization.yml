@@ -28,7 +28,7 @@ extends:
   parameters:
     sdl:
       sourceAnalysisPool:
-        name: VSEngSS-MicroBuild2022-1ES
+        name: VSEng-MicroBuildVSStable
         image: server2022-microbuildVS2022-1es
         os: windows
     pool:
@@ -43,7 +43,7 @@ extends:
       - job: Job_1
         displayName: Agent job 1
         pool:
-          name: VSEngSS-MicroBuild2022-1ES
+          name: VSEng-MicroBuildVSStable
         templateContext:
           outputs:
           - output: pipelineArtifact

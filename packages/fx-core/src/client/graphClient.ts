@@ -54,8 +54,7 @@ const listSensitivityLabelCacheKeyPrefix = "listSensitivityLabelCacheKey";
 const teamsAppsPath = `/appCatalogs/teamsApps`;
 
 export class GraphClient {
-  private readonly baseUrl: string =
-    process.env.GRAPH_ENDPOINT ?? `${getResourceServiceEndpoint(ResourceServiceType.Graph)}/beta`;
+  private readonly baseUrl: string = `${getResourceServiceEndpoint(ResourceServiceType.Graph)}/beta`;
   private readonly tokenProvider: M365TokenProvider;
   private readonly logProvider: LogProvider | undefined;
 

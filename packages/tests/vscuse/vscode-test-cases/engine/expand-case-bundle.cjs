@@ -75,6 +75,7 @@ function expandCaseBundle({ bundle, sourcePath }) {
     }
     expandedCases.push({
       caseId: caseDefinition.id,
+      plainOpenAIEnvironment: caseDefinition.plainOpenAIEnvironment === true,
       featureFlags: structuredClone([
         ...(bundle.featureFlags ?? []),
         ...(caseDefinition.featureFlags ?? []),

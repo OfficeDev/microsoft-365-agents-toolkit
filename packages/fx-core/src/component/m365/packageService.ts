@@ -535,6 +535,8 @@ export class PackageService {
     sendTelemetryEvent(Component.core, TelemetryEvent.MosSideloadEnd, {
       [TelemetryProperty.MosTitleId]: res[0],
       [TelemetryProperty.MosAppId]: res[1],
+      [TelemetryProperty.MosTitleIdentifier]: res[0],
+      [TelemetryProperty.MosAppIdentifier]: res[1],
     });
     return [res[0], res[1], shareLink];
   }
@@ -570,15 +572,7 @@ export class PackageService {
       this.logger?.debug(`"Uploading package with sideLoading V2 in ${appScope} scope ..."`);
       const uploadHeaders = content.getHeaders();
       uploadHeaders["Authorization"] = `Bearer ${token}`;
-      const forceRaiValidationEnabled = process.env.TEAMSFX_RAI_VALIDATION_ENABLED;
-      const isRaiValidationEnabled =
-        forceRaiValidationEnabled === undefined
-          ? ((await TOOLS.expServiceProvider?.getTreatmentVariableAsync<boolean>(
-              TreatmentVariables.VSCodeConfig,
-              TreatmentVariables.RaiValidation,
-              true
-            )) ?? false)
-          : forceRaiValidationEnabled === "true" || forceRaiValidationEnabled === "1";
+      const isRaiValidationEnabled = await this.isRaiValidationEnabled();
       const upload = () =>
         this.axiosInstance.post("/builder/v1/users/packages", content, {
           baseURL: serviceUrl,
@@ -692,6 +686,8 @@ export class PackageService {
     sendTelemetryEvent(Component.core, TelemetryEvent.MosSideloadEnd, {
       [TelemetryProperty.MosTitleId]: res[0],
       [TelemetryProperty.MosAppId]: res[1],
+      [TelemetryProperty.MosTitleIdentifier]: res[0],
+      [TelemetryProperty.MosAppIdentifier]: res[1],
     });
     return [res[0], res[1], shareLink];
   }
@@ -1269,6 +1265,17 @@ export class PackageService {
         ),
       });
     }
+  }
+
+  private async isRaiValidationEnabled(): Promise<boolean> {
+    const forceRaiValidationEnabled = process.env.TEAMSFX_RAI_VALIDATION_ENABLED;
+    return forceRaiValidationEnabled === undefined
+      ? ((await TOOLS.expServiceProvider?.getTreatmentVariableAsync<boolean>(
+          TreatmentVariables.VSCodeConfig,
+          TreatmentVariables.RaiValidation,
+          true
+        )) ?? false)
+      : forceRaiValidationEnabled === "true" || forceRaiValidationEnabled === "1";
   }
 
   private getManifestFromZip(path: string): TeamsAppManifest | undefined {

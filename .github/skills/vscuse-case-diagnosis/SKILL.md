@@ -25,6 +25,10 @@ Do not make a case green by hiding the classification. The final answer must say
 
 If local setup, image build, runner install, or credentials are missing, use the shared setup guidance in `local-vscuse-validation` first.
 
+For container backend setup, follow [local execution without Docker Desktop](../../../docs/03-specs/operations/product/run-vscuse-test-plans.md#local-execution-without-docker-desktop). Desktop is not required. Prepare the runner and standalone Docker CLI in the same runtime; for WSL2, use Linux tools and credentials in one distribution. Do not assume Podman or `wslc` compatibility without the documented migration acceptance.
+
+Use the existing credential script's default profile unless the requested profile is confirmed supported. For model or OCR authentication failures, follow the shared setup skill's local routing checks before retrying or editing cases; honor the configured local endpoints rather than assuming CI-specific URL paths.
+
 ## Core Rules
 
 - Before launching a local run, compare the plan with its owning docs/scenario and the current implementation. Repair deterministic drift first: changed question order, removed flows, required feature flags, generated-file expectations, and over-broad shared groups. Use live execution to validate that static repair and to investigate visual or timing ambiguity, not to rediscover differences already explicit in source.
@@ -71,16 +75,13 @@ Choose exactly one mode before starting the container.
 From the repository root:
 
 ```powershell
-.\set-azure-env.ps1 -Env atk06
+. .\set-azure-env.ps1
 $env:TEMPLATE_VERSION = "local"
 $branchName = (git branch --show-current).Trim()
 $imageBranch = $branchName -replace '^release/', '' -replace '[^A-Za-z0-9_.-]', '-'
 $env:VSCUSE_VSCODE_IMAGE = "vscuse-atk-${imageBranch}:local"
 
-$dockerCliDir = "C:\Program Files\Docker\Docker\resources\bin"
-if (Test-Path (Join-Path $dockerCliDir "docker.exe")) {
-   $env:PATH = "$dockerCliDir;$env:PATH"
-}
+Get-Command docker -CommandType Application -ErrorAction Stop | Out-Null
 ```
 
 **Published product mode** runs the local or dev plan files against a requested CI-built image. Resolve the exact tag and verify provenance using `local-vscuse-validation`, then set:

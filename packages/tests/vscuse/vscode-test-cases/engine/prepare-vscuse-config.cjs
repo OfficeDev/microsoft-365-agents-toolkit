@@ -4,13 +4,7 @@ const { parseDocument } = require("yaml");
 const featureFlagPrefix = "feature_flag:";
 const featureFlagPattern = /^([A-Z][A-Z0-9_]*)=(true|false)$/;
 
-function readFeatureFlags(planText) {
-  const plan = JSON.parse(planText);
-  const tags = plan?.plan_metadata?.tags;
-  if (!Array.isArray(tags)) {
-    return [];
-  }
-
+function readFeatureFlags(tags) {
   const flags = [];
   const names = new Set();
   for (const tag of tags) {
@@ -34,8 +28,14 @@ function prepareVscuseConfig(configText, planText) {
     throw new Error(`Invalid vscuse config: ${document.errors[0].message}`);
   }
 
-  for (const flag of readFeatureFlags(planText)) {
+  const planTags = JSON.parse(planText)?.plan_metadata?.tags;
+  const tags = Array.isArray(planTags) ? planTags : [];
+  for (const flag of readFeatureFlags(tags)) {
     document.setIn(["docker", "environment", flag.name], flag.value);
+  }
+  if (tags.includes("app_env:plain_openai")) {
+    // Deleting this entry would let vscuse inject its own Azure endpoint instead.
+    document.setIn(["docker", "environment", "AZURE_OPENAI_ENDPOINT"], "");
   }
   return document.toString();
 }
