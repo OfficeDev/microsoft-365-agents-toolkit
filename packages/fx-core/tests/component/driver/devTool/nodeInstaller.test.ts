@@ -472,6 +472,17 @@ describe("NodeJS Installer", () => {
       } as any);
       nodejsInstaller.extractZip(Buffer.from(""), "/path/to/dest");
     });
+    it("does not extract unsupported archive extensions", async () => {
+      const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "atk-node-tar-"));
+      try {
+        const buffer = Buffer.from("invalid archive");
+        await nodejsInstaller.extractTar(buffer, "node.7z", tempDir);
+        await nodejsInstaller.extractPackage(buffer, "node.7z", tempDir);
+        assert.deepEqual(await fs.readdir(tempDir), []);
+      } finally {
+        await fs.remove(tempDir);
+      }
+    });
     it("propagates tar extraction errors", async () => {
       const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "atk-node-tar-"));
       try {
