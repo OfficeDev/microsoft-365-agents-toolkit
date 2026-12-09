@@ -4162,9 +4162,10 @@ test("VCB-218: isolate only RAG Customize Python plain OpenAI local Teams and Co
     "rag-customize-py-openai-local-copilot",
   ]));
 
-test("VCB-219: isolate only the RAG Custom API Python plain OpenAI local Teams case", () =>
+test("VCB-219: isolate the RAG Custom API Python plain OpenAI local Teams cases with upfront or deferred keys", () =>
   assertPlainOpenAIIsolation("custom-copilot-rag-custom-api.yml", [
     "rag-custom-api-py-openai-local-teams",
+    "feature-local-debug-custom-api-without-openai-key",
   ]));
 
 test("VCB-68: a Python environment operation reads its interpreter from the case", async () => {
