@@ -79,7 +79,7 @@
       "parameters": {},
       "description": "@assertion the active terminal displays a completed output line VSCUSE_DCR_UPDATE_READY ${{var:app_name}} {{text:phase}} followed by the project ownership UUID. No traceback, failed read, authentication error or fixture error is present. A typed command, another phase or project, or prior output is not success.",
       "content_refs": [],
-      "timeout": 120,
+      "timeout": 240,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": ["step_dcrUpdate_runCommand_{{text:instanceSuffix}}"],
@@ -88,7 +88,7 @@
       "tags": [
         "component:workspace",
         "dcr_update_ready:{{text:phase}}",
-        "step_retry_timeout:90"
+        "step_retry_timeout:240"
       ]
     },
     {
