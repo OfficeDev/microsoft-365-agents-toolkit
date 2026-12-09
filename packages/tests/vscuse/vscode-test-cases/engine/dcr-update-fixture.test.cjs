@@ -303,7 +303,7 @@ test("VCB-191: stale account-policy reads are bounded and unrelated changes fail
   assert.equal(invalidReads, 1);
 });
 
-test("VCB-196: measured thirty-second lag requires three stable reads within a bounded budget", async (context) => {
+test("VCB-196: three matching reads at the end of the propagation window pass verification", async (context) => {
   const run = runtime();
   const f = await fixture(context);
   await run("baseline", f.project, f.options);
@@ -317,17 +317,17 @@ test("VCB-196: measured thirty-second lag requires three stable reads within a b
     },
     readSnapshot: async () => {
       reads++;
-      return reads <= 20
+      return reads <= 87
         ? f.state()
         : { ...f.state(), supportedAccountTypes: "Enterprise, Consumer" };
     },
   });
-  assert.equal(reads, 23);
-  assert.equal(waits.length, 22);
+  assert.equal(reads, 90);
+  assert.equal(waits.length, 89);
   assert.ok(waits.every((ms) => ms === 2000));
 });
 
-test("VCB-196: permanently stale policy exhausts exactly thirty reads and creates no checkpoint", async (context) => {
+test("VCB-196: permanently stale policy exhausts ninety reads and creates no checkpoint", async (context) => {
   const run = runtime();
   const f = await fixture(context);
   await run("baseline", f.project, f.options);
@@ -343,7 +343,7 @@ test("VCB-196: permanently stale policy exhausts exactly thirty reads and create
     }),
     /not persisted/i,
   );
-  assert.equal(reads, 30);
+  assert.equal(reads, 90);
   await assert.rejects(
     fs.readFile(path.join(f.project, ".auth-test", "dcr-update-verified.json")),
     /ENOENT/,
