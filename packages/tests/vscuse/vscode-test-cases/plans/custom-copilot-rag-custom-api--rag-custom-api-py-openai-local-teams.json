@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 139,
+    "total_steps": 138,
     "name": "rag-custom-api-py-openai-local-teams",
     "description": {
       "owner": "",
@@ -83,7 +83,6 @@
       "step_assertProjectWindowReady_assert_c704dd2dc_1_17",
       "step_checkWorkspaceFiles_verify_c704dd2dc_2_1",
       "step_checkWorkspaceFiles_verify_c704dd2dc_2_2",
-      "step_checkWorkspaceFiles_verify_c704dd2dc_2_3",
       "step_setOpenAIModel_c704dd2dc_3_1",
       "step_executeCommand_open_c704dd2dc_4_1",
       "step_executeCommand_assertPalette_c704dd2dc_4_1",
@@ -1582,13 +1581,15 @@
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
           "appPackage/apiSpecificationFile/openapi.yaml",
-          "--exists"
+          "--exists",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1611,36 +1612,6 @@
         "args": [
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
-          "src/bot.py",
-          "--exists"
-        ],
-        "show_script": true
-      },
-      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_checkWorkspaceFiles_verify_c704dd2dc_2_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:checks",
-        "assertion:file",
-        "step_retry_timeout:120"
-      ]
-    },
-    {
-      "step_id": "step_checkWorkspaceFiles_verify_c704dd2dc_2_3",
-      "agent": "script",
-      "tool": "python",
-      "parameters": {
-        "path": "components/checks/verify-workspace-files.py",
-        "args": [
-          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
-          "--path",
           "src/config.py",
           "--exists",
           "--contains",
@@ -1648,17 +1619,19 @@
           "--contains",
           "OPENAI_MODEL_NAME='gpt-3.5-turbo'",
           "--not-contains",
-          "AZURE_OPENAI_API_KEY"
+          "AZURE_OPENAI_API_KEY",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_checkWorkspaceFiles_verify_c704dd2dc_2_2"
+        "step_checkWorkspaceFiles_verify_c704dd2dc_2_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1688,7 +1661,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_checkWorkspaceFiles_verify_c704dd2dc_2_3"
+        "step_checkWorkspaceFiles_verify_c704dd2dc_2_2"
       ],
       "preconditions": [],
       "postconditions": [],

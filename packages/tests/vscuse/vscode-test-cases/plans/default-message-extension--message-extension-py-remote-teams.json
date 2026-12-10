@@ -1157,13 +1157,15 @@
           "src/app.py",
           "--exists",
           "--contains",
-          "handle_message_ext_query"
+          "handle_message_ext_query",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1187,13 +1189,15 @@
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
           "src/card_generators.py",
-          "--exists"
+          "--exists",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1217,13 +1221,15 @@
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
           "src/config.py",
-          "--exists"
+          "--exists",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1251,13 +1257,15 @@
           "--contains",
           "microsoft-teams-apps",
           "--contains",
-          "azure-identity"
+          "azure-identity",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1281,13 +1289,15 @@
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
           "infra/azure.bicep",
-          "--exists"
+          "--exists",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1311,13 +1321,15 @@
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
           "package.json",
-          "--absent"
+          "--absent",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [

@@ -847,13 +847,15 @@
           "--not-contains",
           "\"capabilities\"",
           "--not-contains",
-          "\"sensitivity_label\""
+          "\"sensitivity_label\"",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -881,13 +883,15 @@
           "--contains",
           "\"manifestVersion\": \"1.31\"",
           "--contains",
-          "\"declarativeAgents\""
+          "\"declarativeAgents\"",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -921,13 +925,15 @@
           "--not-contains",
           "dcr/register",
           "--not-contains",
-          "pluginManifestPath"
+          "pluginManifestPath",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -951,13 +957,15 @@
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
           "appPackage/ai-plugin.json",
-          "--absent"
+          "--absent",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [

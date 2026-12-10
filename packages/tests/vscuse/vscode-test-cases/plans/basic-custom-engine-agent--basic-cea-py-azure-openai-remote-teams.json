@@ -1360,13 +1360,15 @@
           "--contains",
           "provision:",
           "--contains",
-          "deploy:"
+          "deploy:",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1390,13 +1392,15 @@
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
           "src/app.py",
-          "--exists"
+          "--exists",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1420,13 +1424,15 @@
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
           "src/agent.py",
-          "--exists"
+          "--exists",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1450,13 +1456,15 @@
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
           "src/config.py",
-          "--exists"
+          "--exists",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1484,13 +1492,15 @@
           "--contains",
           "microsoft-agents-hosting-aiohttp",
           "--contains",
-          "openai"
+          "openai",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1514,13 +1524,15 @@
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
           "infra/azure.bicep",
-          "--exists"
+          "--exists",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1546,13 +1558,15 @@
           "appPackage/manifest.json",
           "--exists",
           "--contains",
-          "\"manifestVersion\": \"1.31\""
+          "\"manifestVersion\": \"1.31\"",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1576,13 +1590,15 @@
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
           "package.json",
-          "--absent"
+          "--absent",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [

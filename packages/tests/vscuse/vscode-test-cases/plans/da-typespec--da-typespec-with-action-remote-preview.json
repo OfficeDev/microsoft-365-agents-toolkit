@@ -882,13 +882,15 @@
           "--contains",
           "// })",
           "--contains",
-          "// op searchIssues is global.GitHubAPI.searchIssues;"
+          "// op searchIssues is global.GitHubAPI.searchIssues;",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -912,13 +914,15 @@
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
           "src/agent/actions/github.tsp",
-          "--exists"
+          "--exists",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1213,13 +1217,15 @@
           "--not-contains",
           "// @conversationStarter(#{",
           "--not-contains",
-          "// op searchIssues is global.GitHubAPI.searchIssues;"
+          "// op searchIssues is global.GitHubAPI.searchIssues;",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [

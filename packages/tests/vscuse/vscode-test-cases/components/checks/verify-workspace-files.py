@@ -1,9 +1,11 @@
 import sys
+import time
 from pathlib import Path
 
 USAGE = (
     "Usage: verify-workspace-files.py <project_dir> --path <relative_path> "
-    "(--exists | --absent) [--contains <text> ...] [--not-contains <text> ...]"
+    "(--exists | --absent) [--contains <text> ...] [--not-contains <text> ...] "
+    "[--wait-seconds <seconds>]"
 )
 
 
@@ -15,6 +17,7 @@ def parse_args(argv):
     expected_exists = None
     contains = []
     not_contains = []
+    wait_seconds = 0.0
     index = 1
     while index < len(argv):
         flag = argv[index]
@@ -43,25 +46,26 @@ def parse_args(argv):
                 raise SystemExit(USAGE)
             not_contains.append(argv[index + 1])
             index += 2
+        elif flag == "--wait-seconds":
+            if index + 1 >= len(argv):
+                raise SystemExit(USAGE)
+            try:
+                wait_seconds = float(argv[index + 1])
+            except ValueError as error:
+                raise SystemExit(USAGE) from error
+            if wait_seconds < 0:
+                raise SystemExit(USAGE)
+            index += 2
         else:
             raise SystemExit(f"Unknown argument: {flag}\n{USAGE}")
     if not rel_path or expected_exists is None:
         raise SystemExit(USAGE)
     if not expected_exists and (contains or not_contains):
         raise SystemExit("--absent cannot be combined with --contains or --not-contains")
-    return project_dir, rel_path, expected_exists, contains, not_contains
+    return project_dir, rel_path, expected_exists, contains, not_contains, wait_seconds
 
 
-def main(argv):
-    project_dir, rel_path, expected_exists, contains, not_contains = parse_args(argv)
-    if Path(rel_path).is_absolute():
-        raise AssertionError("File assertion escaped the project directory")
-    project = Path(project_dir).resolve()
-    target = (project / rel_path).resolve()
-    try:
-        target.relative_to(project)
-    except ValueError as error:
-        raise AssertionError("File assertion escaped the project directory") from error
+def check_once(project, target, rel_path, expected_exists, contains, not_contains):
     exists = target.is_file()
     if exists != expected_exists:
         raise AssertionError(f"Unexpected file existence for {rel_path}")
@@ -73,7 +77,30 @@ def main(argv):
         for unexpected in not_contains:
             if unexpected in content:
                 raise AssertionError(f"Unexpected content is present in {rel_path}")
-    print(f"Verified workspace file assertion for {rel_path}")
+
+
+def main(argv):
+    project_dir, rel_path, expected_exists, contains, not_contains, wait_seconds = parse_args(argv)
+    if Path(rel_path).is_absolute():
+        raise AssertionError("File assertion escaped the project directory")
+    project = Path(project_dir).resolve()
+    target = (project / rel_path).resolve()
+    try:
+        target.relative_to(project)
+    except ValueError as error:
+        raise AssertionError("File assertion escaped the project directory") from error
+
+    deadline = time.monotonic() + wait_seconds
+    while True:
+        try:
+            check_once(project, target, rel_path, expected_exists, contains, not_contains)
+            print(f"Verified workspace file assertion for {rel_path}")
+            return
+        except (AssertionError, OSError):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise
+            time.sleep(min(1.0, remaining))
 
 
 if __name__ == "__main__":

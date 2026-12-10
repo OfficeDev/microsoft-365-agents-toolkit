@@ -1,5 +1,5 @@
 const assert = require("node:assert/strict");
-const { spawnSync } = require("node:child_process");
+const { spawn, spawnSync } = require("node:child_process");
 const fs = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
@@ -146,6 +146,36 @@ test("VCB-233: verify-workspace-files.py validates file existence, content, lead
     ],
   );
   assert.notEqual(absoluteEscape.status, 0);
+
+  // Asynchronous creation succeeds when --wait-seconds covers the delay
+  const delayedPath = path.join(project, "appPackage", "ai-plugin.json");
+  const child = spawn(pythonCommand, [
+    path.join(testCasesRoot, "components/checks/verify-workspace-files.py"),
+    project,
+    "--path",
+    "appPackage/ai-plugin.json",
+    "--exists",
+    "--contains",
+    '"type": "RemoteMCPServer"',
+    "--wait-seconds",
+    "5",
+  ]);
+  setTimeout(() => {
+    fs.writeFile(delayedPath, '{"type": "RemoteMCPServer"}\n', "utf8").catch(
+      () => {},
+    );
+  }, 400);
+  const exitCode = await new Promise((resolve, reject) => {
+    child.on("error", reject);
+    child.on("close", resolve);
+  });
+  assert.equal(exitCode, 0);
+
+  const missingVenv = runHelper(
+    "components/checks/verify-python-requirements.py",
+    [project, "requirements.txt", "--wait-seconds", "0"],
+  );
+  assert.notEqual(missingVenv.status, 0);
 });
 
 test("VCB-233: update-workspace-config.py updates and verifies all six workspace config mutations", async (t) => {

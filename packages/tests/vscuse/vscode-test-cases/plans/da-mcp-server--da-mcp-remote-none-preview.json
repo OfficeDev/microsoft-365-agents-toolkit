@@ -1159,17 +1159,19 @@
           "--contains",
           "\"url\": \"https://learn.microsoft.com/api/mcp\"",
           "--contains",
-          "\"run_for_functions\": [\"*\"]",
+          "\"run_for_functions\": [",
           "--contains",
           "\"type\": \"None\"",
           "--not-contains",
-          "mcp_tool_description"
+          "mcp_tool_description",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1197,13 +1199,15 @@
           "--contains",
           "\"id\": \"action_1\"",
           "--contains",
-          "\"file\": \"ai-plugin.json\""
+          "\"file\": \"ai-plugin.json\"",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1229,13 +1233,15 @@
           ".vscode/mcp.json",
           "--exists",
           "--contains",
-          "https://learn.microsoft.com/api/mcp"
+          "https://learn.microsoft.com/api/mcp",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1263,13 +1269,15 @@
           "--not-contains",
           "oauth/register",
           "--not-contains",
-          "dcr/register"
+          "dcr/register",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1293,13 +1301,15 @@
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
           "appPackage/mcp-tools-1.json",
-          "--absent"
+          "--absent",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [

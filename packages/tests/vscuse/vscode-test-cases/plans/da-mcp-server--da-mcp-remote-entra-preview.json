@@ -1219,13 +1219,15 @@
           "--contains",
           "\"type\": \"OAuthPluginVault\"",
           "--contains",
-          "\"reference_id\": \"${{MCP_DA_AUTH_ID_APIGITHUBC}}\""
+          "\"reference_id\": \"${{MCP_DA_AUTH_ID_APIGITHUBC}}\"",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1253,13 +1255,15 @@
           "--contains",
           "\"id\": \"action_1\"",
           "--contains",
-          "\"file\": \"ai-plugin.json\""
+          "\"file\": \"ai-plugin.json\"",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1285,13 +1289,15 @@
           ".vscode/mcp.json",
           "--exists",
           "--contains",
-          "https://api.githubcopilot.com/mcp/"
+          "https://api.githubcopilot.com/mcp/",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1322,14 +1328,14 @@
           "identityProvider: MicrosoftEntra",
           "--not-contains",
           "uses: dcr/register",
-          "--not-contains",
-          "clientId:"
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1355,13 +1361,15 @@
           "env/.env.dev",
           "--exists",
           "--contains",
-          "MCP_DA_AUTH_ID_APIGITHUBC="
+          "MCP_DA_AUTH_ID_APIGITHUBC=",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [

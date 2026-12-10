@@ -826,13 +826,15 @@
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
           "src/agent/main.tsp",
-          "--exists"
+          "--exists",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1002,7 +1004,7 @@
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "PROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" python3 -c 'import base64;exec(base64.b64decode(\"aW1wb3J0IG9zCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aApmcm9tIHVybGxpYi5yZXF1ZXN0IGltcG9ydCB1cmxvcGVuCgpzb3VyY2VfdXJsID0gImh0dHBzOi8vcmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbS9LZW5uZXRoQldTb25nL3R5cGVTcGVjU2NoZW1hL2UyMDE1MGM4MGY0N2RmYzliMDY4YTI4MmE5YThlNDI5ZGFhMGI1NTcvZ2l0aHViLWFnZW50LnRzcCIKc291cmNlID0gdXJsb3Blbihzb3VyY2VfdXJsLCB0aW1lb3V0PTYwKS5yZWFkKCkuZGVjb2RlKCJ1dGYtOCIpCnByb2plY3RfZGlyID0gUGF0aChvcy5lbnZpcm9uWyJQUk9KRUNUX0RJUiJdKS5yZXNvbHZlKCkKZml4dHVyZV9hZ2VudF9uYW1lID0gImdpdGh1Yi1hZ2VudDA1MDciCmdlbmVyYXRlZF9hZ2VudF9uYW1lID0gcHJvamVjdF9kaXIubmFtZQppZiBzb3VyY2UuY291bnQoZml4dHVyZV9hZ2VudF9uYW1lKSAhPSAxOgogIHJhaXNlIEFzc2VydGlvbkVycm9yKCJUaGUgcGlubmVkIFR5cGVTcGVjIHNvdXJjZSBtdXN0IGNvbnRhaW4gZXhhY3RseSBvbmUgZml4dHVyZSBhZ2VudCBuYW1lIikKc291cmNlID0gc291cmNlLnJlcGxhY2UoZml4dHVyZV9hZ2VudF9uYW1lLCBnZW5lcmF0ZWRfYWdlbnRfbmFtZSkKb2F1dGhfbW9kZWwgPSAibW9kZWwgb2F1dGggaXMgT0F1dGgyQXV0aDwiCmlmIHNvdXJjZS5jb3VudChvYXV0aF9tb2RlbCkgIT0gMToKICByYWlzZSBBc3NlcnRpb25FcnJvcigiVGhlIHBpbm5lZCBUeXBlU3BlYyBzb3VyY2UgbXVzdCBjb250YWluIGV4YWN0bHkgb25lIE9BdXRoIG1vZGVsIikKCnJlZmVyZW5jZSA9ICdAYXV0aFJlZmVyZW5jZUlkKCJcJHt7T0FVVEgyX0NPTkZJR1VSQVRJT05fSUR9fSIpJwppZiByZWZlcmVuY2UgaW4gc291cmNlOgogIHJhaXNlIEFzc2VydGlvbkVycm9yKCJUaGUgT0F1dGggcmVmZXJlbmNlIG11c3Qgbm90IGFscmVhZHkgZXhpc3QiKQpzb3VyY2UgPSBzb3VyY2UucmVwbGFjZShvYXV0aF9tb2RlbCwgcmVmZXJlbmNlICsgIlxuIiArIG9hdXRoX21vZGVsKQoKc291cmNlX2ZpbGUgPSBwcm9qZWN0X2RpciAvICJzcmMiIC8gImFnZW50IiAvICJtYWluLnRzcCIKc291cmNlX2ZpbGUud3JpdGVfdGV4dChzb3VyY2UsIGVuY29kaW5nPSJ1dGYtOCIpCndyaXR0ZW4gPSBzb3VyY2VfZmlsZS5yZWFkX3RleHQoZW5jb2Rpbmc9InV0Zi04IikKaWYgZml4dHVyZV9hZ2VudF9uYW1lIGluIHdyaXR0ZW4gb3Igd3JpdHRlbi5jb3VudChnZW5lcmF0ZWRfYWdlbnRfbmFtZSkgIT0gMToKICByYWlzZSBBc3NlcnRpb25FcnJvcigiVGhlIGdlbmVyYXRlZCBUeXBlU3BlYyBhZ2VudCBuYW1lIGlzIGluY29ycmVjdCIpCmlmIHdyaXR0ZW4uY291bnQob2F1dGhfbW9kZWwpICE9IDE6CiAgcmFpc2UgQXNzZXJ0aW9uRXJyb3IoIlRoZSBPQXV0aCBtb2RlbCB3YXMgbm90IHdyaXR0ZW4gZXhhY3RseSBvbmNlIikKaWYgVHJ1ZSAhPSAoIkBhdXRoUmVmZXJlbmNlSWQiIGluIHdyaXR0ZW4pOgogIHJhaXNlIEFzc2VydGlvbkVycm9yKCJUaGUgT0F1dGggYXV0aGVudGljYXRpb24gcmVmZXJlbmNlIHN0YXRlIGlzIGluY29ycmVjdCIpCg==\"))' && printf '\\nVSCUSE_TYPESPEC_OAUTH_%s\\n' CONFIGURED"
+        "text": "PROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" python3 -c 'import base64;exec(base64.b64decode(\"aW1wb3J0IG9zCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aApmcm9tIHVybGxpYi5yZXF1ZXN0IGltcG9ydCB1cmxvcGVuCgpzb3VyY2VfdXJsID0gImh0dHBzOi8vcmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbS9LZW5uZXRoQldTb25nL3R5cGVTcGVjU2NoZW1hL2UyMDE1MGM4MGY0N2RmYzliMDY4YTI4MmE5YThlNDI5ZGFhMGI1NTcvZ2l0aHViLWFnZW50LnRzcCIKc291cmNlID0gdXJsb3Blbihzb3VyY2VfdXJsLCB0aW1lb3V0PTYwKS5yZWFkKCkuZGVjb2RlKCJ1dGYtOCIpCnByb2plY3RfZGlyID0gUGF0aChvcy5lbnZpcm9uWyJQUk9KRUNUX0RJUiJdKS5yZXNvbHZlKCkKZml4dHVyZV9hZ2VudF9uYW1lID0gImdpdGh1Yi1hZ2VudDA1MDciCmdlbmVyYXRlZF9hZ2VudF9uYW1lID0gcHJvamVjdF9kaXIubmFtZQppZiBzb3VyY2UuY291bnQoZml4dHVyZV9hZ2VudF9uYW1lKSAhPSAxOgogIHJhaXNlIEFzc2VydGlvbkVycm9yKCJUaGUgcGlubmVkIFR5cGVTcGVjIHNvdXJjZSBtdXN0IGNvbnRhaW4gZXhhY3RseSBvbmUgZml4dHVyZSBhZ2VudCBuYW1lIikKc291cmNlID0gc291cmNlLnJlcGxhY2UoZml4dHVyZV9hZ2VudF9uYW1lLCBnZW5lcmF0ZWRfYWdlbnRfbmFtZSkKb2F1dGhfbW9kZWwgPSAibW9kZWwgb2F1dGggaXMgT0F1dGgyQXV0aDwiCmlmIHNvdXJjZS5jb3VudChvYXV0aF9tb2RlbCkgIT0gMToKICByYWlzZSBBc3NlcnRpb25FcnJvcigiVGhlIHBpbm5lZCBUeXBlU3BlYyBzb3VyY2UgbXVzdCBjb250YWluIGV4YWN0bHkgb25lIE9BdXRoIG1vZGVsIikKCnJlZmVyZW5jZSA9ICdAYXV0aFJlZmVyZW5jZUlkKCIke3tPQVVUSDJfQ09ORklHVVJBVElPTl9JRH19IiknCmlmIHJlZmVyZW5jZSBpbiBzb3VyY2U6CiAgcmFpc2UgQXNzZXJ0aW9uRXJyb3IoIlRoZSBPQXV0aCByZWZlcmVuY2UgbXVzdCBub3QgYWxyZWFkeSBleGlzdCIpCnNvdXJjZSA9IHNvdXJjZS5yZXBsYWNlKG9hdXRoX21vZGVsLCByZWZlcmVuY2UgKyAiXG4iICsgb2F1dGhfbW9kZWwpCgpzb3VyY2VfZmlsZSA9IHByb2plY3RfZGlyIC8gInNyYyIgLyAiYWdlbnQiIC8gIm1haW4udHNwIgpzb3VyY2VfZmlsZS53cml0ZV90ZXh0KHNvdXJjZSwgZW5jb2Rpbmc9InV0Zi04IikKd3JpdHRlbiA9IHNvdXJjZV9maWxlLnJlYWRfdGV4dChlbmNvZGluZz0idXRmLTgiKQppZiBmaXh0dXJlX2FnZW50X25hbWUgaW4gd3JpdHRlbiBvciB3cml0dGVuLmNvdW50KGdlbmVyYXRlZF9hZ2VudF9uYW1lKSAhPSAxOgogIHJhaXNlIEFzc2VydGlvbkVycm9yKCJUaGUgZ2VuZXJhdGVkIFR5cGVTcGVjIGFnZW50IG5hbWUgaXMgaW5jb3JyZWN0IikKaWYgd3JpdHRlbi5jb3VudChvYXV0aF9tb2RlbCkgIT0gMToKICByYWlzZSBBc3NlcnRpb25FcnJvcigiVGhlIE9BdXRoIG1vZGVsIHdhcyBub3Qgd3JpdHRlbiBleGFjdGx5IG9uY2UiKQppZiBUcnVlICE9ICgiQGF1dGhSZWZlcmVuY2VJZCIgaW4gd3JpdHRlbik6CiAgcmFpc2UgQXNzZXJ0aW9uRXJyb3IoIlRoZSBPQXV0aCBhdXRoZW50aWNhdGlvbiByZWZlcmVuY2Ugc3RhdGUgaXMgaW5jb3JyZWN0IikK\"))' && printf '\\nVSCUSE_TYPESPEC_OAUTH_%s\\n' CONFIGURED"
       },
       "description": "Type the compiler-owned TypeSpec GitHub OAuth mutation command into the active integrated terminal.",
       "content_refs": [],
@@ -1119,13 +1121,15 @@
           "--contains",
           "model oauth is OAuth2Auth<",
           "--contains",
-          "@authReferenceId(\"${{OAUTH2_CONFIGURATION_ID}}\")"
+          "@authReferenceId(\"${{OAUTH2_CONFIGURATION_ID}}\")",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [

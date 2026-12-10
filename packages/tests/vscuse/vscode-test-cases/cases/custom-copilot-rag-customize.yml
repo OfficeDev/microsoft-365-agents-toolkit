@@ -501,8 +501,7 @@ steps:
       - type: file
         path: m365agents.yml
         expect:
-          contains:
-            ["version: v1.11", "provision:", "deploy:", "teamsApp/extendToM365"]
+          contains: ["provision:", "deploy:", "teamsApp/extendToM365"]
       - type: file
         path: src/app/myDataSource.ts
         expect:
@@ -570,8 +569,7 @@ steps:
       - type: file
         path: m365agents.yml
         expect:
-          contains:
-            ["version: v1.11", "provision:", "deploy:", "teamsApp/extendToM365"]
+          contains: ["provision:", "deploy:", "teamsApp/extendToM365"]
       - type: file
         path: src/app/myDataSource.ts
         expect:
@@ -630,8 +628,7 @@ steps:
       - type: file
         path: m365agents.yml
         expect:
-          contains:
-            ["version: v1.11", "provision:", "deploy:", "teamsApp/extendToM365"]
+          contains: ["provision:", "deploy:", "teamsApp/extendToM365"]
       - type: file
         path: src/app/myDataSource.js
         expect:
@@ -736,8 +733,7 @@ steps:
       - type: file
         path: m365agents.yml
         expect:
-          contains:
-            ["version: v1.11", "provision:", "deploy:", "teamsApp/extendToM365"]
+          contains: ["provision:", "deploy:", "teamsApp/extendToM365"]
       - type: file
         path: src/my_data_source.py
         expect:

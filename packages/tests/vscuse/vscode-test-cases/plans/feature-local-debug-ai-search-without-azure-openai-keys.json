@@ -1260,13 +1260,15 @@
           "--contains",
           "provision:",
           "--contains",
-          "deploy:"
+          "deploy:",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1296,13 +1298,15 @@
           "--contains",
           "SECRET_AZURE_SEARCH_KEY",
           "--contains",
-          "AZURE_SEARCH_ENDPOINT"
+          "AZURE_SEARCH_ENDPOINT",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1326,13 +1330,15 @@
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
           "src/app.py",
-          "--exists"
+          "--exists",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1356,13 +1362,15 @@
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
           "src/azure_ai_search_data_source.py",
-          "--exists"
+          "--exists",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1386,13 +1394,15 @@
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
           "src/indexers/setup.py",
-          "--exists"
+          "--exists",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1420,13 +1430,15 @@
           "--contains",
           "azure-search-documents",
           "--contains",
-          "microsoft-teams-apps"
+          "microsoft-teams-apps",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1450,13 +1462,15 @@
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
           "package.json",
-          "--absent"
+          "--absent",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1494,13 +1508,15 @@
           "--contains",
           "AZURE_SEARCH_ENDPOINT",
           "--not-contains",
-          "OPENAI_MODEL_NAME"
+          "OPENAI_MODEL_NAME",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1950,13 +1966,15 @@
         "path": "components/checks/verify-python-requirements.py",
         "args": [
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
-          "src/requirements.txt"
+          "src/requirements.txt",
+          "--wait-seconds",
+          "300"
         ],
         "show_script": true
       },
       "description": "Verify the project's Python virtual environment satisfies src/requirements.txt and has no broken dependencies, without installing packages.",
       "content_refs": [],
-      "timeout": 60,
+      "timeout": 330,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [

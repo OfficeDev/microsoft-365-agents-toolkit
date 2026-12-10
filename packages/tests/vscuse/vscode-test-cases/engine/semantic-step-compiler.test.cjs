@@ -5822,6 +5822,7 @@ test("VCB-141: file checks preserve compiler-owned script semantics", async () =
         step.parameters.args[3] === "--absent",
       true,
     );
+    assert.deepEqual(step.parameters.args.slice(-2), ["--wait-seconds", "120"]);
     assert.equal(step.parameters.show_script, true);
     assert.equal(
       step.description,
@@ -8633,6 +8634,8 @@ function readFileAssertions(plan) {
         index += 1;
       } else if (flag === "--not-contains") {
         assertion.notContains.push(args[index + 1]);
+        index += 1;
+      } else if (flag === "--wait-seconds") {
         index += 1;
       }
     }

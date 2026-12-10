@@ -13,13 +13,15 @@
         "path": "components/checks/verify-python-requirements.py",
         "args": [
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
-          "{{text:requirementsPath}}"
+          "{{text:requirementsPath}}",
+          "--wait-seconds",
+          "300"
         ],
         "show_script": true
       },
       "description": "Verify the project's Python virtual environment satisfies {{text:requirementsPath}} and has no broken dependencies, without installing packages.",
       "content_refs": [],
-      "timeout": 60,
+      "timeout": 330,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [],

@@ -1300,13 +1300,15 @@
           "appPackage/manifest.json",
           "--exists",
           "--contains",
-          "\"file\": \"declarativeAgent.json\""
+          "\"file\": \"declarativeAgent.json\"",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1332,13 +1334,15 @@
           "appPackage/declarativeAgent.json",
           "--exists",
           "--contains",
-          "\"file\": \"ai-plugin.json\""
+          "\"file\": \"ai-plugin.json\"",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1368,13 +1372,15 @@
           "--contains",
           "\"description_for_human\"",
           "--contains",
-          "\"type\": \"None\""
+          "\"type\": \"None\"",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1400,13 +1406,15 @@
           "appPackage/instruction.txt",
           "--exists",
           "--contains",
-          "You are a declarative agent"
+          "You are a declarative agent",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [

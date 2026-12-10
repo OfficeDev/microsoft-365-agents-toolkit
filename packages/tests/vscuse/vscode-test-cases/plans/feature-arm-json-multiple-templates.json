@@ -980,13 +980,15 @@
           "m365agents.yml",
           "--exists",
           "--contains",
-          "path: ./infra/azure.bicep"
+          "path: ./infra/azure.bicep",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1167,13 +1169,15 @@
           "--contains",
           "parameters: ./infra/azure.parameters.test.json",
           "--contains",
-          "deploymentName: test-json-format"
+          "deploymentName: test-json-format",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1199,13 +1203,15 @@
           "infra/azure.json",
           "--exists",
           "--contains",
-          "\"SQLRESOURCEID\""
+          "\"SQLRESOURCEID\"",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1231,13 +1237,15 @@
           "infra/azure.parameters.test.json",
           "--exists",
           "--contains",
-          "\"resourceBaseName\""
+          "\"resourceBaseName\"",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -2789,13 +2797,15 @@
           "env/.env.dev",
           "--exists",
           "--contains",
-          "SQLRESOURCEID="
+          "SQLRESOURCEID=",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [

@@ -173,7 +173,7 @@ const typeSpecGitHubOAuthSource =
 function createTypeSpecGitHubOAuthMutationScript(includeReferenceId) {
   const referenceMutation = includeReferenceId
     ? String.raw`
-reference = '@authReferenceId("\${{OAUTH2_CONFIGURATION_ID}}")'
+reference = '@authReferenceId("${"$"}{{OAUTH2_CONFIGURATION_ID}}")'
 if reference in source:
   raise AssertionError("The OAuth reference must not already exist")
 source = source.replace(oauth_model, reference + "\n" + oauth_model)
@@ -3872,6 +3872,7 @@ ${mutation}`;
     for (const unexpected of normalized.notContains) {
       scriptArgs.push("--not-contains", unexpected);
     }
+    scriptArgs.push("--wait-seconds", "120");
     return render(state, "checks/workspace-file.json.tpl", {
       scriptArgs,
     });

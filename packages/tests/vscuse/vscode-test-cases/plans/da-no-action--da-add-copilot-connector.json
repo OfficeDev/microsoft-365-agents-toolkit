@@ -814,13 +814,15 @@
           "appPackage/declarativeAgent.json",
           "--exists",
           "--not-contains",
-          "\"capabilities\""
+          "\"capabilities\"",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -848,13 +850,15 @@
           "--contains",
           "\"manifestVersion\": \"1.31\"",
           "--contains",
-          "\"declarativeAgents\""
+          "\"declarativeAgents\"",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1367,13 +1371,15 @@
           "appPackage/declarativeAgent.json",
           "--exists",
           "--contains",
-          "testconnector"
+          "testconnector",
+          "--wait-seconds",
+          "120"
         ],
         "show_script": true
       },
       "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
