@@ -1,4 +1,4 @@
-import { AzureKeyCredential, SearchClient } from "@azure/search-documents";
+{{^useFoundryProject}}import { AzureKeyCredential, SearchClient } from "@azure/search-documents";
 {{#useOpenAI}}
 import { OpenAI } from "openai";
 {{/useOpenAI}}
@@ -194,4 +194,51 @@ export class AzureAISearchDataSource {
 
         return result.data[0].embedding;
     }
+}{{/useFoundryProject}}{{#useFoundryProject}}// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT license.
+
+import { AzureKeyCredential, SearchClient } from "@azure/search-documents";
+import { getEmbeddingVector } from "../config";
+
+export interface MyDocument {
+  docId?: string;
+  docTitle?: string | null;
+  description?: string | null;
+  descriptionVector?: number[] | null;
 }
+
+export class AzureAISearchDataSource {
+  private readonly searchClient: SearchClient<MyDocument>;
+  constructor(options: {
+    indexName: string;
+    azureAISearchApiKey: string;
+    azureAISearchEndpoint: string;
+  }) {
+    this.searchClient = new SearchClient<MyDocument>(
+      options.azureAISearchEndpoint,
+      options.indexName,
+      new AzureKeyCredential(options.azureAISearchApiKey),
+    );
+  }
+  async renderContext(query: string): Promise<string> {
+    if (!query) {
+      return "";
+    }
+    const vector = await getEmbeddingVector(query);
+    const found = await this.searchClient.search(query, {
+      searchFields: ["docTitle", "description"],
+      select: ["docId", "docTitle", "description"],
+      vectorSearchOptions: {
+        queries: [
+          { kind: "vector", fields: ["descriptionVector"], kNearestNeighborsCount: 2, vector },
+        ],
+      },
+    });
+    let content = "";
+    for await (const { document } of found.results) {
+      content += `<context source="${document.docTitle ?? ""}">\n${document.description ?? ""}\n</context>`;
+    }
+    return content;
+  }
+}
+{{/useFoundryProject}}

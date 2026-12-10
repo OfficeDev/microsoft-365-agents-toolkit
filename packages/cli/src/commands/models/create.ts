@@ -14,6 +14,7 @@ import {
   CreateProjectOptions,
   featureFlagManager,
   FeatureFlags,
+  getFoundryProjectCreateOptions,
   isTdpTemplate,
 } from "@microsoft/teamsfx-core";
 import chalk from "chalk";
@@ -42,6 +43,9 @@ const CREATE_INPUT_ALIASES: ReadonlyArray<readonly [string, string]> = [
   ["azure-openai-deployment-name", "azureOpenAIDeploymentName"],
   ["office-addin-hosts", "officeAddinHosts"],
   ["office-addin-naa-host", "officeAddinNaaHost"],
+  ["foundry-project-endpoint", "foundryProjectEndpoint"],
+  ["foundry-model-deployment-name", "foundryModelDeploymentName"],
+  ["foundry-embedding-deployment-name", "foundryEmbeddingDeploymentName"],
 ];
 
 const DECLARATIVE_AGENT_CAPABILITY = "declarative-agent";
@@ -158,7 +162,25 @@ function legacyCreateOptions(): CLICommandOption[] {
 }
 
 function createOptions(): CLICommandOption[] {
-  return legacyCreateOptions();
+  const modern =
+    featureFlagManager.getBooleanValue(FeatureFlags.FoundryProjectEnabled) &&
+    !featureFlagManager.getBooleanValue(FeatureFlags.CLIDotNet);
+  const legacyNames = [
+    "llm-service",
+    "openai-key",
+    "azure-openai-key",
+    "azure-openai-endpoint",
+    "azure-openai-deployment-name",
+    "openai-embedding-model",
+    "azure-openai-embedding-deployment-name",
+  ];
+  const options = legacyCreateOptions();
+  return modern
+    ? [
+        ...options.filter((option) => !legacyNames.includes(option.name)),
+        ...getFoundryProjectCreateOptions(),
+      ]
+    : options;
 }
 
 function copyInputAlias(inputs: CreateProjectInputs, from: string, to: string): void {

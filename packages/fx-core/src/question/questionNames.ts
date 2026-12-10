@@ -72,6 +72,9 @@ export enum QuestionNames {
 
   FoundryEndpoint = "foundry-endpoint",
   FoundryAgentId = "foundry-agent-id",
+  FoundryProjectEndpoint = "foundry-project-endpoint",
+  FoundryModelDeploymentName = "foundry-model-deployment-name",
+  FoundryEmbeddingDeploymentName = "foundry-embedding-deployment-name",
 
   Features = "features",
   Env = "env",

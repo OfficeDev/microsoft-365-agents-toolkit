@@ -40,6 +40,7 @@ export class FeatureFlagName {
   static readonly MCPForDADCR = "TEAMSFX_MCP_FOR_DA_DCR";
   // Add config files to existing project to make it toolkit compatible
   static readonly GenerateConfigFiles = "TEAMSFX_GENERATE_CONFIG_FILES";
+  static readonly FoundryProjectEnabled = "TEAMSFX_FOUNDRY_PROJECT_ENABLED";
 
   // Permanent feature flag for sovereign cloud environment setting
   static readonly SovereignCloudEnvironment = "TEAMSFX_SOVEREIGN_CLOUD_ENVIRONMENT";
@@ -145,6 +146,10 @@ export class FeatureFlags {
   };
   static readonly GenerateConfigFiles = {
     name: FeatureFlagName.GenerateConfigFiles,
+    defaultValue: "false",
+  };
+  static readonly FoundryProjectEnabled = {
+    name: FeatureFlagName.FoundryProjectEnabled,
     defaultValue: "false",
   };
   static readonly SovereignCloudEnvironment = {

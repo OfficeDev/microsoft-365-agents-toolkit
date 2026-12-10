@@ -1,0 +1,21 @@
+{
+  "getForecast": {
+    "name": "getForecast",
+    "description": "Retrieve the forecast for a city from the selected custom API.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "object",
+          "properties": {
+            "city": { "type": "string" }
+          },
+          "required": ["city"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["query"],
+      "additionalProperties": false
+    }
+  }
+}

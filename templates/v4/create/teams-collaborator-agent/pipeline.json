@@ -4,6 +4,10 @@
   "render": {
     "filters": [
       {
+        "when": "!featureFlag('TEAMSFX_FOUNDRY_PROJECT_ENABLED')",
+        "exclude": ["infra/foundry-access.bicep"]
+      },
+      {
         "comment": "Sandbox files are opt-in.",
         "when": "!featureFlag('TEAMSFX_SANDBOXED_TEAM')",
         "exclude": [

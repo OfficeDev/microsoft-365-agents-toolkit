@@ -71,6 +71,8 @@ describe("v4/validation/capabilityCatalog", () => {
         },
       },
       validator: {
+        foundryProjectEndpoint: { id: "foundry.projectEndpoint", since: "6.14.0" },
+        foundryDeploymentName: { id: "foundry.deploymentName", since: "6.14.0" },
         uri: { id: "uri", since: "5.20.0" },
         openApiUrl: { id: "openapiUrl", since: "5.20.0" },
         graphConnectorName: { id: "graphConnectorName", since: "5.20.0" },
@@ -154,7 +156,7 @@ describe("v4/validation/capabilityCatalog", () => {
   });
 
   it("API-02: Teams AI listing and source start at engine 6.13 independently of template versions", () => {
-    assert.equal(CURRENT_V4_ENGINE_VERSION, "6.13.0");
+    assert.equal(CURRENT_V4_ENGINE_VERSION, "6.14.0");
     assert.equal(templateCapabilityFloor("provider", "openapi.teamsAiOperations"), "6.13.0");
     assert.equal(
       templateCapabilityFloor("provider", "openapi.teamsAiOperations", "apiSpecLocation"),

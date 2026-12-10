@@ -1,6 +1,20 @@
 {
   "$schema": "../../schema/questions.schema.json",
   "questions": [
-    { "use": "llm-service" }
+    {
+      "use": "llm-service"
+    },
+    {
+      "name": "foundryEmbeddingDeploymentName",
+      "type": "text",
+      "title": "Embedding deployment name",
+      "placeholder": "Enter a value now or configure it before running the project",
+      "keyPrefix": "driver.foundry.embeddingDeployment",
+      "optional": true,
+      "validation": "foundry.deploymentName",
+      "condition": {
+        "featureFlag": "TEAMSFX_FOUNDRY_PROJECT_ENABLED"
+      }
+    }
   ]
 }

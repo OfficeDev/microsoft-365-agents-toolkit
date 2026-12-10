@@ -9,6 +9,7 @@ import {
   UserError,
   Void,
   ok,
+  err,
   TextInputQuestion,
 } from "@microsoft/teamsfx-api";
 import * as dotenv from "dotenv";
@@ -17,6 +18,7 @@ import * as os from "os";
 import * as path from "path";
 import { Service } from "typedi";
 import { getLocalizedString } from "../../../common/localizeUtils";
+import { foundryEnvironmentVariables } from "../../../common/foundry";
 import { InvalidActionInputError, assembleError } from "../../../error/common";
 import {
   azureOpenAIAssistantIdQuestion,
@@ -35,6 +37,10 @@ import { DriverContext } from "../interface/commonArgs";
 import { ExecutionResult, StepDriver } from "../interface/stepDriver";
 import { addStartAndEndTelemetry } from "../middleware/addStartAndEndTelemetry";
 import { GenerateEnvArgs } from "./interface/generateEnvArgs";
+import {
+  foundryEnvironmentQuestion,
+  validateFoundryEnvironmentValue,
+} from "../../../question/foundry";
 
 const actionName = "file/createOrUpdateEnvironmentFile";
 const helpLink = "https://aka.ms/teamsfx-actions/file-createOrUpdateEnvironmentFile";
@@ -162,6 +168,54 @@ export class CreateOrUpdateEnvironmentFileDriver implements StepDriver {
     envKey: string,
     envValue: string
   ): Promise<Result<Void, FxError>> {
+    if (args.foundryProject === true && foundryEnvironmentVariables.has(envKey)) {
+      const placeholder = /\${{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*}}/.exec(envValue);
+      if (!placeholder && envValue) {
+        const validation = validateFoundryEnvironmentValue(envKey, envValue);
+        return validation
+          ? err(
+              new UserError({
+                source: actionName,
+                name: "FoundryConfigurationInvalid",
+                message: validation,
+              })
+            )
+          : ok(Void);
+      }
+      if (ctx.nonInteractive || !ctx.ui) {
+        return err(
+          new UserError({
+            source: actionName,
+            name: "FoundryConfigurationMissing",
+            message: getLocalizedString("driver.foundry.configurationMissing", envKey),
+          })
+        );
+      }
+      const question = foundryEnvironmentQuestion(envKey);
+      const result = await ctx.ui.inputText({
+        name: question.name,
+        title: question.title,
+        password: false,
+        validation: (value) => validateFoundryEnvironmentValue(envKey, value),
+      });
+      if (result.isErr()) return result;
+      const value = result.value.result;
+      const validation = validateFoundryEnvironmentValue(envKey, value ?? "");
+      if (validation) {
+        return err(
+          new UserError({
+            source: actionName,
+            name: "FoundryConfigurationMissing",
+            message: validation,
+          })
+        );
+      }
+      if (value) {
+        envOutput.set(placeholder?.[1] ?? envKey, value);
+        args.envs[envKey] = value;
+      }
+      return ok(Void);
+    }
     if (envValue) {
       const placeHolderReg = /\${{\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*}}/;
       const matches = placeHolderReg.exec(envValue);
@@ -190,6 +244,9 @@ export class CreateOrUpdateEnvironmentFileDriver implements StepDriver {
 
   private validateArgs(args: GenerateEnvArgs): void {
     const invalidParameters: string[] = [];
+    if (args.foundryProject !== undefined && typeof args.foundryProject !== "boolean") {
+      invalidParameters.push("foundryProject");
+    }
     if (!args.target || typeof args.target !== "string" || args.target.length === 0) {
       invalidParameters.push("target");
     }

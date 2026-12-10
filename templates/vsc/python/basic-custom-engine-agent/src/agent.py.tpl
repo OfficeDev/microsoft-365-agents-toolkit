@@ -1,3 +1,4 @@
+{{^useFoundryProject}}
 import json
 import os
 import sys
@@ -142,3 +143,82 @@ async def on_error(context: TurnContext, error: Exception):
 
     # Send a message to the user
     await context.send_activity("The agent encountered an error or bug.")
+{{/useFoundryProject}}
+{{#useFoundryProject}}
+import json
+import os
+from pathlib import Path
+
+from microsoft_agents.hosting.core import AgentApplication, TurnState, TurnContext, MemoryStorage
+from microsoft_agents.activity import load_configuration_from_env, ActivityTypes
+from microsoft_agents.hosting.aiohttp import CloudAdapter
+from microsoft_agents.authentication.msal import MsalConnectionManager
+
+from config import create_foundry_response, foundry_error_message
+
+agents_sdk_config = load_configuration_from_env(os.environ)
+connection_manager = MsalConnectionManager(**agents_sdk_config)
+adapter = CloudAdapter(connection_manager=connection_manager)
+agent_app = AgentApplication[TurnState](
+    storage=MemoryStorage(), adapter=adapter, connection_manager=connection_manager,
+    **agents_sdk_config,
+)
+
+
+def is_supports_files_enabled():
+    for candidate in (
+        Path.cwd() / "appPackage" / "manifest.json",
+        Path(__file__).parent.parent / "appPackage" / "manifest.json",
+        Path(__file__).parent.parent.parent / "appPackage" / "manifest.json",
+    ):
+        try:
+            manifest = json.loads(candidate.read_text(encoding="utf-8"))
+            bots = manifest.get("bots", [])
+            if isinstance(bots, list):
+                return any(bot.get("supportsFiles") is True for bot in bots)
+        except (OSError, json.JSONDecodeError):
+            continue
+    return False
+
+
+_supports_files_warning = (
+    '⚠️ Notice: The "supportsFiles" option is currently enabled in the app manifest, '
+    "but file attachment handling is not a supported feature for Custom Engine Agents at this time. "
+    "Please refer to the known issues documentation for more details: "
+    "https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/known-issues#custom-engine-agents"
+    if is_supports_files_enabled() else ""
+)
+_supports_files_warned = False
+
+
+async def warn_about_files(context):
+    global _supports_files_warned
+    if _supports_files_warning and not _supports_files_warned:
+        _supports_files_warned = True
+        await context.send_activity(_supports_files_warning)
+
+
+@agent_app.conversation_update("membersAdded")
+async def on_members_added(context: TurnContext, _state: TurnState):
+    await context.send_activity("Hi there! I'm an agent to chat with you.")
+    await warn_about_files(context)
+
+
+@agent_app.activity(ActivityTypes.message)
+async def on_message(context: TurnContext, _state: TurnState):
+    await warn_about_files(context)
+    try:
+        response = await create_foundry_response(
+            input=context.activity.text,
+            instructions="You are an AI agent that can chat with users.",
+        )
+    except Exception:
+        await context.send_activity(foundry_error_message())
+        return
+    await context.send_activity(response.output_text)
+
+
+@agent_app.error
+async def on_error(context: TurnContext, error: Exception):
+    await context.send_activity(foundry_error_message())
+{{/useFoundryProject}}

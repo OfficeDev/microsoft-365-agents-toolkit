@@ -1,4 +1,110 @@
-# Collaborator Agent for Microsoft Teams
+{{#useFoundryProject}}# Teams Collaborator Agent
+
+This project uses Microsoft Foundry project-backed model inference and Microsoft
+Entra authentication. The application's instructions, local tools and conversation
+logic remain in this project; no server-managed Foundry agent is required.
+
+## Configure an existing Foundry project
+
+Use an existing project and deployed model in your tenant. Set the following in
+the selected environment file under `env/` (`.env.playground`, `.env.local`, or
+`.env.dev`):
+
+```dotenv
+FOUNDRY_PROJECT_ENDPOINT=https://<account>.services.ai.azure.com/api/projects/<project>
+FOUNDRY_MODEL_DEPLOYMENT_NAME=<your-existing-model-deployment>
+```
+
+The endpoint must be the project's HTTPS endpoint, not the resource's
+`/openai/v1` endpoint. Deployment names are Azure deployment names, not necessarily
+the underlying model IDs. The Toolkit asks for deferred values before local
+startup; non-interactive execution requires these values in advance.
+No model API key is needed or stored.
+
+## Local debug
+
+1. Install Azure CLI and sign in with `az login --tenant <your-tenant-id>`.
+2. Select the intended subscription if necessary.
+3. Ensure that this CLI user has Foundry access to the project. Ask the Foundry
+   administrator to grant the required access if necessary.
+4. Start an existing debug target from VS Code, such as Agents Playground when
+   available, or use the existing local lifecycle commands.
+
+Local Foundry requests use **AzureCliCredential only**. The Toolkit's Azure
+account sign-in and the bot's channel authentication are separate. There is no
+fallback to application secrets, managed identity or a model API key locally.
+Signing in does not itself grant Foundry permissions.
+
+## Provision and deploy
+
+Configure these additional values in the cloud environment:
+
+```dotenv
+FOUNDRY_PROJECT_RESOURCE_ID=/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.CognitiveServices/accounts/<account>/projects/<project>
+FOUNDRY_RBAC_MODE=automatic
+```
+
+The project ARM resource ID is different from the HTTPS endpoint. It must identify
+the same account/project. Foundry may be in a different resource group or
+subscription from the application, provided the provisioning identity can access
+the required scopes.
+
+The deployed application uses its user-assigned managed identity through
+`ManagedIdentityCredential`; it never falls back to a developer account.
+Generated Bicep configures `FOUNDRY_MANAGED_IDENTITY_CLIENT_ID` in the host.
+
+### Automatic assignment
+
+`automatic` creates a deterministic role assignment through Bicep. It requires
+`Microsoft.Authorization/roleAssignments/write` at the Foundry assignment scope.
+Contributor alone does **not** include this permission. Owner, Role Based Access
+Control Administrator, or User Access Administrator may provide it, subject to
+conditions and policy. The cross-resource-group Bicep module also requires
+deployment permissions in the Foundry resource group.
+
+The Toolkit checks assignment permissions before attempting automatic RBAC.
+Interactive users can explicitly choose administrator-managed access when the
+permission is unavailable or cannot be confirmed. Non-interactive automatic runs
+stop with guidance. A preflight does not override deny assignments, conditions or
+policy; an actual deployment may still reject an assignment.
+
+### Administrator-managed assignment
+
+If you cannot create role assignments, set:
+
+```dotenv
+FOUNDRY_RBAC_MODE=administrator-managed
+```
+
+Provisioning then creates the normal host and managed identity **without**
+attempting a role assignment. Model access remains pending administrator setup.
+After provisioning, share `FOUNDRY_PRINCIPAL_ID` and
+`FOUNDRY_ROLE_ASSIGNMENT_SCOPE` from the selected cloud environment with your
+administrator. The required role is Foundry User (formerly Azure AI User),
+role ID `53ca6127-db72-4b80-b1b0-d745d6d5456d`.
+
+An authorized administrator can run:
+
+```azurecli
+az role assignment create --assignee-object-id "<FOUNDRY_PRINCIPAL_ID>" --assignee-principal-type ServicePrincipal --role "53ca6127-db72-4b80-b1b0-d745d6d5456d" --scope "<FOUNDRY_ROLE_ASSIGNMENT_SCOPE>"
+```
+
+Complete the normal application deployment after provisioning. For a 401/403,
+check the selected tenant, project/model configuration, the identity used in that
+environment, and its assignment scope. New role grants may take several minutes
+to propagate. Do not retry with a broader role or an API key to hide a failure.
+
+## Collaboration capabilities
+
+The manager delegates to the existing summarization, task and conversation-search
+capabilities. Local conversation storage and deployed SQL configuration remain
+separate prerequisites; Foundry access does not configure the database.
+
+## References
+
+- [Foundry SDK and endpoint selection](https://learn.microsoft.com/azure/foundry/how-to/develop/sdk-overview)
+- [Foundry role-based access](https://learn.microsoft.com/azure/foundry/concepts/rbac-foundry)
+{{/useFoundryProject}}{{^useFoundryProject}}{{^useFoundryProject}}# Collaborator Agent for Microsoft Teams
 
 This intelligent collaboration assistant is built with the [Microsoft Teams SDK](https://aka.ms/teams-ai-library-v2), and showcases how to create a sophisticated bot that can analyze conversations, manage tasks, and search through chat history using advanced AI capabilities and natural language processing.
 
@@ -98,3 +204,25 @@ The agent can be deployed to Azure App Service for production use. See following
 If you are trying to local debug / preview deployed version, then either of the two conditions must be met as a min-bar:
 1. The user doing the operation should be an admin in the org.
 2. The Entra app ID specified in webAppInfo.Id must be homed in the same tenant.
+{{/useFoundryProject}}{{#useFoundryProject}}# teams-collaborator-agent
+
+This agent uses the Microsoft Foundry project SDK and Responses API for model inference. It requires an existing Foundry project and model deployment; it does not create either resource.
+
+## Local development
+
+Use Node.js 22.12 or later and Microsoft 365 Agents Toolkit. Sign in with `az login --tenant <your-tenant>` and select the subscription containing your Foundry account. Local inference uses only `AzureCliCredential`, even when application credentials or model keys are present. Ask your Foundry administrator to grant the CLI user access.
+
+Configure `FOUNDRY_PROJECT_ENDPOINT` (for example `https://account.services.ai.azure.com/api/projects/project`) and `FOUNDRY_MODEL_DEPLOYMENT_NAME` in the generated environment. Omitted values are collected before debugging. No OpenAI or Azure OpenAI model API key is needed. Press F5 and choose the existing debug target. For CLI debugging, see [Toolkit CLI setup](https://aka.ms/teamsfx-cli-debugging).
+
+## Azure deployment and access
+
+The deployed agent uses only `ManagedIdentityCredential`, selected by `RUNNING_ON_AZURE=1` and `FOUNDRY_MANAGED_IDENTITY_CLIENT_ID`. Channel authentication remains separate. Never replace the managed identity with a developer's credentials or a model key. Provisioning supports automatic access assignment when the deployer has assignment privileges, or explicit administrator-managed access. In administrator-managed mode, hosting can be provisioned while model access remains pending; complete the reported administrator handoff before inference. 401/403 errors require checking the selected identity, tenant, model deployment and access grants; new grants can take time to propagate.
+
+The creation feature flag is not consulted by this generated application. Debugging and provisioning remain project-backed after the flag is turned off. Existing legacy projects are not migrated.
+
+## Collaboration capabilities
+
+The agent records messages by conversation in SQLite locally or Azure SQL in Azure, responds in personal chats and when mentioned in a group, and retains message feedback. The manager delegates through native Responses function tools to summarization, action-item extraction and message search. Time filters, history clearing, participant attribution, citations and Teams deep links are retained. Database configuration is unchanged; provide the generated SQL configuration for Azure hosting.
+
+Try `summarize yesterday's discussion`, `find action items from the past 3 days`, or `find Alice's launch message`. To extend the agent, copy `src/capabilities/template`, implement its `processRequest` using `generateResponse` and local tool definitions, then register its `CapabilityDefinition` in `src/capabilities/registry.ts`. No deprecated Teams AI prompt wrapper is required.
+{{/useFoundryProject}}{{/useFoundryProject}}

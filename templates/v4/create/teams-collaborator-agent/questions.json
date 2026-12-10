@@ -2,13 +2,19 @@
   "$schema": "../../schema/questions.schema.json",
   "questions": [
     {
+      "use": "foundry-project"
+    },
+    {
       "name": "azureOpenAIKey",
       "type": "text",
       "password": true,
       "title": "Azure OpenAI Key",
       "placeholder": "Input Azure OpenAI service key now or set it later in the project",
       "keyPrefix": "core.createProjectQuestion.llmService.azureOpenAIKey",
-      "optional": true
+      "optional": true,
+      "condition": {
+        "expr": "!featureFlag('TEAMSFX_FOUNDRY_PROJECT_ENABLED')"
+      }
     },
     {
       "name": "azureOpenAIEndpoint",
@@ -16,7 +22,9 @@
       "title": "Azure OpenAI Endpoint",
       "placeholder": "Input Azure OpenAI service endpoint now or set it later in the project",
       "keyPrefix": "core.createProjectQuestion.llmService.azureOpenAIEndpoint",
-      "condition": { "expr": "azureOpenAIKey != ''" },
+      "condition": {
+        "expr": "!featureFlag('TEAMSFX_FOUNDRY_PROJECT_ENABLED') && (azureOpenAIKey != '')"
+      },
       "optional": true
     },
     {
@@ -25,7 +33,9 @@
       "title": "Azure OpenAI Deployment Name",
       "placeholder": "Input Azure OpenAI deployment name now or set it later in the project",
       "keyPrefix": "core.createProjectQuestion.llmService.azureOpenAIDeploymentName",
-      "condition": { "expr": "azureOpenAIKey != '' && azureOpenAIEndpoint != ''" },
+      "condition": {
+        "expr": "!featureFlag('TEAMSFX_FOUNDRY_PROJECT_ENABLED') && (azureOpenAIKey != '' && azureOpenAIEndpoint != '')"
+      },
       "optional": true
     }
   ]

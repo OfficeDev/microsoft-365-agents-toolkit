@@ -1,0 +1,26 @@
+{
+  "sourceCommit": "4ad0d6ef7d28813c07e0fe5f0d12a7d67b7a506e",
+  "normalization": "LF only; sorted [portable output path, Mustache-rendered runtime/dependency bytes]; SHA256(JSON.stringify(entries)); before custom API post-render operation injection",
+  "digests": {
+    "legacy/basic-custom-engine-agent/azure": "2d70ae7b53a0f073a9ec6377b34860b77c85d8450c1ed75d7462d9335af457b1",
+    "legacy/basic-custom-engine-agent/openai": "137ad18e943b295085ea4caac4f86b64c91c3c8610ec3bd836b96453d1a2ceae",
+    "legacy/custom-copilot-basic/azure": "7c0fc070b36cc8b4074c0682062bc35ee6fbb8d0b89729674dd7a99f9be2ed77",
+    "legacy/custom-copilot-basic/openai": "a0e1bf25492d2ce4292592043178e76625c69f62b56cf215cf0f56150643e6bd",
+    "legacy/custom-copilot-rag-customize/azure": "c1eb1891f280a0d496c7044186947347b38eae3e1044aeb21afe164fb6414e31",
+    "legacy/custom-copilot-rag-customize/openai": "27b653a334185a53bf26ab1069d0d89f42ab99434f82f0a8b85bc9374f5053a8",
+    "legacy/custom-copilot-rag-azure-ai-search/azure": "7a13a46b390091c9eef6dcce6c2986bc3e4a4d5ae11131753fa98a05c9c8115a",
+    "legacy/custom-copilot-rag-azure-ai-search/openai": "e2233ad75ab2920c4626129f069c25692c53a53f9e904bde34d23ac87ae77ba1",
+    "legacy/custom-copilot-rag-custom-api/azure": "071c7c8e28f57abeaedee29c65aba5be82c4437bff3a7a4a585e930a5030db9e",
+    "legacy/custom-copilot-rag-custom-api/openai": "f6006f2cc35aafedd316b3299dd2bfa9c39e0ccca63f41e112243b4396e36dd2",
+    "v4/basic-custom-engine-agent/azure": "2d70ae7b53a0f073a9ec6377b34860b77c85d8450c1ed75d7462d9335af457b1",
+    "v4/basic-custom-engine-agent/openai": "137ad18e943b295085ea4caac4f86b64c91c3c8610ec3bd836b96453d1a2ceae",
+    "v4/custom-copilot-basic/azure": "7c0fc070b36cc8b4074c0682062bc35ee6fbb8d0b89729674dd7a99f9be2ed77",
+    "v4/custom-copilot-basic/openai": "a0e1bf25492d2ce4292592043178e76625c69f62b56cf215cf0f56150643e6bd",
+    "v4/custom-copilot-rag-customize/azure": "c1eb1891f280a0d496c7044186947347b38eae3e1044aeb21afe164fb6414e31",
+    "v4/custom-copilot-rag-customize/openai": "27b653a334185a53bf26ab1069d0d89f42ab99434f82f0a8b85bc9374f5053a8",
+    "v4/custom-copilot-rag-azure-ai-search/azure": "7a13a46b390091c9eef6dcce6c2986bc3e4a4d5ae11131753fa98a05c9c8115a",
+    "v4/custom-copilot-rag-azure-ai-search/openai": "e2233ad75ab2920c4626129f069c25692c53a53f9e904bde34d23ac87ae77ba1",
+    "v4/custom-copilot-rag-custom-api/azure": "7ca1c812f39a297ea9327cd6833b7837a3c23faee070955a547d81ecb9cc70e8",
+    "v4/custom-copilot-rag-custom-api/openai": "967284acd6159360138cefe838cbb06175184a4412adf6a44bcf5e57aa5ddb43"
+  }
+}

@@ -17,6 +17,8 @@ describe("create input validators (collect-inputs INV-3b)", () => {
       "mcp.oauthClientSecretRequired",
       "mcp.entraClientIdRequired",
       "mcp.serverUrl",
+      "foundry.projectEndpoint",
+      "foundry.deploymentName",
     ]);
     assert.isUndefined(await validators.uri("https://example.com/mcp", {}));
     assert.equal(await validators.uri("not a uri", {}), "must be a valid URI");

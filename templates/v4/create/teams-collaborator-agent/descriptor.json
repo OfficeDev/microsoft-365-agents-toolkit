@@ -3,13 +3,15 @@
   "id": "teams-collaborator-agent",
   "name": "Teams Collaborator Agent",
   "languages": ["typescript"],
-  "minEngineVersion": "5.20.0",
+  "minEngineVersion": "6.14.0",
   "spec": "docs/03-specs/scenarios/teams/create-teams-collaborator-agent.md",
   "requiresNetwork": false,
 
   "optionsSchema": {
     "type": "object",
     "properties": {
+      "foundryProjectEndpoint": { "type": "string" },
+      "foundryModelDeploymentName": { "type": "string" },
       "azureOpenAIKey": { "type": "string" },
       "azureOpenAIEndpoint": { "type": "string" },
       "azureOpenAIDeploymentName": { "type": "string" }
@@ -18,6 +20,9 @@
   },
 
   "replaceMap": [
+    { "var": "useFoundryProject", "when": "featureFlag('TEAMSFX_FOUNDRY_PROJECT_ENABLED')", "value": "true" },
+    { "var": "foundryProjectEndpoint", "from": "foundryProjectEndpoint" },
+    { "var": "foundryModelDeploymentName", "from": "foundryModelDeploymentName" },
     { "var": "NewDeveloperPortalApis", "when": "featureFlag('TEAMSFX_NEW_DP_APIS')", "value": "true" },
     { "var": "SafeProjectNameLowerCase", "expr": "safeProjectNameLowerCase(appName)" },
     { "var": "SandBoxedTeam", "when": "featureFlag('TEAMSFX_SANDBOXED_TEAM')", "value": "true" },

@@ -120,6 +120,12 @@ export class DefaultTemplateGenerator implements IGenerator {
     const language = convertToLangKey(templateInfo.language) ?? commonTemplateName;
     const replaceMap = templateInfo.replaceMap;
     const sandboxFilterFn = (fileName: string) => {
+      if (
+        fileName.endsWith("/infra/foundry-access.bicep") &&
+        replaceMap?.useFoundryProject !== "true"
+      ) {
+        return false;
+      }
       if (featureFlagManager.getBooleanValue(FeatureFlags.SandBoxedTeam)) {
         return true;
       }

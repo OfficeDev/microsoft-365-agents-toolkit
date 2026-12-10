@@ -4,6 +4,8 @@
 import * as fs from "fs";
 import * as path from "path";
 import { assert } from "vitest";
+import { evaluateExpression } from "../../../src/v4/expression/evaluateExpression";
+import { createExpressionPort } from "../../../src/v4/runtime/whitelist";
 
 const REPO_ROOT = path.resolve(__dirname, "../../../../..");
 const CREATE_TEMPLATES_ROOT = path.join(REPO_ROOT, "templates/v4/create");
@@ -220,23 +222,28 @@ describe("v4 OpenAI template questions", () => {
             `${relativePath(templateDir)}/descriptor.json optionsSchema must allow 'llmService'`
           );
         }
-        const useOpenAI = replaceMap.get("useOpenAI");
-        if (
-          useOpenAI?.when !== "llmService == 'llm-service-openai'" ||
-          useOpenAI.value !== "true"
-        ) {
-          failures.push(
-            `${relativePath(templateDir)}/descriptor.json replaceMap 'useOpenAI' must be conditional on llmService`
-          );
-        }
-        const useAzureOpenAI = replaceMap.get("useAzureOpenAI");
-        if (
-          useAzureOpenAI?.when !== "llmService != 'llm-service-openai'" ||
-          useAzureOpenAI.value !== "true"
-        ) {
-          failures.push(
-            `${relativePath(templateDir)}/descriptor.json replaceMap 'useAzureOpenAI' must be conditional on llmService`
-          );
+        for (const name of ["useOpenAI", "useAzureOpenAI"]) {
+          const entry = replaceMap.get(name);
+          if (typeof entry?.when !== "string" || entry.value !== "true") {
+            failures.push(`${relativePath(templateDir)} must condition '${name}' on llmService`);
+            continue;
+          }
+          for (const modern of [false, true]) {
+            for (const provider of ["llm-service-openai", "llm-service-azure-openai"]) {
+              const active = evaluateExpression(
+                { expr: entry.when },
+                { llmService: provider },
+                createExpressionPort((flag) => flag === "TEAMSFX_FOUNDRY_PROJECT_ENABLED" && modern)
+              );
+              const expected =
+                !modern && (name === "useOpenAI") === (provider === "llm-service-openai");
+              assert.equal(
+                active._unsafeUnwrap(),
+                expected,
+                `${relativePath(templateDir)} ${name}: modern=${modern}, provider=${provider}`
+              );
+            }
+          }
         }
       }
     }

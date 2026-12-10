@@ -1,0 +1,13 @@
+{{^useFoundryProject}}
+python-dotenv
+microsoft-agents-hosting-aiohttp
+microsoft-agents-authentication-msal
+openai{{/useFoundryProject}}{{#useFoundryProject}}
+python-dotenv>=1.0.0,<2.0.0
+aiohttp>=3.9.0,<4.0.0
+microsoft-agents-hosting-aiohttp
+microsoft-agents-authentication-msal
+azure-ai-projects>=2.3.0,<3.0.0
+azure-identity>=1.15.0,<2.0.0
+openai>=3.0.0,<4.0.0
+{{/useFoundryProject}}

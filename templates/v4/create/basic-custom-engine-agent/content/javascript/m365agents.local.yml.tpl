@@ -1,4 +1,122 @@
-# yaml-language-server: $schema=https://aka.ms/m365-agents-toolkits/v1.12/yaml.schema.json
+{{#useFoundryProject}}# yaml-language-server: $schema=https://aka.ms/m365-agents-toolkits/v1.14/yaml.schema.json
+# Visit https://aka.ms/teamsfx-v5.0-guide for details on this file
+# Visit https://aka.ms/teamsfx-actions for details on actions
+version: v1.14
+
+provision:
+  # Creates an app
+  - uses: teamsApp/create
+    with:
+      # app name
+      name: {{appName}}${{APP_NAME_SUFFIX}}
+    # Write the information of created resources into environment file for
+    # the specified environment variable(s).
+    writeToEnvironmentFile:
+      {{#NewDeveloperPortalApis}}
+      appId: APP_ID
+      {{/NewDeveloperPortalApis}}
+      {{^NewDeveloperPortalApis}}
+      teamsAppId: TEAMS_APP_ID
+      {{/NewDeveloperPortalApis}}
+
+  # Create or reuse an existing Microsoft Entra application for bot.
+  - uses: aadApp/create
+    with:
+      # The Microsoft Entra application's display name
+      name: {{appName}}${{APP_NAME_SUFFIX}}
+      generateClientSecret: true
+      generateServicePrincipal: true
+      signInAudience: AzureADMultipleOrgs
+    writeToEnvironmentFile:
+      # The Microsoft Entra application's client id created for bot.
+      clientId: BOT_ID
+      # The Microsoft Entra application's client secret created for bot.
+      clientSecret: SECRET_BOT_PASSWORD
+      # The Microsoft Entra application's object id created for bot.
+      objectId: BOT_OBJECT_ID
+
+  # Create or update the bot registration on dev.botframework.com
+  - uses: botFramework/create
+    with:
+      botId: ${{BOT_ID}}
+      name: {{appName}}
+      messagingEndpoint: ${{BOT_ENDPOINT}}/api/messages
+      description: ""
+      channels:
+        - name: msteams
+
+
+  # Build app package with latest env value
+  - uses: teamsApp/zipAppPackage
+    with:
+      # Path to manifest template
+      manifestPath: ./appPackage/manifest.json
+      outputZipPath: ./appPackage/build/appPackage.${{TEAMSFX_ENV}}.zip
+      outputFolder: ./appPackage/build
+  # Validate app package using validation rules
+  - uses: teamsApp/validateAppPackage
+    with:
+      # Relative path to this file. This is the path for built zip file.
+      appPackagePath: ./appPackage/build/appPackage.${{TEAMSFX_ENV}}.zip
+
+  # Apply the app manifest to an existing app in
+  # Developer Portal.
+  # Will use the app id in manifest file to determine which app to update.
+  - uses: teamsApp/update
+    with:
+      # Relative path to this file. This is the path for built zip file.
+      appPackagePath: ./appPackage/build/appPackage.${{TEAMSFX_ENV}}.zip
+
+  - uses: copilotAgent/publish
+    with:
+      # Relative path to the build app package.
+      appPackagePath: ./appPackage/build/appPackage.${{TEAMSFX_ENV}}.zip
+    # Write the information of created resources into environment file for
+    # the specified environment variable(s).
+    writeToEnvironmentFile:
+      titleId: M365_TITLE_ID
+      appId: M365_APP_ID
+
+deploy:
+  - uses: file/createOrUpdateEnvironmentFile
+    name: Resolve Foundry project configuration
+    with:
+      foundryProject: true
+      target: ./.foundryConfigs.${{TEAMSFX_ENV}}
+      envs:
+        FOUNDRY_PROJECT_ENDPOINT: ${{FOUNDRY_PROJECT_ENDPOINT}}
+        FOUNDRY_MODEL_DEPLOYMENT_NAME: ${{FOUNDRY_MODEL_DEPLOYMENT_NAME}}
+  - uses: foundry/prepare
+    with:
+      target: local
+      projectEndpoint: ${{FOUNDRY_PROJECT_ENDPOINT}}
+      modelDeploymentName: ${{FOUNDRY_MODEL_DEPLOYMENT_NAME}}
+    writeToEnvironmentFile:
+      FOUNDRY_PROJECT_ENDPOINT: FOUNDRY_PROJECT_ENDPOINT
+      FOUNDRY_MODEL_DEPLOYMENT_NAME: FOUNDRY_MODEL_DEPLOYMENT_NAME
+
+  # Run npm command
+  - uses: cli/runNpmCommand
+    name: install dependencies
+    with:
+      args: install
+
+  # Generate runtime environment variables
+  - uses: file/createOrUpdateEnvironmentFile
+    with:
+      foundryProject: true
+      target: ./.localConfigs
+      envs:
+
+        FOUNDRY_PROJECT_ENDPOINT: ${{FOUNDRY_PROJECT_ENDPOINT}}
+        FOUNDRY_MODEL_DEPLOYMENT_NAME: ${{FOUNDRY_MODEL_DEPLOYMENT_NAME}}
+        RUNNING_ON_AZURE: "0"
+        clientId: ${{BOT_ID}}
+        clientSecret: ${{SECRET_BOT_PASSWORD}}
+        tenantId: ${{TEAMS_APP_TENANT_ID}}
+
+
+{{/useFoundryProject}}{{^useFoundryProject}}# yaml-language-server: $schema=https://aka.ms/m365-agents-toolkits/v1.12/yaml.schema.json
 # Visit https://aka.ms/teamsfx-v5.0-guide for details on this file
 # Visit https://aka.ms/teamsfx-actions for details on actions
 version: v1.12
@@ -100,3 +218,4 @@ deploy:
         AZURE_OPENAI_ENDPOINT: ${{AZURE_OPENAI_ENDPOINT}}
         AZURE_OPENAI_DEPLOYMENT_NAME: ${{AZURE_OPENAI_DEPLOYMENT_NAME}}
         {{/useAzureOpenAI}}
+{{/useFoundryProject}}

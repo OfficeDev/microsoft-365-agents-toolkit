@@ -1,3 +1,4 @@
+{{^useFoundryProject}}
 import asyncio
 import json
 import os
@@ -143,4 +144,89 @@ async def handle_message_feedback(ctx: ActivityContext[MessageSubmitActionInvoke
     print(f"your feedback is {activity.value.action_value}")
 
 if __name__ == "__main__":
+    asyncio.run(app.start()){{/useFoundryProject}}{{#useFoundryProject}}
+import asyncio
+import json
+from pathlib import Path
+
+from azure.identity import ManagedIdentityCredential
+from microsoft_teams.apps import App, ActivityContext
+from microsoft_teams.api import CitationAppearance, MessageActivity, MessageActivityInput, MessageSubmitActionInvokeActivity
+
+from config import Config, create_foundry_response, foundry_error_message
+from my_data_source import MyDataSource
+
+config = Config()
+my_data_source = MyDataSource()
+try:
+    INSTRUCTIONS = Path(__file__).with_name("instructions.txt").read_text(encoding="utf-8").strip()
+except FileNotFoundError:
+    INSTRUCTIONS = "You are a helpful assistant."
+
+
+def create_token_factory():
+    def get_token(scopes, tenant_id=None):
+        with ManagedIdentityCredential(client_id=config.APP_ID) as credential:
+            scopes_list = [scopes] if isinstance(scopes, str) else scopes
+            return credential.get_token(*scopes_list).token
+    return get_token
+
+
+app = App(
+    token=create_token_factory() if config.APP_TYPE == "UserAssignedMsi" else None,
+    skip_auth=not config.APP_ID,
+)
+conversation_store: dict[str, str] = {}
+conversation_locks: dict[str, asyncio.Lock] = {}
+
+
+@app.on_message
+async def handle_message(ctx: ActivityContext[MessageActivity]):
+    conversation_id = ctx.activity.conversation.id
+    async with conversation_locks.setdefault(conversation_id, asyncio.Lock()):
+        try:
+            query = ctx.activity.strip_mentions_text().text
+            data_context = my_data_source.render_data(query)
+            response = await create_foundry_response(
+                input=query,
+                instructions=f"{INSTRUCTIONS}\n\nAdditional Context:\n{data_context.output}",
+                previous_response_id=conversation_store.get(conversation_id),
+            )
+        except Exception:
+            await ctx.send(MessageActivityInput(text=foundry_error_message()))
+            return
+        conversation_store[conversation_id] = response.id
+        try:
+            result = json.loads(response.output_text)
+        except json.JSONDecodeError:
+            result = None
+        if not isinstance(result, dict):
+            await ctx.send(
+                MessageActivityInput(text=response.output_text).add_ai_generated().add_feedback()
+            )
+            return
+        message = MessageActivityInput(text="").add_ai_generated().add_feedback()
+        position = 1
+        for item in result.get("results", []):
+            message.text += item.get("answer", "")
+            if item.get("citationTitle"):
+                message.text += f"[{position}]"
+                message.add_citation(
+                    position,
+                    CitationAppearance(
+                        name=item["citationTitle"], abstract=item.get("citationContent", "")[:160]
+                    ),
+                )
+                position += 1
+            message.text += "<br>"
+        await ctx.send(message)
+
+
+@app.on_message_submit_feedback
+async def handle_message_feedback(ctx: ActivityContext[MessageSubmitActionInvokeActivity]):
+    print(f"your feedback is {ctx.activity.value.action_value}")
+
+
+if __name__ == "__main__":
     asyncio.run(app.start())
+{{/useFoundryProject}}

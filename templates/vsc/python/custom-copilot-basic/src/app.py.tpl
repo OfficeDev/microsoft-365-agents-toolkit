@@ -1,3 +1,4 @@
+{{^useFoundryProject}}
 import asyncio
 import os
 
@@ -108,3 +109,68 @@ async def handle_message_feedback(ctx: ActivityContext[MessageSubmitActionInvoke
 
 if __name__ == "__main__":
     asyncio.run(app.start())
+{{/useFoundryProject}}
+{{#useFoundryProject}}
+import asyncio
+from pathlib import Path
+
+from azure.identity import ManagedIdentityCredential
+from microsoft_teams.apps import App, ActivityContext
+from microsoft_teams.api import MessageActivity, MessageActivityInput, MessageSubmitActionInvokeActivity
+
+from config import Config, create_foundry_response, foundry_error_message
+
+config = Config()
+try:
+    INSTRUCTIONS = Path(__file__).with_name("instructions.txt").read_text(encoding="utf-8").strip()
+except FileNotFoundError:
+    INSTRUCTIONS = "You are a helpful assistant."
+
+
+def create_token_factory():
+    def get_token(scopes, tenant_id=None):
+        with ManagedIdentityCredential(client_id=config.APP_ID) as credential:
+            scopes_list = [scopes] if isinstance(scopes, str) else scopes
+            return credential.get_token(*scopes_list).token
+    return get_token
+
+
+app = App(
+    token=create_token_factory() if config.APP_TYPE == "UserAssignedMsi" else None,
+    skip_auth=not config.APP_ID,
+)
+conversation_store: dict[str, str] = {}
+conversation_locks: dict[str, asyncio.Lock] = {}
+
+
+@app.on_message
+async def handle_message(ctx: ActivityContext[MessageActivity]):
+    conversation_id = ctx.activity.conversation.id
+    async with conversation_locks.setdefault(conversation_id, asyncio.Lock()):
+        try:
+            response = await create_foundry_response(
+                input=ctx.activity.text,
+                instructions=INSTRUCTIONS,
+                previous_response_id=conversation_store.get(conversation_id),
+                on_delta=None if ctx.activity.conversation.is_group else ctx.stream.emit,
+            )
+        except Exception:
+            await ctx.send(MessageActivityInput(text=foundry_error_message()))
+            return
+        conversation_store[conversation_id] = response.id
+        if ctx.activity.conversation.is_group:
+            await ctx.send(
+                MessageActivityInput(text=response.output_text).add_ai_generated().add_feedback()
+            )
+        else:
+            ctx.stream.emit(MessageActivityInput().add_ai_generated().add_feedback())
+
+
+@app.on_message_submit_feedback
+async def handle_message_feedback(ctx: ActivityContext[MessageSubmitActionInvokeActivity]):
+    print(f"your feedback is {ctx.activity.value.action_value}")
+
+
+if __name__ == "__main__":
+    asyncio.run(app.start())
+{{/useFoundryProject}}

@@ -1,0 +1,25 @@
+{
+  "$schema": "../../schema/questions.schema.json",
+  "questions": [
+    {
+      "name": "foundryProjectEndpoint",
+      "type": "text",
+      "title": "Foundry project endpoint",
+      "placeholder": "Enter a value now or configure it before running the project",
+      "keyPrefix": "driver.foundry.projectEndpoint",
+      "optional": true,
+      "validation": "foundry.projectEndpoint",
+      "condition": { "featureFlag": "TEAMSFX_FOUNDRY_PROJECT_ENABLED" }
+    },
+    {
+      "name": "foundryModelDeploymentName",
+      "type": "text",
+      "title": "Model deployment name",
+      "placeholder": "Enter a value now or configure it before running the project",
+      "keyPrefix": "driver.foundry.modelDeployment",
+      "optional": true,
+      "validation": "foundry.deploymentName",
+      "condition": { "featureFlag": "TEAMSFX_FOUNDRY_PROJECT_ENABLED" }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import { App } from "@microsoft/teams.apps";
+{{^useFoundryProject}}import { App } from "@microsoft/teams.apps";
 import { ChatPrompt } from "@microsoft/teams.ai";
 import { LocalStorage } from "@microsoft/teams.common";
 import { OpenAIChatModel } from "@microsoft/teams.openai";
@@ -103,4 +103,65 @@ app.on('message.submit.feedback', async ({ activity }) => {
   console.log("Your feedback is " + JSON.stringify(activity.value));
 })
 
+export default app;{{/useFoundryProject}}{{#useFoundryProject}}// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT license.
+
+import { App } from "@microsoft/teams.apps";
+import { LocalStorage } from "@microsoft/teams.common";
+import { MessageActivity } from "@microsoft/teams.api";
+import { ManagedIdentityCredential } from "@azure/identity";
+import * as fs from "fs";
+import * as path from "path";
+import config, {
+  foundryError,
+  generateResponse,
+  streamResponse,
+  isRecord,
+  ResponseInputItem,
+} from "../config";
+
+const storage = new LocalStorage<ResponseInputItem[]>();
+const instructions = fs.readFileSync(path.join(__dirname, "instructions.txt"), "utf8").trim();
+
+const credentialOptions =
+  config.MicrosoftAppType === "UserAssignedMsi"
+    ? {
+        clientId: process.env.CLIENT_ID || "",
+        token: async (scope: string | string[], tenantId?: string) => {
+          const token = await new ManagedIdentityCredential({
+            clientId: process.env.CLIENT_ID,
+          }).getToken(Array.isArray(scope) ? scope : [scope], { tenantId });
+          return token.token;
+        },
+      }
+    : undefined;
+const app = new App({ ...credentialOptions, storage, skipAuth: !process.env.CLIENT_ID });
+
+app.on("message", async ({ send, stream, activity }) => {
+  const key = `${activity.conversation.id}/${activity.from.id}`;
+  const input: ResponseInputItem[] = [
+    ...(storage.get(key) ?? []),
+    { role: "user", content: activity.text ?? "" },
+  ];
+  try {
+    if (activity.conversation.isGroup) {
+      const result = await generateResponse(instructions, input);
+      await send(new MessageActivity(result.text).addAiGenerated().addFeedback());
+      storage.set(key, result.messages);
+    } else {
+      const messages = await streamResponse(instructions, input, (delta) => {
+        stream.emit(delta);
+      });
+      stream.emit(new MessageActivity().addAiGenerated().addFeedback());
+      storage.set(key, messages);
+    }
+  } catch {
+    await send(foundryError());
+  }
+});
+
+app.on("message.submit.feedback", async () => {
+  console.info("Feedback received.");
+});
 export default app;
+{{/useFoundryProject}}

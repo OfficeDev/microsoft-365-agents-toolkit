@@ -33,6 +33,7 @@ export * from "./constants";
 export * from "./create";
 export * from "./inputs";
 export * from "./options";
+export { getFoundryProjectCreateOptions } from "./foundry";
 
 export class QuestionNodes {
   createProject(platform: Platform): IQTreeNode {

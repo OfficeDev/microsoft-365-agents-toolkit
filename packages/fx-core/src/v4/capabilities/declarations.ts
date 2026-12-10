@@ -52,6 +52,8 @@ export const capabilityDeclarations = {
     },
   },
   validator: {
+    foundryProjectEndpoint: { id: "foundry.projectEndpoint", since: "6.14.0" },
+    foundryDeploymentName: { id: "foundry.deploymentName", since: "6.14.0" },
     uri: { id: "uri", since: "5.20.0" },
     openApiUrl: { id: "openapiUrl", since: "5.20.0" },
     graphConnectorName: { id: "graphConnectorName", since: "5.20.0" },

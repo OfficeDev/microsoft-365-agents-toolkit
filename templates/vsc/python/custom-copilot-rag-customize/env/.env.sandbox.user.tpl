@@ -1,0 +1,2 @@
+{{#useFoundryProject}}
+{{/useFoundryProject}}{{^useFoundryProject}}{{/useFoundryProject}}

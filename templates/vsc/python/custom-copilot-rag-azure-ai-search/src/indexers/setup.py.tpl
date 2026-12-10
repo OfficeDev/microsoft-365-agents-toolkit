@@ -1,3 +1,4 @@
+{{^useFoundryProject}}
 import asyncio, os, argparse
 from dataclasses import dataclass
 from typing import List, Optional
@@ -110,3 +111,84 @@ try:
 except ServiceRequestError as e:
     print(f"Setup index failed due to ServiceRequestError: {e.message}.\nPlease check your keys, models and enpoints in {os.getcwd()}/env/.env.local.user.")
 
+{{/useFoundryProject}}
+{{#useFoundryProject}}
+import argparse
+import asyncio
+import os
+from pathlib import Path
+import sys
+
+from azure.core.credentials import AzureKeyCredential
+from azure.identity.aio import get_bearer_token_provider
+from azure.search.documents import SearchClient
+from azure.search.documents.indexes import SearchIndexClient
+from azure.search.documents.indexes.models import (
+    SearchIndex, SimpleField, SearchableField, SearchField, SearchFieldDataType,
+    CorsOptions, VectorSearch, VectorSearchProfile, HnswAlgorithmConfiguration,
+)
+from dotenv import load_dotenv
+from openai import AsyncOpenAI
+from get_data import get_doc_data
+
+load_dotenv(Path.cwd() / "env" / ".env.local")
+load_dotenv(Path.cwd() / "env" / ".env.local.user", override=True)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+
+async def setup(search_api_key, search_api_endpoint):
+    from config import Config, create_foundry_credential, foundry_embedding_endpoint
+
+    async with (
+        create_foundry_credential() as credential,
+        AsyncOpenAI(
+            base_url=foundry_embedding_endpoint(),
+            api_key=get_bearer_token_provider(credential, "https://ai.azure.com/.default"),
+        ) as embeddings,
+    ):
+        documents = await get_doc_data(embeddings, Config.FOUNDRY_EMBEDDING_DEPLOYMENT_NAME)
+    index_name = "contoso-electronics"
+    search_credential = AzureKeyCredential(search_api_key)
+    index_client = SearchIndexClient(search_api_endpoint, search_credential)
+    index_client.create_or_update_index(SearchIndex(
+        name=index_name,
+        fields=[
+            SimpleField(name="docId", type=SearchFieldDataType.String, key=True),
+            SimpleField(name="docTitle", type=SearchFieldDataType.String),
+            SearchableField(name="description", type=SearchFieldDataType.String, searchable=True),
+            SearchField(
+                name="descriptionVector",
+                type=SearchFieldDataType.Collection(SearchFieldDataType.Single),
+                hidden=False, searchable=True,
+                vector_search_dimensions=len(documents[0]["descriptionVector"]),
+                vector_search_profile_name="my-vector-config",
+            ),
+        ],
+        scoring_profiles=[],
+        cors_options=CorsOptions(allowed_origins=["*"]),
+        vector_search=VectorSearch(
+            profiles=[VectorSearchProfile(
+                name="my-vector-config", algorithm_configuration_name="my-algorithms-config"
+            )],
+            algorithms=[HnswAlgorithmConfiguration(name="my-algorithms-config")],
+        ),
+    ))
+    print("Create index succeeded. If it does not exist, wait for 5 seconds...")
+    await asyncio.sleep(5)
+    SearchClient(search_api_endpoint, index_name, search_credential).merge_or_upload_documents(documents)
+    print("Upload new documents succeeded. If they do not exist, wait for several seconds...")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Index documents with keyless Foundry embeddings.")
+    parser.add_argument("--ai-search-key", required=True, help="Azure AI Search key")
+    args = parser.parse_args()
+    os.environ["AZURE_SEARCH_KEY"] = args.ai_search_key
+    try:
+        asyncio.run(setup(args.ai_search_key, os.environ["AZURE_SEARCH_ENDPOINT"]))
+        print("setup finished")
+    except Exception:
+        from config import foundry_error_message
+        print(foundry_error_message(), file=sys.stderr)
+        raise SystemExit(1) from None
+{{/useFoundryProject}}

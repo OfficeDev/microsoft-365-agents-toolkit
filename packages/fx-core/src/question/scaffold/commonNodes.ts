@@ -9,6 +9,7 @@ import {
   StringValidation,
 } from "@microsoft/teamsfx-api";
 import { featureFlagManager, FeatureFlags } from "../../common/featureFlags";
+import { isFoundryProjectCreation } from "../../common/foundry";
 import { getLocalizedString } from "../../common/localizeUtils";
 import {
   apiOperationQuestion,
@@ -22,8 +23,9 @@ import {
   selectOpenApiSpecQuestion,
 } from "../create";
 import { QuestionNames } from "../questionNames";
+import { foundryEnvironmentQuestion } from "../foundry";
 
-export function azureOpenAINode(
+function legacyAzureOpenAINode(
   condition?: StringValidation | StringArrayValidation | ConditionFunc
 ): IQTreeNode {
   return {
@@ -74,11 +76,45 @@ export function azureOpenAINode(
   };
 }
 
-export function llmServiceNode(
+function withFoundryProject(
+  legacy: IQTreeNode,
   condition?: StringValidation | StringArrayValidation | ConditionFunc
 ): IQTreeNode {
   return {
-    condition: condition,
+    condition,
+    data: { type: "group" },
+    children: [
+      {
+        ...legacy,
+        condition: (inputs: Inputs) => !isFoundryProjectCreation(inputs),
+      },
+      {
+        condition: isFoundryProjectCreation,
+        data: { type: "group" },
+        children: [
+          { data: foundryEnvironmentQuestion("FOUNDRY_PROJECT_ENDPOINT") },
+          { data: foundryEnvironmentQuestion("FOUNDRY_MODEL_DEPLOYMENT_NAME") },
+          {
+            condition: (inputs: Inputs) =>
+              inputs[QuestionNames.TemplateName] === "custom-copilot-rag-azure-ai-search",
+            data: foundryEnvironmentQuestion("FOUNDRY_EMBEDDING_DEPLOYMENT_NAME"),
+          },
+        ],
+      },
+    ],
+  };
+}
+
+export function azureOpenAINode(
+  condition?: StringValidation | StringArrayValidation | ConditionFunc
+): IQTreeNode {
+  return withFoundryProject(legacyAzureOpenAINode(), condition);
+}
+
+export function llmServiceNode(
+  condition?: StringValidation | StringArrayValidation | ConditionFunc
+): IQTreeNode {
+  const legacy: IQTreeNode = {
     data: {
       type: "singleSelect",
       name: QuestionNames.LLMService,
@@ -102,7 +138,7 @@ export function llmServiceNode(
       default: "llm-service-azure-openai",
     },
     children: [
-      azureOpenAINode({ equals: "llm-service-azure-openai" }),
+      legacyAzureOpenAINode({ equals: "llm-service-azure-openai" }),
       {
         condition: { equals: "llm-service-openai" },
         data: {
@@ -117,6 +153,7 @@ export function llmServiceNode(
       },
     ],
   };
+  return withFoundryProject(legacy, condition);
 }
 
 export function apiSpecNode(condition: StringValidation | ConditionFunc): IQTreeNode {

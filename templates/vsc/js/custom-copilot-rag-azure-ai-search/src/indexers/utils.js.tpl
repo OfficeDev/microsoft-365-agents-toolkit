@@ -1,4 +1,4 @@
-/**
+{{^useFoundryProject}}/**
  * Defines the utility methods.
  */
 const { KnownAnalyzerNames } = require("@azure/search-documents");
@@ -123,4 +123,95 @@ module.exports = {
     upsertDocuments,
     createIndexIfNotExists,
     getEmbeddingVector
-};
+};{{/useFoundryProject}}{{#useFoundryProject}}"use strict";
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT license.
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.getEmbeddingVector = void 0;
+exports.delay = delay;
+exports.deleteIndex = deleteIndex;
+exports.upsertDocuments = upsertDocuments;
+exports.createIndexIfNotExists = createIndexIfNotExists;
+const search_documents_1 = require("@azure/search-documents");
+var config_1 = require("../config");
+Object.defineProperty(exports, "getEmbeddingVector", {
+  enumerable: true,
+  get: function () {
+    return config_1.getEmbeddingVector;
+  },
+});
+function delay(timeInMs) {
+  return new Promise((resolve) => setTimeout(resolve, timeInMs));
+}
+/**
+ * Deletes the index with the given name
+ * @param {SearchIndexClient} client - The search index client
+ * @param {string} name - The name of the index
+ * @returns {Promise<void>} A promise that resolves when the index is deleted
+ */
+function deleteIndex(client, name) {
+  return client.deleteIndex(name);
+}
+/**
+ * Adds or updates the given documents in the index
+ * @param {SearchClient<Restaurant>} client - The search index client
+ * @param {Restaurant[]} documents - The documents to be added or updated
+ * @returns {Promise<IndexDocumentsResult>} The result of the operation
+ */
+async function upsertDocuments(client, documents) {
+  return await client.mergeOrUploadDocuments(documents);
+}
+/**
+ * Creates the index with the given name
+ * @param {SearchIndexClient} client - The search index client
+ * @param {string} name - The name of the index
+ */
+async function createIndexIfNotExists(client, name) {
+  const MyDocumentIndex = {
+    name,
+    fields: [
+      {
+        type: "Edm.String",
+        name: "docId",
+        key: true,
+        filterable: true,
+        sortable: true,
+      },
+      {
+        type: "Edm.String",
+        name: "docTitle",
+        searchable: true,
+        filterable: true,
+        sortable: true,
+      },
+      {
+        type: "Edm.String",
+        name: "description",
+        searchable: true,
+        analyzerName: search_documents_1.KnownAnalyzerNames.EnLucene,
+      },
+      {
+        type: "Collection(Edm.Single)",
+        name: "descriptionVector",
+        searchable: true,
+        vectorSearchDimensions: 1536,
+        vectorSearchProfileName: "my-vector-config",
+      },
+    ],
+    corsOptions: {
+      // for browser tests
+      allowedOrigins: ["*"],
+    },
+    vectorSearch: {
+      algorithms: [{ name: "vector-search-algorithm", kind: "hnsw" }],
+      profiles: [
+        {
+          name: "my-vector-config",
+          algorithmConfigurationName: "vector-search-algorithm",
+        },
+      ],
+    },
+  };
+  await client.createOrUpdateIndex(MyDocumentIndex);
+}
+{{/useFoundryProject}}

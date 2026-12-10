@@ -11,6 +11,10 @@ import {
   mcpOauthClientSecretRequiredValidator,
 } from "./mcpCredentialValidators";
 import { mcpServerUrlValidator } from "./mcpServerUrlValidator";
+import {
+  foundryDeploymentNameValidator,
+  foundryProjectEndpointValidator,
+} from "./foundryValidators";
 
 export const uriValidator: Validator = (value: string): string | undefined => {
   try {
@@ -83,5 +87,7 @@ export function createDefaultCreateInputValidators(): Record<string, Validator> 
     [capabilityDeclarations.validator.mcpEntraClientIdRequired.id]:
       mcpEntraClientIdRequiredValidator,
     [capabilityDeclarations.validator.mcpServerUrl.id]: mcpServerUrlValidator,
+    [capabilityDeclarations.validator.foundryProjectEndpoint.id]: foundryProjectEndpointValidator,
+    [capabilityDeclarations.validator.foundryDeploymentName.id]: foundryDeploymentNameValidator,
   };
 }
