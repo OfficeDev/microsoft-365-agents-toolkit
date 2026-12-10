@@ -37,6 +37,7 @@ search_requests = []
 uploads = []
 tool_requests = []
 credentials = []
+credential_attempts = []
 forbidden_attempts = []
 outputs = []
 warnings.simplefilter("error", RuntimeWarning)
@@ -237,6 +238,7 @@ class AsyncCredential:
         credentials.append(self)
 
     async def get_token(self, *scopes, **kwargs):
+        credential_attempts.append(self.kind)
         assert self.kind == EXPECTED_IDENTITY, (
             f"Foundry selected {self.kind}, expected only {EXPECTED_IDENTITY}"
         )
@@ -562,12 +564,14 @@ async def turn(app, conversation, text, group=False, state=None):
     return context
 
 
-def assert_identity():
-    assert projects, "Generated runtime never constructed an async Foundry project client"
+def assert_identity(require_project=True):
+    if require_project:
+        assert projects, "Generated runtime never constructed an async Foundry project client"
     assert credentials, "Generated runtime never selected an explicit async credential"
     assert {credential.kind for credential in credentials} == {EXPECTED_IDENTITY}
-    assert requests, "Message handling never awaited project_client.responses.create"
-    assert {request["identity"] for request in requests} == {EXPECTED_IDENTITY}
+    if require_project:
+        assert requests, "Message handling never awaited project_client.responses.create"
+        assert {request["identity"] for request in requests} == {EXPECTED_IDENTITY}
     assert not forbidden_attempts, f"Attempted prohibited fallback: {forbidden_attempts}"
     assert all(credential.closed for credential in credentials), "Close owned async credentials"
     assert all(project.closed for project in projects), "Close owned async project clients"
@@ -595,10 +599,15 @@ async def verify():
             context = await turn(app, "denied-conversation", "hello")
         except PermissionError as error:
             failure = error
-        assert_identity()
-        assert len(requests) == 1, "Do not retry inference with another identity/model after denial"
+        embedding_denied = FAMILY == "custom-copilot-rag-azure-ai-search"
+        assert_identity(require_project=not embedding_denied)
+        assert credential_attempts == [EXPECTED_IDENTITY], "Do not retry with another identity"
+        assert len(requests) == (0 if embedding_denied else 1), (
+            "Do not retry inference or start inference after embedding authentication fails"
+        )
         assert not any(request.get("authenticated") for request in requests)
         assert failure is not None or outputs, "Authentication failures must not disappear silently"
+        assert failure is None, "Send actionable permission recovery through the channel"
         if failure is None:
             diagnostic = " ".join(
                 str(getattr(output, "text", output)) for output in outputs
@@ -611,6 +620,14 @@ async def verify():
                 "Identify the failed local CLI user or deployed managed identity in recovery guidance"
             )
             assert any(word in diagnostic for word in ("access", "permission", "auth", "role"))
+            assert "foundry user" in diagnostic and "rbac role" in diagnostic
+            assert "foundry resource" in diagnostic
+            if TARGET == "local":
+                assert "your account" in diagnostic
+                assert "az login" in diagnostic
+                assert "restart local debug" in diagnostic and "retry" in diagnostic
+            else:
+                assert "run az login" not in diagnostic
         assert not any(
             "Foundry reply" in str(getattr(output, "text", output)) for output in outputs
         ), "Identity failure must not produce a success response"

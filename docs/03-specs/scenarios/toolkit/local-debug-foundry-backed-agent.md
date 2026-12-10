@@ -19,7 +19,7 @@
 | FP-DEBUG-02 | L1 | scenario | required | DriverFakeRuntime | Deferred input is cancelled, invalid, or missing in non-interactive mode | Cancel or fail explicitly before startup with targeted configuration guidance; do not write an empty success-shaped configuration. |
 | FP-DEBUG-03 | L1 | scenario | required | RuntimeFakeHarness | Run generated Node/Python code locally with other credential sources available | Use only the Azure CLI user for Foundry; no developer secret, managed identity or Toolkit-account fallback, and no automatic user-role writes. |
 | FP-DEBUG-04 | L1 | compatibility | required | CompatibilityDiffHarness | Run an old project with the flag enabled, or a modern project with it disabled | Old project retains its old prompts/runtime config; modern project retains its project-SDK path and deferred modern prompts. |
-| FP-DEBUG-05 | L1 | surface | required | VsCodeCommandHarness / lifecycle harness | Azure CLI login, tenant, or Foundry permission fails | Surface actionable localized guidance identifying the developer-identity boundary, without exposing tokens or suggesting model-key fallback. |
+| FP-DEBUG-05 | L1 | surface | required | VsCodeCommandHarness / lifecycle harness | Azure CLI login, tenant, or Foundry permission fails | Identify the Azure CLI user, name the "Foundry User" RBAC role on the Foundry resource, and instruct the user to run `az login`, restart local debug, and retry. Do not expose tokens or suggest model-key fallback. |
 | FP-DEBUG-06 | L2/L3 | CLI-E2E / UI | deferred | Existing debug targets | Run with authorized and denied Azure CLI user profiles | Verify local identity and permission recovery through real tooling; do not claim live access from fake-credential tests. |
 
 ## Flow

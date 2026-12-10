@@ -54,8 +54,8 @@ const deployment = required("FOUNDRY_MODEL_DEPLOYMENT_NAME");
 
 export function foundryError(): string {
   return process.env.RUNNING_ON_AZURE === "1"
-    ? "Foundry access failed for the deployed managed identity. Check FOUNDRY_MANAGED_IDENTITY_CLIENT_ID, project/model configuration and the administrator's access assignment. New role grants can take time to propagate."
-    : "Foundry access failed for the Azure CLI user. Run az login --tenant <your-tenant>, select the correct subscription, and ask the Foundry administrator to confirm project/model access. No other identity or model key will be used.";
+    ? "Foundry access failed for the deployed managed identity. For permission issues, ask your administrator to assign the \"Foundry User\" RBAC role (formerly \"Azure AI User\") to this managed identity on the Foundry resource. Check FOUNDRY_MANAGED_IDENTITY_CLIENT_ID, the project endpoint and model deployment. New role assignments can take a few minutes to propagate."
+    : "Foundry access failed for the Azure CLI user. For permission issues, ask your administrator to assign the \"Foundry User\" RBAC role (formerly \"Azure AI User\") to your account on the Foundry resource. Run az login --tenant <your-tenant>, then restart local debug and retry your message. Also check the project endpoint and model deployment. New role assignments can take a few minutes to propagate. No other identity or model API key will be used.";
 }
 
 function inputItems(output: Responses.ResponseOutputItem[]): ResponseInputItem[] {

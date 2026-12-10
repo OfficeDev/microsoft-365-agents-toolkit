@@ -155,6 +155,63 @@ describe("Foundry Node runtime output (offline, real generated source; no live a
     }
   );
 
+  for (const cloud of [false, true]) {
+    it.each(runnable)(
+      `FP-DEBUG-05 / FP-CLOUD-07: permission recovery names the role and correct identity, cloud=${cloud} $key`,
+      async (variant) => {
+        const runtime = createNodeRuntime(variant, cloud);
+        runtime.failCredential(
+          Object.assign(new Error("Foundry access denied (403)"), { status: 403 })
+        );
+        runtime.start();
+        await runtime.message("Request denied");
+        const diagnostic = JSON.stringify(runtime.sent);
+        expect(diagnostic).toContain("Foundry User");
+        expect(diagnostic).toMatch(/RBAC role.*Foundry resource/);
+        if (cloud) {
+          expect(diagnostic).toContain("managed identity");
+          expect(diagnostic).not.toContain("Run az login");
+        } else {
+          expect(diagnostic).toContain("your account");
+          expect(diagnostic).toContain("az login");
+          expect(diagnostic).toMatch(/restart local debug.*retry/i);
+        }
+      }
+    );
+
+    it.each(collaborator)(
+      `FP-DEBUG-05 / FP-CLOUD-07: collaborator permission recovery is actionable, cloud=${cloud} $key`,
+      async (variant) => {
+        const runtime = createNodeRuntime(variant, cloud);
+        runtime.failCredential(
+          Object.assign(new Error("Foundry access denied (403)"), { status: 403 })
+        );
+        const { ManagerPrompt } = runtime.load(path.join("src", "agent", "manager.ts"));
+        const context = {
+          text: "Summarize this conversation",
+          conversationId: "permission-test",
+          userName: "Alice",
+          members: [],
+          citations: [],
+          startTime: "2026-12-08T00:00:00Z",
+          endTime: "2026-12-10T00:00:00Z",
+          memory: { values: async () => [], clear: async () => undefined },
+        };
+        const result = await new ManagerPrompt(context, runtime.log).processRequest();
+        expect(result.response).toContain("Foundry User");
+        expect(result.response).toMatch(/RBAC role.*Foundry resource/);
+        if (cloud) {
+          expect(result.response).toContain("managed identity");
+          expect(result.response).not.toContain("Run az login");
+        } else {
+          expect(result.response).toContain("your account");
+          expect(result.response).toContain("az login");
+          expect(result.response).toMatch(/restart local debug.*retry/i);
+        }
+      }
+    );
+  }
+
   it.each([...general, ...rag])(
     "FP-CREATE-08: history is retained without cross-user/conversation leakage $key",
     async (variant) => {

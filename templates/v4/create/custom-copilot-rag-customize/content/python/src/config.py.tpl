@@ -53,16 +53,8 @@ def create_foundry_credential():
 
 def foundry_error_message():
     if os.environ.get("RUNNING_ON_AZURE") == "1":
-        return (
-            "The Foundry request failed. Check the project and model deployment, and ask "
-            "your administrator to verify the deployed managed identity's Foundry access "
-            "and allow time for role assignments to propagate."
-        )
-    return (
-        "The Foundry request failed. Check the project and model deployment. Run az login "
-        "with the intended tenant and ask an administrator to verify your Azure CLI user's "
-        "Foundry access. Application credentials and model API keys are not used."
-    )
+        return "Foundry access failed for the deployed managed identity. For permission issues, ask your administrator to assign the \"Foundry User\" RBAC role (formerly \"Azure AI User\") to this managed identity on the Foundry resource. Check FOUNDRY_MANAGED_IDENTITY_CLIENT_ID, the project endpoint and model deployment. New role assignments can take a few minutes to propagate."
+    return "Foundry access failed for the Azure CLI user. For permission issues, ask your administrator to assign the \"Foundry User\" RBAC role (formerly \"Azure AI User\") to your account on the Foundry resource. Run az login --tenant <your-tenant>, then restart local debug and retry your message. Also check the project endpoint and model deployment. New role assignments can take a few minutes to propagate. No other identity or model API key will be used."
 
 
 async def create_foundry_response(*, input, instructions, previous_response_id=None):

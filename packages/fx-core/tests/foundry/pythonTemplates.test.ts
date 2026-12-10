@@ -199,12 +199,12 @@ describe("Foundry Python generated runtime (offline SDK/channel boundaries)", ()
       it("FP-CLOUD-06: Foundry uses only deployed managed identity despite local credentials", () => {
         python(channel, family, true, "identity", "cloud");
       });
-    });
-  }
 
-  for (const target of ["local", "cloud"]) {
-    it(`FP-CLOUD-06 / FP-DEBUG-03: ${target} authentication failure never falls back`, () => {
-      python("v4", "custom-copilot-basic", true, "denied", target);
+      for (const target of ["local", "cloud"]) {
+        it(`FP-DEBUG-05 / FP-CLOUD-07: ${target} permission recovery names the role and appropriate identity`, () => {
+          python(channel, family, true, "denied", target);
+        });
+      }
     });
   }
 

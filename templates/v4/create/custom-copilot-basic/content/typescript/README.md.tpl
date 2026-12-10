@@ -25,8 +25,9 @@ No model API key is needed or stored.
 
 1. Install Azure CLI and sign in with `az login --tenant <your-tenant-id>`.
 2. Select the intended subscription if necessary.
-3. Ensure that this CLI user has Foundry access to the project. Ask the Foundry
-   administrator to grant the required access if necessary.
+3. Ask your administrator to assign the "Foundry User" RBAC role (formerly
+   "Azure AI User") to this CLI user account on the Foundry resource.
+   After sign-in or permission changes, restart local debug and retry.
 4. Start an existing debug target from VS Code, such as Agents Playground when
    available, or use the existing local lifecycle commands.
 

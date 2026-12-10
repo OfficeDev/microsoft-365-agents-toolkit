@@ -108,6 +108,10 @@ describe("Foundry lifecycle preparation", () => {
     vi.mocked(deps.checkLocalIdentity).mockRejectedValue(new Error("Azure CLI is not logged in"));
     const result = await prepareFoundryProject(local, context(), deps);
     expect(result._unsafeUnwrapErr().name).toBe("FoundryLocalAuthenticationFailed");
+    expect(result._unsafeUnwrapErr().message).toContain("Foundry User");
+    expect(result._unsafeUnwrapErr().message).toContain("Foundry resource");
+    expect(result._unsafeUnwrapErr().message).toContain("az login");
+    expect(result._unsafeUnwrapErr().message).toMatch(/restart local debug.*retry/i);
     expect(deps.getPermissions).not.toHaveBeenCalled();
   });
 
