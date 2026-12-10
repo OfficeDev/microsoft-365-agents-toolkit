@@ -1287,12 +1287,25 @@
     },
     {
       "step_id": "step_checkWorkspaceFiles_verify_c2579f408_2_1",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6ImFwcFBhY2thZ2UvYWktcGx1Z2luLmpzb24iLCJleGlzdHMiOnRydWUsImNvbnRhaW5zIjpbIlwidHlwZVwiOiBcIk9wZW5BcGlcIiIsIlwidHlwZVwiOiBcIk5vbmVcIiIsIlwidXJsXCI6IFwiYXBpU3BlY2lmaWNhdGlvbkZpbGUvb3BlbmFwaS55YW1sXCIiXSwibm90Q29udGFpbnMiOltdfV0=\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
+        "path": "components/checks/verify-workspace-files.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "--path",
+          "appPackage/ai-plugin.json",
+          "--exists",
+          "--contains",
+          "\"type\": \"OpenApi\"",
+          "--contains",
+          "\"type\": \"None\"",
+          "--contains",
+          "\"url\": \"apiSpecificationFile/openapi.yaml\""
+        ],
+        "show_script": true
       },
-      "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; verify its project-relative file assertions, project files are not VS Code .code-workspace files, do not use /workspace, and do not log file contents.",
+      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -1310,12 +1323,23 @@
     },
     {
       "step_id": "step_checkWorkspaceFiles_verify_c2579f408_2_2",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6ImFwcFBhY2thZ2UvYXBpU3BlY2lmaWNhdGlvbkZpbGUvb3BlbmFwaS55YW1sIiwiZXhpc3RzIjp0cnVlLCJjb250YWlucyI6WyIvcmVwYWlyczoiLCJvcGVyYXRpb25JZDogbGlzdFJlcGFpcnMiXSwibm90Q29udGFpbnMiOltdfV0=\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
+        "path": "components/checks/verify-workspace-files.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "--path",
+          "appPackage/apiSpecificationFile/openapi.yaml",
+          "--exists",
+          "--contains",
+          "/repairs:",
+          "--contains",
+          "operationId: listRepairs"
+        ],
+        "show_script": true
       },
-      "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; verify its project-relative file assertions, project files are not VS Code .code-workspace files, do not use /workspace, and do not log file contents.",
+      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -1333,12 +1357,23 @@
     },
     {
       "step_id": "step_checkWorkspaceFiles_verify_c2579f408_2_3",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6ImFwcFBhY2thZ2UvYXBpU3BlY2lmaWNhdGlvbkZpbGUvb3BlbmFwaS55YW1sLm9yaWdpbmFsIiwiZXhpc3RzIjp0cnVlLCJjb250YWlucyI6WyJ0aXRsZTogUmVwYWlyIFNlcnZpY2UiLCJvcGVyYXRpb25JZDogbGlzdFJlcGFpcnMiXSwibm90Q29udGFpbnMiOltdfV0=\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
+        "path": "components/checks/verify-workspace-files.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "--path",
+          "appPackage/apiSpecificationFile/openapi.yaml.original",
+          "--exists",
+          "--contains",
+          "title: Repair Service",
+          "--contains",
+          "operationId: listRepairs"
+        ],
+        "show_script": true
       },
-      "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; verify its project-relative file assertions, project files are not VS Code .code-workspace files, do not use /workspace, and do not log file contents.",
+      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -1356,12 +1391,29 @@
     },
     {
       "step_id": "step_checkWorkspaceFiles_verify_c2579f408_2_4",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6ImFwcFBhY2thZ2UvZGVjbGFyYXRpdmVBZ2VudC5qc29uIiwiZXhpc3RzIjp0cnVlLCJjb250YWlucyI6WyJcIm5hbWVcIjogXCJfX1ZTQ1VTRV9BUFBfTkFNRV9fXCIiLCJcInRleHRcIjogXCJMaXN0IGFsbCByZXBhaXJzXCIiLCJcImlkXCI6IFwiYWN0aW9uXzFcIiIsIlwiZmlsZVwiOiBcImFpLXBsdWdpbi5qc29uXCIiXSwibm90Q29udGFpbnMiOlsiXCJzZW5zaXRpdml0eV9sYWJlbFwiIl19XQ==\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
+        "path": "components/checks/verify-workspace-files.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "--path",
+          "appPackage/declarativeAgent.json",
+          "--exists",
+          "--contains",
+          "\"name\": \"${{var:app_name}}\"",
+          "--contains",
+          "\"text\": \"List all repairs\"",
+          "--contains",
+          "\"id\": \"action_1\"",
+          "--contains",
+          "\"file\": \"ai-plugin.json\"",
+          "--not-contains",
+          "\"sensitivity_label\""
+        ],
+        "show_script": true
       },
-      "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; verify its project-relative file assertions, project files are not VS Code .code-workspace files, do not use /workspace, and do not log file contents.",
+      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -1379,12 +1431,27 @@
     },
     {
       "step_id": "step_checkWorkspaceFiles_verify_c2579f408_2_5",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6ImFwcFBhY2thZ2UvbWFuaWZlc3QuanNvbiIsImV4aXN0cyI6dHJ1ZSwiY29udGFpbnMiOlsiXCJtYW5pZmVzdFZlcnNpb25cIjogXCIxLjMxXCIiLCJcImlkXCI6IFwiJHt7VEVBTVNfQVBQX0lEfX1cIiIsIlwiaWRcIjogXCJkZWNsYXJhdGl2ZUFnZW50XCIiLCJcImZpbGVcIjogXCJkZWNsYXJhdGl2ZUFnZW50Lmpzb25cIiJdLCJub3RDb250YWlucyI6W119XQ==\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
+        "path": "components/checks/verify-workspace-files.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "--path",
+          "appPackage/manifest.json",
+          "--exists",
+          "--contains",
+          "\"manifestVersion\": \"1.31\"",
+          "--contains",
+          "\"id\": \"${{TEAMS_APP_ID}}\"",
+          "--contains",
+          "\"id\": \"declarativeAgent\"",
+          "--contains",
+          "\"file\": \"declarativeAgent.json\""
+        ],
+        "show_script": true
       },
-      "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; verify its project-relative file assertions, project files are not VS Code .code-workspace files, do not use /workspace, and do not log file contents.",
+      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -1402,12 +1469,19 @@
     },
     {
       "step_id": "step_checkWorkspaceFiles_verify_c2579f408_2_6",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6ImFwcFBhY2thZ2UvYWRhcHRpdmVDYXJkcy9saXN0UmVwYWlycy5qc29uIiwiZXhpc3RzIjp0cnVlLCJjb250YWlucyI6W10sIm5vdENvbnRhaW5zIjpbXX1d\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
+        "path": "components/checks/verify-workspace-files.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "--path",
+          "appPackage/adaptiveCards/listRepairs.json",
+          "--exists"
+        ],
+        "show_script": true
       },
-      "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; verify its project-relative file assertions, project files are not VS Code .code-workspace files, do not use /workspace, and do not log file contents.",
+      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -1425,12 +1499,27 @@
     },
     {
       "step_id": "step_checkWorkspaceFiles_verify_c2579f408_2_7",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6Im0zNjVhZ2VudHMueW1sIiwiZXhpc3RzIjp0cnVlLCJjb250YWlucyI6W10sIm5vdENvbnRhaW5zIjpbImFwaUtleS9yZWdpc3RlciIsIm9hdXRoL3JlZ2lzdGVyIiwiZGNyL3JlZ2lzdGVyIiwiYWFkQXBwL2NyZWF0ZSJdfV0=\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
+        "path": "components/checks/verify-workspace-files.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "--path",
+          "m365agents.yml",
+          "--exists",
+          "--not-contains",
+          "apiKey/register",
+          "--not-contains",
+          "oauth/register",
+          "--not-contains",
+          "dcr/register",
+          "--not-contains",
+          "aadApp/create"
+        ],
+        "show_script": true
       },
-      "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; verify its project-relative file assertions, project files are not VS Code .code-workspace files, do not use /workspace, and do not log file contents.",
+      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -1448,12 +1537,27 @@
     },
     {
       "step_id": "step_checkWorkspaceFiles_verify_c2579f408_2_8",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6Im0zNjVhZ2VudHMubG9jYWwueW1sIiwiZXhpc3RzIjp0cnVlLCJjb250YWlucyI6W10sIm5vdENvbnRhaW5zIjpbImFwaUtleS9yZWdpc3RlciIsIm9hdXRoL3JlZ2lzdGVyIiwiZGNyL3JlZ2lzdGVyIiwiYWFkQXBwL2NyZWF0ZSJdfV0=\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
+        "path": "components/checks/verify-workspace-files.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "--path",
+          "m365agents.local.yml",
+          "--exists",
+          "--not-contains",
+          "apiKey/register",
+          "--not-contains",
+          "oauth/register",
+          "--not-contains",
+          "dcr/register",
+          "--not-contains",
+          "aadApp/create"
+        ],
+        "show_script": true
       },
-      "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; verify its project-relative file assertions, project files are not VS Code .code-workspace files, do not use /workspace, and do not log file contents.",
+      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,

@@ -2,17 +2,19 @@
   "component": {
     "version": 1,
     "id": "verifyNoAzureSubscriptions",
-    "parameters": ["instanceSuffix", "script"]
+    "parameters": ["instanceSuffix"]
   },
   "steps": [
     {
       "step_id": "step_verifyNoAzureSubscriptions_{{text:instanceSuffix}}",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": {{json:script}}
+        "path": "components/authentication/azure/verify-no-subscriptions.py",
+        "args": [],
+        "show_script": true
       },
-      "description": "execute the supplied generated bash script exactly as authored in the running vscuse container. It authenticates the dedicated Azure user and verifies that ARM returns zero accessible subscriptions. Require exit code 0 and VSCUSE_NO_AZURE_SUBSCRIPTIONS_VERIFIED. Do not print environment variables, credentials, tokens or HTTP response bodies; any failure stops this case.",
+      "description": "Authenticate the dedicated Azure user and verify that ARM returns zero accessible subscriptions without printing credentials or tokens.",
       "content_refs": [],
       "timeout": 180,
       "retry_count": 0,
