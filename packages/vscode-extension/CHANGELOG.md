@@ -2,6 +2,64 @@
 > Note: This changelog only includes the changes for the stable versions of Microsoft 365 Agents Toolkit (evolved from Teams Toolkit). For the changelog of pre-released versions, please refer to the [Microsoft 365 Agents Toolkit Pre-release Changelog](https://github.com/OfficeDev/TeamsFx/blob/dev/packages/vscode-extension/PRERELEASE.md).
 
 
+## 6.22.0 - December 8, 2026
+
+### New Features
+
+#### More flexible Developer Portal app identity handling and YAML migration
+
+ATK now completes the Developer Portal API migration with improved support for projects whose Developer Portal resource ID differs from the app manifest ID. New projects can use `appId` as the canonical output for `teamsApp/create`, while existing `teamsAppId` mappings continue to work so current projects do not need to rewrite YAML or environment files. This update also improves template generation across supported project types and keeps runtime bindings correct during Developer Portal handoff. If you scaffold or manage apps through ATK in VS Code or run lifecycle operations through YAML, your projects should work more consistently across legacy and new API modes.
+
+#### Alpha support for publishing Work IQ agent policies
+
+ATK adds alpha support for publishing Work IQ policies through a native lifecycle action, enabling policy publication as part of automated project workflows. The implementation reads the current policy state first, uses service-owned ETags for safe conditional writes, and avoids silent retries or overwrites so you get more predictable publishing behavior. It also reuses existing Microsoft 365 authentication and service discovery patterns to fit into the current toolkit architecture. This is intended for advanced scenarios and can be used in supported YAML-based workflows where Work IQ policy publication is needed.
+
+#### Typed direct execution for supported toolkit actions
+
+ATK now exposes typed direct action execution through `FxCore.executeAction` and `FxCoreClient.executeAction`, making it easier for in-process consumers to invoke supported actions without running a full lifecycle. The API includes an allowlisted set of action names, validated arguments, and inferred result types so callers get safer and clearer integration points. This helps advanced tooling scenarios such as custom automation, embedded clients, or internal command surfaces that need direct access to native actions. If you build on top of the ATK SDK, you can now execute supported actions with stronger typing and more predictable results.
+
+#### Hidden CLI command for direct action execution
+
+ATK CLI now includes a hidden `atk execute action <action-name>` command for advanced users who need to run supported actions directly from the command line. The command is generated from the SDK’s supported action list and argument schemas, so help text, required fields, and enum values stay aligned with the underlying action definitions. It preserves native outputs and failure receipts while improving secret masking in CLI output to keep sensitive values protected. This command is intended for power users and automation scenarios that need low-level action execution beyond standard lifecycle commands.
+
+#### Prepared SharePoint publication for SPFx-backed Copilot components
+
+ATK now supports a prepared SharePoint publication flow for SPFx-backed Copilot Components that are published as part of an existing Microsoft 365 app. The new flow separates the SharePoint deployment package from the app package, extracts the API plugin from the `.sppkg`, removes the embedded agent ZIP from the SharePoint deployment copy, and stages a clean app package for publication. This helps avoid accidental creation of a second app identity and keeps the project’s app package authoritative for identity, versioning, and related app content. In YAML-based publish flows, SharePoint deployment now happens before app publication so a failed SharePoint deploy prevents the app from being submitted.
+
+### Enhancement
+
+#### More control over where Work IQ policies are published
+
+ATK now gives you more control over policy publication targets for Work IQ scenarios. You can choose whether a policy is published to MOS, Work IQ, or both by setting `TEAMSFX_WORKIQ_PUBLISH_TARGET`, and you can independently select the MOS environment with `TEAMSFX_WORKIQ_MOS_ENV`. This means unselected destinations are skipped entirely, reducing unnecessary authentication and write attempts during testing or staged rollout. For advanced automation and direct action execution, these controls make policy publication more predictable and easier to tailor to your environment.
+
+#### Feature flag for CLI action execution
+
+The new CLI action execution command is now protected by a default-off feature flag so it can be enabled deliberately for advanced scenarios. When `TEAMSFX_CLI_EXECUTE_ACTION` is not enabled, the `execute` command tree stays hidden from CLI help and direct invocation is rejected; when enabled, the command becomes available with its existing behavior. This keeps the standard CLI experience simpler for most users while still allowing power users to opt in. If you want to use direct action execution from the CLI, enable the feature flag before running `atk execute action`.
+
+#### Teams app manifest and templates updated to v1.31
+
+ATK now upgrades bundled Teams app manifest support and scaffolded templates to manifest version 1.31. New projects generated from supported templates will align with the latest schema, while compatibility with v1.30 is preserved for existing scenarios. The update also includes support for newer schema details such as activity `displayName`, nested-auth `clientId`, `ConnectionVault` authorization, and the v1.31 schema change that removes `contentBotId`. If you create a new app in ATK VS Code, the generated manifest will now better match the current Teams platform schema.
+
+#### Modernized local certificate handling
+
+ATK now uses `@peculiar/x509` and Node.js native WebCrypto APIs for local certificate generation and validation, replacing the previous `node-forge`-based approach. This modernizes certificate handling, reduces maintenance overhead from custom dependency backports, and aligns implementation more closely with current Node.js and web standards. The change also updates related tests and local development guidance so certificate workflows remain supported. For users working with local debug and development certificates, this should provide a cleaner and more maintainable foundation.
+
+### Bug Fix
+- Hardened Teams desktop preview launch in the CLI by validating manifest IDs and avoiding shell-based URL execution, [PR #16888](https://github.com/OfficeDev/microsoft-365-agents-toolkit/pull/16888)
+- Fixed `FxCoreClient.publish()` and blank-app templates so YAML `publish:` lifecycles drive publishing behavior correctly, [PR #16901](https://github.com/OfficeDev/microsoft-365-agents-toolkit/pull/16901)
+- Prevented command injection in local MCP package checks and Office Add-in terminal commands, [PR #16911](https://github.com/OfficeDev/microsoft-365-agents-toolkit/pull/16911)
+- Stopped CLI credential caching from falling back to plaintext storage and migrated or removed unsafe legacy cache files, [PR #16913](https://github.com/OfficeDev/microsoft-365-agents-toolkit/pull/16913)
+- Added validation for rendered template output paths to block files from escaping the scaffold destination, [PR #16914](https://github.com/OfficeDev/microsoft-365-agents-toolkit/pull/16914)
+- Fixed standalone action execution so authentication remains provider-owned and can prompt when the provider allows it, [PR #16943](https://github.com/OfficeDev/microsoft-365-agents-toolkit/pull/16943)
+- Renamed and clarified the agent policy publication action to `copilotAgent/publishPolicy` across SDK, YAML, and CLI surfaces, [PR #16948](https://github.com/OfficeDev/microsoft-365-agents-toolkit/pull/16948)
+- Corrected the MOS SDF policy contract handling for policy publication, including payload shape and response validation, [PR #16949](https://github.com/OfficeDev/microsoft-365-agents-toolkit/pull/16949)
+- Fixed incremental skill uploads to request the selected SharePoint Embedded scope instead of the broader file scope, [PR #16959](https://github.com/OfficeDev/microsoft-365-agents-toolkit/pull/16959)
+- Hardened Teams desktop launch in the VS Code extension by using the VS Code external opener and validating resolved URLs, [PR #16975](https://github.com/OfficeDev/microsoft-365-agents-toolkit/pull/16975)
+- Resolved the Azure.Identity package downgrade issue in the C# Travel Agent template, [PR #16988](https://github.com/OfficeDev/microsoft-365-agents-toolkit/pull/16988)
+- Corrected OpenAI and Azure OpenAI routing in Weather templates and local Python vscuse cases, [PR #16993](https://github.com/OfficeDev/microsoft-365-agents-toolkit/pull/16993)
+- Updated templates to allow the Agents SDK to work with Zod 4, [PR #16999](https://github.com/OfficeDev/microsoft-365-agents-toolkit/pull/16999)
+
+
 ## 6.20.0 - November 3, 2026
 
 ### New Features
