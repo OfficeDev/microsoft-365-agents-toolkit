@@ -12,10 +12,15 @@ import urllib.error
 class NoSubscriptionFixtureTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        plan_path = Path(__file__).parent.parent / "plans" / "feature-sign-in-no-subscription.json"
+        test_cases_root = Path(__file__).parent.parent
+        plan_path = test_cases_root / "plans" / "feature-sign-in-no-subscription.json"
         plan = json.loads(plan_path.read_text(encoding="utf-8"))
         step = next(step for step in plan["steps"] if step["step_id"].startswith("step_verifyNoAzureSubscriptions_"))
-        cls.script = step["parameters"]["sample"].split("python3 - <<'PY'\n", 1)[1].rsplit("\nPY\n```", 1)[0]
+        assert step["agent"] == "script"
+        assert step["tool"] == "python"
+        assert step["parameters"]["show_script"] is True
+        script_path = test_cases_root / step["parameters"]["path"]
+        cls.script = script_path.read_text(encoding="utf-8")
 
     def token(self, account="fixture@example.test"):
         claims = base64.urlsafe_b64encode(json.dumps({"upn": account}).encode()).decode().rstrip("=")

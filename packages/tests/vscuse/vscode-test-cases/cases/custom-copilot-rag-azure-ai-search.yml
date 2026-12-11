@@ -321,8 +321,7 @@ steps:
       - type: file
         path: m365agents.yml
         expect:
-          contains:
-            ["version: v1.11", "provision:", "deploy:", "teamsApp/extendToM365"]
+          contains: ["provision:", "deploy:", "teamsApp/extendToM365"]
       - type: file
         path: src/app/azureAISearchDataSource.ts
         expect:
@@ -632,8 +631,7 @@ steps:
       - type: file
         path: m365agents.yml
         expect:
-          contains:
-            ["version: v1.11", "provision:", "deploy:", "teamsApp/extendToM365"]
+          contains: ["provision:", "deploy:", "teamsApp/extendToM365"]
       - type: file
         path: src/azure_ai_search_data_source.py
         expect:

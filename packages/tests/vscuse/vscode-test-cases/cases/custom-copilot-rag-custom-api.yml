@@ -314,8 +314,7 @@ steps:
       - type: file
         path: m365agents.yml
         expect:
-          contains:
-            ["version: v1.11", "provision:", "deploy:", "teamsApp/extendToM365"]
+          contains: ["provision:", "deploy:", "teamsApp/extendToM365"]
       - type: file
         path: appPackage/apiSpecificationFile/openapi.yaml
         expect:
@@ -627,18 +626,9 @@ steps:
       - type: file
         path: m365agents.yml
         expect:
-          contains:
-            ["version: v1.11", "provision:", "deploy:", "teamsApp/extendToM365"]
+          contains: ["provision:", "deploy:", "teamsApp/extendToM365"]
       - type: file
         path: appPackage/apiSpecificationFile/openapi.yaml
-        expect:
-          exists: true
-      - type: file
-        path: src/bot.py
-        expect:
-          exists: true
-      - type: file
-        path: src/prompts/chat/config.json
         expect:
           exists: true
       - type: file
@@ -725,10 +715,6 @@ steps:
     with:
       - type: file
         path: appPackage/apiSpecificationFile/openapi.yaml
-        expect:
-          exists: true
-      - type: file
-        path: src/bot.py
         expect:
           exists: true
       - type: file

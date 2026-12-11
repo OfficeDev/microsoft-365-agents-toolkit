@@ -1,0 +1,357 @@
+const assert = require("node:assert/strict");
+const { spawn, spawnSync } = require("node:child_process");
+const fs = require("node:fs/promises");
+const os = require("node:os");
+const path = require("node:path");
+const test = require("node:test");
+
+const { compileCaseBundle } = require("./compile-case-bundle.cjs");
+const { createSemanticStepCompiler } = require("./semantic-step-compiler.cjs");
+
+const testCasesRoot = path.join(__dirname, "..");
+const casesDirectory = path.join(testCasesRoot, "cases");
+const pythonCommand = process.platform === "win32" ? "python" : "python3";
+
+function runHelper(relativePath, args) {
+  return spawnSync(
+    pythonCommand,
+    [path.join(testCasesRoot, relativePath), ...args],
+    { encoding: "utf8" },
+  );
+}
+
+test("VCB-233: generated plans emit zero agent: code steps and execute checked-in Python helpers with show_script", async () => {
+  const files = (await fs.readdir(casesDirectory))
+    .filter((name) => name.endsWith(".yml"))
+    .sort();
+  let scriptStepCount = 0;
+
+  for (const fileName of files) {
+    const sourceText = await fs.readFile(
+      path.join(casesDirectory, fileName),
+      "utf8",
+    );
+    const compiled = compileCaseBundle({
+      compileStep: createSemanticStepCompiler(),
+      sourcePath: `cases/${fileName}`,
+      sourceText,
+    });
+    assert.equal(
+      compiled.ok,
+      true,
+      `${fileName}: ${JSON.stringify(compiled.diagnostics)}`,
+    );
+    for (const { caseId, plan } of compiled.value) {
+      const codeSteps = plan.steps.filter((step) => step.agent === "code");
+      assert.deepEqual(
+        codeSteps.map((step) => step.step_id),
+        [],
+        `${caseId} must not emit agent: code steps`,
+      );
+      for (const step of plan.steps) {
+        if (step.agent !== "script") continue;
+        scriptStepCount += 1;
+        assert.equal(step.tool, "python", `${caseId}: ${step.step_id}`);
+        assert.equal(
+          step.parameters.show_script,
+          true,
+          `${caseId}: ${step.step_id}`,
+        );
+        assert.equal(
+          Array.isArray(step.parameters.args),
+          true,
+          `${caseId}: ${step.step_id}`,
+        );
+        await fs.access(path.join(testCasesRoot, step.parameters.path));
+      }
+    }
+  }
+  assert.ok(
+    scriptStepCount > 1200,
+    `Expected >1200 script steps, got ${scriptStepCount}`,
+  );
+});
+
+test("VCB-233: verify-workspace-files.py validates file existence, content, leading-dash values, and path containment", async (t) => {
+  const project = await fs.mkdtemp(path.join(os.tmpdir(), "vscuse-files-"));
+  t.after(() => fs.rm(project, { recursive: true, force: true }));
+  await fs.mkdir(path.join(project, "appPackage"));
+  await fs.writeFile(
+    path.join(project, "appPackage", "manifest.json"),
+    `{"name":"${path.basename(project)}\${{APP_NAME_SUFFIX}}"}\n- uses: teamsApp/create\n`,
+    "utf8",
+  );
+
+  const ok = runHelper("components/checks/verify-workspace-files.py", [
+    project,
+    "--path",
+    "appPackage/manifest.json",
+    "--exists",
+    "--contains",
+    `"name":"${path.basename(project)}\${{APP_NAME_SUFFIX}}"`,
+    "--contains",
+    "- uses: teamsApp/create",
+    "--not-contains",
+    "FORBIDDEN",
+  ]);
+  assert.equal(ok.status, 0, ok.stderr);
+
+  const absentOk = runHelper("components/checks/verify-workspace-files.py", [
+    project,
+    "--path",
+    "missing.txt",
+    "--absent",
+  ]);
+  assert.equal(absentOk.status, 0, absentOk.stderr);
+
+  const missingContent = runHelper(
+    "components/checks/verify-workspace-files.py",
+    [
+      project,
+      "--path",
+      "appPackage/manifest.json",
+      "--exists",
+      "--contains",
+      "ABSENT_VALUE",
+    ],
+  );
+  assert.notEqual(missingContent.status, 0);
+
+  const unexpectedContent = runHelper(
+    "components/checks/verify-workspace-files.py",
+    [
+      project,
+      "--path",
+      "appPackage/manifest.json",
+      "--exists",
+      "--not-contains",
+      "- uses: teamsApp/create",
+    ],
+  );
+  assert.notEqual(unexpectedContent.status, 0);
+
+  const escapeAttempt = runHelper(
+    "components/checks/verify-workspace-files.py",
+    [project, "--path", "../outside.txt", "--absent"],
+  );
+  assert.notEqual(escapeAttempt.status, 0);
+
+  const absoluteEscape = runHelper(
+    "components/checks/verify-workspace-files.py",
+    [
+      project,
+      "--path",
+      path.join(project, "appPackage", "manifest.json"),
+      "--exists",
+    ],
+  );
+  assert.notEqual(absoluteEscape.status, 0);
+
+  // Asynchronous creation succeeds when --wait-seconds covers the delay
+  const delayedPath = path.join(project, "appPackage", "ai-plugin.json");
+  const child = spawn(pythonCommand, [
+    path.join(testCasesRoot, "components/checks/verify-workspace-files.py"),
+    project,
+    "--path",
+    "appPackage/ai-plugin.json",
+    "--exists",
+    "--contains",
+    '"type": "RemoteMCPServer"',
+    "--wait-seconds",
+    "5",
+  ]);
+  setTimeout(() => {
+    fs.writeFile(delayedPath, '{"type": "RemoteMCPServer"}\n', "utf8").catch(
+      () => {},
+    );
+  }, 400);
+  const exitCode = await new Promise((resolve, reject) => {
+    child.on("error", reject);
+    child.on("close", resolve);
+  });
+  assert.equal(exitCode, 0);
+
+  const missingVenv = runHelper(
+    "components/checks/verify-python-requirements.py",
+    [project, "requirements.txt", "--wait-seconds", "0"],
+  );
+  assert.notEqual(missingVenv.status, 0);
+});
+
+test("VCB-233: update-workspace-config.py updates and verifies all six workspace config mutations", async (t) => {
+  const project = await fs.mkdtemp(path.join(os.tmpdir(), "vscuse-cfg-"));
+  t.after(() => fs.rm(project, { recursive: true, force: true }));
+
+  // 1. local-env (supports both ./.localConfigs and ./.env)
+  await fs.writeFile(
+    path.join(project, "m365agents.local.yml"),
+    [
+      "provision:",
+      "  - uses: file/createOrUpdateEnvironmentFile",
+      "    with:",
+      "      target: ./.localConfigs",
+      "      envs:",
+      "        OPENAI_API_KEY: ${{SECRET_OPENAI_API_KEY}}",
+      "",
+    ].join("\n"),
+    "utf8",
+  );
+  const localOk = runHelper("components/workspace/update-workspace-config.py", [
+    "local-env",
+    project,
+    "OPENAI_BASE_URL",
+    "https://example.test/openai/v1",
+  ]);
+  assert.equal(localOk.status, 0, localOk.stderr);
+  assert.equal(localOk.stdout.includes("example.test"), false);
+  assert.match(
+    await fs.readFile(path.join(project, "m365agents.local.yml"), "utf8"),
+    /        OPENAI_BASE_URL: https:\/\/example\.test\/openai\/v1/,
+  );
+
+  // 2. playground-env
+  await fs.writeFile(
+    path.join(project, "m365agents.playground.yml"),
+    [
+      "provision:",
+      "  - uses: file/createOrUpdateEnvironmentFile",
+      "    with:",
+      "      target: ./.localConfigs.playground",
+      "      envs:",
+      "        OPENAI_API_KEY: ${{SECRET_OPENAI_API_KEY}}",
+      "",
+    ].join("\n"),
+    "utf8",
+  );
+  const pgOk = runHelper("components/workspace/update-workspace-config.py", [
+    "playground-env",
+    project,
+    "OPENAI_BASE_URL",
+    "https://example.test/openai/v1",
+  ]);
+  assert.equal(pgOk.status, 0, pgOk.stderr);
+  assert.match(
+    await fs.readFile(path.join(project, "m365agents.playground.yml"), "utf8"),
+    /        OPENAI_BASE_URL: https:\/\/example\.test\/openai\/v1/,
+  );
+
+  // 3. remote-env
+  await fs.mkdir(path.join(project, "infra"));
+  await fs.writeFile(
+    path.join(project, "infra", "azure.bicep"),
+    [
+      "resource webApp 'Microsoft.Web/sites@2021-02-01' = {",
+      "  properties: {",
+      "    siteConfig: {",
+      "      appSettings: [",
+      "        {",
+      "          name: 'EXISTING'",
+      "          value: '1'",
+      "        }",
+      "      ]",
+      "    }",
+      "  }",
+      "}",
+      "",
+    ].join("\n"),
+    "utf8",
+  );
+  const remoteOk = runHelper(
+    "components/workspace/update-workspace-config.py",
+    [
+      "remote-env",
+      project,
+      "OPENAI_BASE_URL",
+      "https://example.test/openai/v1",
+    ],
+  );
+  assert.equal(remoteOk.status, 0, remoteOk.stderr);
+  const bicepText = await fs.readFile(
+    path.join(project, "infra", "azure.bicep"),
+    "utf8",
+  );
+  assert.match(bicepText, /name: 'OPENAI_BASE_URL'/);
+  assert.match(bicepText, /value: 'https:\/\/example\.test\/openai\/v1'/);
+  const duplicateRemote = runHelper(
+    "components/workspace/update-workspace-config.py",
+    [
+      "remote-env",
+      project,
+      "OPENAI_BASE_URL",
+      "https://example.test/openai/v1",
+    ],
+  );
+  assert.notEqual(duplicateRemote.status, 0);
+
+  // 4. openai-model
+  await fs.mkdir(path.join(project, "src"));
+  await fs.writeFile(
+    path.join(project, "src", "config.ts"),
+    'export const model = "gpt-3.5-turbo";\n',
+    "utf8",
+  );
+  const modelOk = runHelper("components/workspace/update-workspace-config.py", [
+    "openai-model",
+    project,
+    "src/config.ts",
+    "gpt-3.5-turbo",
+  ]);
+  assert.equal(modelOk.status, 0, modelOk.stderr);
+  assert.equal(
+    await fs.readFile(path.join(project, "src", "config.ts"), "utf8"),
+    'export const model = "gpt-4o-mini";\n',
+  );
+
+  // 5. remove-file
+  await fs.mkdir(path.join(project, "env"));
+  const removable = path.join(project, "env", ".env.local");
+  await fs.writeFile(removable, "FOO=bar\n", "utf8");
+  const rmOk = runHelper("components/workspace/update-workspace-config.py", [
+    "remove-file",
+    project,
+    "env/.env.local",
+  ]);
+  assert.equal(rmOk.status, 0, rmOk.stderr);
+  await assert.rejects(fs.access(removable));
+  const rmEscape = runHelper(
+    "components/workspace/update-workspace-config.py",
+    ["remove-file", project, "../escape.txt"],
+  );
+  assert.notEqual(rmEscape.status, 0);
+
+  // 6. workflow-version
+  await fs.writeFile(
+    path.join(project, "m365agents.yml"),
+    [
+      "# yaml-language-server: $schema=https://aka.ms/m365-agents-toolkits/v1.12/yaml.schema.json",
+      "version: v1.12",
+      "provision:",
+      "  - uses: copilotAgent/publish",
+      "    with:",
+      "      scope: ${{AGENT_SCOPE}}",
+      "    writeToEnvironmentFile:",
+      "      appId: M365_PUBLISHED_APP_ID",
+      "  - uses: copilotAgent/publish",
+      "    with:",
+      "      scope: tenant",
+      "    writeToEnvironmentFile:",
+      "      shareLink: SHARE_LINK",
+      "",
+    ].join("\n"),
+    "utf8",
+  );
+  const wfOk = runHelper("components/workspace/update-workspace-config.py", [
+    "workflow-version",
+    project,
+    "v1.9",
+  ]);
+  assert.equal(wfOk.status, 0, wfOk.stderr);
+  const wfWritten = await fs.readFile(
+    path.join(project, "m365agents.yml"),
+    "utf8",
+  );
+  assert.match(wfWritten, /^version: v1\.9$/m);
+  assert.match(wfWritten, /v1\.9\/yaml\.schema\.json/);
+  assert.equal(wfWritten.includes("copilotAgent/publish"), false);
+  assert.equal(wfWritten.match(/teamsApp\/shareToOthers/g)?.length, 2);
+});

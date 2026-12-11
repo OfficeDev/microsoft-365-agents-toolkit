@@ -7,12 +7,18 @@
   "steps": [
     {
       "step_id": "step_removeWorkspaceFile_remove_{{text:instanceSuffix}}",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" RELATIVE_PATH=\"{{text:relativePath}}\" python3 - <<'PY'\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\ntarget = (project / os.environ[\"RELATIVE_PATH\"]).resolve()\ntry:\n    target.relative_to(project)\nexcept ValueError as error:\n    raise AssertionError(\"The removal path escaped the project directory\") from error\nif not target.is_file():\n    raise AssertionError(\"The file to remove does not exist\")\ntarget.unlink()\nif target.exists():\n    raise AssertionError(\"The file was not removed\")\nPY\n```"
+        "path": "components/workspace/update-workspace-config.py",
+        "args": [
+          "remove-file",
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "{{text:relativePath}}"
+        ],
+        "show_script": true
       },
-      "description": "@code remove {{text:relativePath}} from the generated project so a later operation can be observed recreating it.",
+      "description": "Remove {{text:relativePath}} from the generated project so a later operation can be observed recreating it.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,

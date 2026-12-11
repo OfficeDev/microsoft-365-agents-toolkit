@@ -799,14 +799,25 @@
     },
     {
       "step_id": "step_checkWorkspaceFiles_verify_c1e7e2307_2_1",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6ImFwcFBhY2thZ2UvZGVjbGFyYXRpdmVBZ2VudC5qc29uIiwiZXhpc3RzIjp0cnVlLCJjb250YWlucyI6W10sIm5vdENvbnRhaW5zIjpbIlwiYWN0aW9uc1wiIl19XQ==\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
+        "path": "components/checks/verify-workspace-files.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "--path",
+          "appPackage/declarativeAgent.json",
+          "--exists",
+          "--not-contains",
+          "\"actions\"",
+          "--wait-seconds",
+          "120"
+        ],
+        "show_script": true
       },
-      "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; verify its project-relative file assertions, project files are not VS Code .code-workspace files, do not use /workspace, and do not log file contents.",
+      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -822,14 +833,25 @@
     },
     {
       "step_id": "step_checkWorkspaceFiles_verify_c1e7e2307_2_2",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6ImFwcFBhY2thZ2UvbWFuaWZlc3QuanNvbiIsImV4aXN0cyI6dHJ1ZSwiY29udGFpbnMiOlsiXCJkZWNsYXJhdGl2ZUFnZW50c1wiIl0sIm5vdENvbnRhaW5zIjpbXX1d\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
+        "path": "components/checks/verify-workspace-files.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "--path",
+          "appPackage/manifest.json",
+          "--exists",
+          "--contains",
+          "\"declarativeAgents\"",
+          "--wait-seconds",
+          "120"
+        ],
+        "show_script": true
       },
-      "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; verify its project-relative file assertions, project files are not VS Code .code-workspace files, do not use /workspace, and do not log file contents.",
+      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -845,14 +867,23 @@
     },
     {
       "step_id": "step_checkWorkspaceFiles_verify_c1e7e2307_2_3",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6ImFwcFBhY2thZ2UvYWktcGx1Z2luLmpzb24iLCJleGlzdHMiOmZhbHNlLCJjb250YWlucyI6W10sIm5vdENvbnRhaW5zIjpbXX1d\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
+        "path": "components/checks/verify-workspace-files.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "--path",
+          "appPackage/ai-plugin.json",
+          "--absent",
+          "--wait-seconds",
+          "120"
+        ],
+        "show_script": true
       },
-      "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; verify its project-relative file assertions, project files are not VS Code .code-workspace files, do not use /workspace, and do not log file contents.",
+      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -868,12 +899,14 @@
     },
     {
       "step_id": "step_verifyNoAzureSubscriptions_c1e7e2307_3_1",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\npython3 - <<'PY'\nimport base64\nimport json\nimport os\nimport sys\nimport urllib.error\nimport urllib.parse\nimport urllib.request\n\ndef request_json(request):\n  try:\n    with urllib.request.urlopen(request, timeout=60) as response:\n      if response.status != 200:\n        raise ValueError(\"Unexpected HTTP status\")\n      result = json.load(response)\n    if not isinstance(result, dict):\n      raise ValueError(\"Expected a JSON object\")\n    return result\n  except urllib.error.HTTPError as error:\n    codes = []\n    try:\n      payload = json.loads(error.read())\n      if isinstance(payload, dict):\n        codes = [str(code) for code in payload.get(\"error_codes\", []) if type(code) is int]\n    except (ValueError, TypeError):\n      pass\n    raise ValueError(\"HTTP \" + str(error.code) + \"; identity error codes: \" + \",\".join(codes)) from None\n\ndef verify():\n  account = os.environ.get(\"AZURE_NO_SUB_ACCOUNT_NAME\", \"\")\n  password = os.environ.get(\"M365_ACCOUNT_PASSWORD\", \"\")\n  if not account or not password or account.count(\"@\") != 1:\n    raise ValueError(\"Dedicated account or shared password is missing\")\n  domain = account.rsplit(\"@\", 1)[1]\n  if not domain or any(character not in \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-\" for character in domain):\n    raise ValueError(\"Invalid account domain\")\n  body = urllib.parse.urlencode({\n    \"client_id\": \"04b07795-8ddb-461a-bbee-02f9e1bf7b46\",\n    \"grant_type\": \"password\",\n    \"username\": account,\n    \"password\": password,\n    \"scope\": \"https://management.azure.com/.default\",\n  }).encode(\"utf-8\")\n  token_response = request_json(urllib.request.Request(\n    \"https://login.microsoftonline.com/\" + domain + \"/oauth2/v2.0/token\",\n    data=body,\n    headers={\"Content-Type\": \"application/x-www-form-urlencoded\"},\n  ))\n  token = token_response.get(\"access_token\")\n  if not isinstance(token, str) or len(token.split(\".\")) != 3:\n    raise ValueError(\"Authentication did not return an access token\")\n  encoded_claims = token.split(\".\")[1]\n  claims = json.loads(base64.urlsafe_b64decode(encoded_claims + \"=\" * (-len(encoded_claims) % 4)))\n  if not isinstance(claims, dict):\n    raise ValueError(\"Invalid token claims\")\n  identity = claims.get(\"upn\") or claims.get(\"preferred_username\") or claims.get(\"unique_name\")\n  if not isinstance(identity, str) or identity.casefold() != account.casefold():\n    raise ValueError(\"Authenticated identity does not match the dedicated user\")\n  url = \"https://management.azure.com/subscriptions?api-version=2022-12-01\"\n  visited = set()\n  while url:\n    parsed = urllib.parse.urlsplit(url)\n    if parsed.scheme != \"https\" or parsed.netloc != \"management.azure.com\" or parsed.path != \"/subscriptions\" or url in visited or len(visited) >= 10:\n      raise ValueError(\"Invalid subscription continuation URL\")\n    visited.add(url)\n    subscriptions = request_json(urllib.request.Request(url, headers={\"Authorization\": \"Bearer \" + token}))\n    if not isinstance(subscriptions.get(\"value\"), list):\n      raise ValueError(\"Subscription response is missing its list\")\n    if subscriptions[\"value\"]:\n      raise ValueError(\"Dedicated user has accessible Azure subscriptions\")\n    url = subscriptions.get(\"nextLink\", \"\")\n    if not isinstance(url, str):\n      raise ValueError(\"Invalid subscription continuation value\")\n  print(\"VSCUSE_NO_AZURE_SUBSCRIPTIONS_VERIFIED\")\n\ntry:\n  verify()\nexcept ValueError as error:\n  print(\"No-subscription fixture failed: \" + str(error) if not isinstance(error, json.JSONDecodeError) else \"No-subscription fixture failed: malformed JSON\", file=sys.stderr)\n  sys.exit(1)\nexcept Exception:\n  print(\"No-subscription fixture failed: authentication or network response could not be validated\", file=sys.stderr)\n  sys.exit(1)\nPY\n```"
+        "path": "components/authentication/azure/verify-no-subscriptions.py",
+        "args": [],
+        "show_script": true
       },
-      "description": "execute the supplied generated bash script exactly as authored in the running vscuse container. It authenticates the dedicated Azure user and verifies that ARM returns zero accessible subscriptions. Require exit code 0 and VSCUSE_NO_AZURE_SUBSCRIPTIONS_VERIFIED. Do not print environment variables, credentials, tokens or HTTP response bodies; any failure stops this case.",
+      "description": "Authenticate the dedicated Azure user and verify that ARM returns zero accessible subscriptions without printing credentials or tokens.",
       "content_refs": [],
       "timeout": 180,
       "retry_count": 0,

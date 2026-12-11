@@ -445,15 +445,7 @@ test("VCB-204: independent manifest feature cases preserve structured mutations 
       assert.ok(script.includes('plugin["description_for_human"]'));
       assert.ok(script.includes("$[file('./instruction.txt')]"));
       assert.ok(serialized.includes("29307173"));
-      const checks = plan.steps.filter((step) =>
-        step.tags.includes("assertion:file"),
-      );
-      const assertions = checks.flatMap((step) => {
-        const encodedAssertions = step.parameters.sample.match(
-          /ASSERTIONS_B64="([^"]+)"/,
-        )[1];
-        return JSON.parse(Buffer.from(encodedAssertions, "base64").toString());
-      });
+      const assertions = readFileAssertions(plan);
       for (const file of ["manifest", "ai-plugin"]) {
         const check = assertions.find(
           (entry) => entry.path === `appPackage/build/${file}.dev.json`,
@@ -2636,12 +2628,7 @@ test("MCP cases verify every dynamic discovery output", async () => {
 
   assert.equal(result.ok, true);
   for (const generated of result.value) {
-    const assertions = generated.plan.steps.flatMap((step) => {
-      const match = step.parameters.sample?.match(/ASSERTIONS_B64="([^"]+)"/);
-      return match === undefined
-        ? []
-        : JSON.parse(Buffer.from(match[1], "base64").toString("utf8"));
-    });
+    const assertions = readFileAssertions(generated.plan);
     const assertionByPath = new Map(
       assertions.map((assertion) => [assertion.path, assertion]),
     );
@@ -4119,21 +4106,23 @@ test("VCB-161: Weather OpenAI Playground redirects use the Playground lifecycle"
       (generated) => generated.caseId === caseId,
     ).plan;
     const environmentStep = plan.steps.find((step) =>
-      step.description.includes("set OPENAI_BASE_URL"),
+      step.description.includes("Set OPENAI_BASE_URL"),
     );
 
+    assert.equal(environmentStep.agent, "script", caseId);
+    assert.equal(environmentStep.parameters.args[0], "playground-env", caseId);
     assert.equal(
-      environmentStep.parameters.sample.includes("m365agents.playground.yml"),
+      environmentStep.description.includes("m365agents.playground.yml"),
       true,
       caseId,
     );
     assert.equal(
-      environmentStep.parameters.sample.includes(".localConfigs.playground"),
+      environmentStep.description.includes(".localConfigs.playground"),
       true,
       caseId,
     );
     assert.equal(
-      environmentStep.parameters.sample.includes("m365agents.local.yml"),
+      environmentStep.description.includes("m365agents.local.yml"),
       false,
       caseId,
     );
@@ -4151,21 +4140,24 @@ test("VCB-214: basic CEA plain OpenAI redirects use the Playground lifecycle bef
     const caseId = `basic-cea-${language}-openai-playground`;
     await t.test(caseId, () => {
       const { plan } = result.value.find((entry) => entry.caseId === caseId);
-      const redirects = plan.steps.filter((step) =>
-        step.parameters.sample?.includes('VARIABLE_NAME="OPENAI_BASE_URL"'),
+      const redirects = plan.steps.filter(
+        (step) =>
+          step.agent === "script" &&
+          step.parameters.args?.[2] === "OPENAI_BASE_URL",
       );
       assert.equal(redirects.length, 1);
       const [redirect] = redirects;
       assert.ok(redirect.tags.includes("operation:playground-environment"));
-      const { sample } = redirect.parameters;
-      assert.ok(
-        sample.includes(
-          'VARIABLE_VALUE="${{env:AZURE_OPENAI_ENDPOINT}}/openai/v1"',
-        ),
-      );
-      assert.match(sample, /m365agents\.playground\.yml/);
-      assert.match(sample, /target: \.\/\.localConfigs\.playground/);
-      assert.doesNotMatch(sample, /m365agents\.local\.yml/);
+      assert.deepEqual(redirect.parameters, {
+        path: "components/workspace/update-workspace-config.py",
+        args: [
+          "playground-env",
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "OPENAI_BASE_URL",
+          "${{env:AZURE_OPENAI_ENDPOINT}}/openai/v1",
+        ],
+        show_script: true,
+      });
 
       const launch = plan.steps.find(
         (step) =>
@@ -4207,10 +4199,13 @@ test("VCB-215: the two Python local OpenAI cases isolate the app endpoint and ke
     );
     const { plan } = isolated.find((entry) => entry.caseId === caseId);
     assert.ok(
-      plan.steps.some((step) =>
-        step.parameters.sample?.includes(
-          'VARIABLE_NAME="OPENAI_BASE_URL" VARIABLE_VALUE="${{env:AZURE_OPENAI_ENDPOINT}}/openai/v1"',
-        ),
+      plan.steps.some(
+        (step) =>
+          step.agent === "script" &&
+          step.parameters.args?.[0] === "local-env" &&
+          step.parameters.args?.[2] === "OPENAI_BASE_URL" &&
+          step.parameters.args?.[3] ===
+            "${{env:AZURE_OPENAI_ENDPOINT}}/openai/v1",
       ),
     );
     assert.ok(
@@ -4265,10 +4260,13 @@ async function assertPlainOpenAIIsolation(file, expectedCaseIds) {
       ...(caseId.endsWith("-copilot") ? { TEAMSFX_CEA_ENABLED: "true" } : {}),
     });
     assert.ok(
-      plan.steps.some((step) =>
-        step.parameters.sample?.includes(
-          'VARIABLE_NAME="OPENAI_BASE_URL" VARIABLE_VALUE="${{env:AZURE_OPENAI_ENDPOINT}}/openai/v1"',
-        ),
+      plan.steps.some(
+        (step) =>
+          step.agent === "script" &&
+          step.parameters.args?.[0] === "local-env" &&
+          step.parameters.args?.[2] === "OPENAI_BASE_URL" &&
+          step.parameters.args?.[3] ===
+            "${{env:AZURE_OPENAI_ENDPOINT}}/openai/v1",
       ),
       caseId,
     );
@@ -4957,15 +4955,19 @@ test("VCB-75: a local environment operation writes the variable into the local l
     candidate.step_id.startsWith("step_setLocalEnvironmentVariable_"),
   );
 
-  assert.equal(step.agent, "code");
-  assert.equal(
-    step.parameters.sample.includes(
-      'VARIABLE_NAME="OPENAI_BASE_URL" VARIABLE_VALUE="${{env:AZURE_OPENAI_ENDPOINT}}/openai/v1"',
-    ),
-    true,
-  );
-  assert.equal(step.parameters.sample.includes("m365agents.local.yml"), true);
-  assert.equal(step.parameters.sample.includes('"envs:"'), true);
+  assert.equal(step.agent, "script");
+  assert.equal(step.tool, "python");
+  assert.deepEqual(step.parameters, {
+    path: "components/workspace/update-workspace-config.py",
+    args: [
+      "local-env",
+      "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+      "OPENAI_BASE_URL",
+      "${{env:AZURE_OPENAI_ENDPOINT}}/openai/v1",
+    ],
+    show_script: true,
+  });
+  assert.equal(step.description.includes("m365agents.local.yml"), true);
 });
 
 test("VCB-224: verify the project environment on disk instead of reading a terminal screenshot", async (t) => {
@@ -5608,16 +5610,18 @@ test("VCB-88: a local environment step names its variable and verifies its own w
   );
 
   assert.equal(step.description.includes("OPENAI_BASE_URL"), true);
+  const helperSource = await fs.readFile(
+    path.join(componentsDirectory, "..", step.parameters.path),
+    "utf8",
+  );
   assert.equal(
-    step.parameters.sample.includes(
-      'if not value:\n    raise AssertionError("The variable value resolved to nothing")',
+    helperSource.includes(
+      'if not value:\n        raise AssertionError("The variable value resolved to nothing")',
     ),
     true,
   );
   assert.equal(
-    step.parameters.sample.includes(
-      'if written != [indent + name + ": " + value]:',
-    ),
+    helperSource.includes('if written != [indent + name + ": " + value]:'),
     true,
   );
 });
@@ -5802,9 +5806,27 @@ test("VCB-141: file checks preserve compiler-owned script semantics", async () =
   );
   assert.notEqual(fileChecks.length, 0);
   for (const step of fileChecks) {
+    assert.equal(step.agent, "script");
+    assert.equal(step.tool, "python");
+    assert.equal(
+      step.parameters.path,
+      "components/checks/verify-workspace-files.py",
+    );
+    assert.equal(
+      step.parameters.args[0],
+      "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+    );
+    assert.equal(step.parameters.args[1], "--path");
+    assert.equal(
+      step.parameters.args[3] === "--exists" ||
+        step.parameters.args[3] === "--absent",
+      true,
+    );
+    assert.deepEqual(step.parameters.args.slice(-2), ["--wait-seconds", "120"]);
+    assert.equal(step.parameters.show_script, true);
     assert.equal(
       step.description,
-      "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; verify its project-relative file assertions, project files are not VS Code .code-workspace files, do not use /workspace, and do not log file contents.",
+      "Verify project-relative workspace file assertions in the generated project without logging file contents.",
     );
   }
 });
@@ -6403,9 +6425,7 @@ test("VCB-111: the Teams Agent with Data bundles cover their launch matrix and s
         usesLocalEnvironment &&
         step.step_id?.startsWith("step_setLocalEnvironmentVariable_")
       ) {
-        return (
-          step.parameters.sample.match(/VARIABLE_NAME="([^"]+)"/)?.[1] ?? ""
-        );
+        return step.parameters.args?.[2] ?? "";
       }
       if (
         !usesLocalEnvironment &&
@@ -6529,8 +6549,8 @@ test("VCB-133: retained RAG Customize local Copilot plans have semantic replacem
     assert.equal(
       generated.plan.steps.some(
         (step) =>
-          typeof step.parameters.sample === "string" &&
-          step.parameters.sample.includes('VARIABLE_NAME="OPENAI_BASE_URL"'),
+          step.agent === "script" &&
+          step.parameters.args?.[2] === "OPENAI_BASE_URL",
       ),
       !usesAzureOpenAI,
       caseId,
@@ -7269,10 +7289,12 @@ test("VCB-112: a local environment step accepts either runtime environment file"
     candidate.step_id.startsWith("step_setLocalEnvironmentVariable_"),
   );
 
+  const helperSource = await fs.readFile(
+    path.join(componentsDirectory, "..", step.parameters.path),
+    "utf8",
+  );
   assert.equal(
-    step.parameters.sample.includes(
-      'targets = ("target: ./.localConfigs", "target: ./.env")',
-    ),
+    helperSource.includes('("target: ./.localConfigs", "target: ./.env")'),
     true,
   );
   assert.equal(step.description.includes(".localConfigs"), false);
@@ -7530,12 +7552,18 @@ test("VCB-120: removeWorkspaceFile deletes one project-relative file", async () 
     );
 
   assert.equal(removals.length, 1);
-  assert.equal(removals[0].agent, "code");
+  assert.equal(removals[0].agent, "script");
+  assert.equal(removals[0].tool, "python");
   assert.match(removals[0].description, /env\/\.env\.local/);
-  assert.match(
-    removals[0].parameters.sample,
-    /RELATIVE_PATH="env\/\.env\.local"/,
-  );
+  assert.deepEqual(removals[0].parameters, {
+    path: "components/workspace/update-workspace-config.py",
+    args: [
+      "remove-file",
+      "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+      "env/.env.local",
+    ],
+    show_script: true,
+  });
 
   const escaping = await compileFixture("non-sso-tab.yml", (sourceText) =>
     sourceText.replace(
@@ -8395,12 +8423,7 @@ test("VCB-146: exactly ten retained DA template success plans have semantic repl
       );
     }
 
-    const fileAssertions = plan.steps.flatMap((step) => {
-      const match = step.parameters.sample?.match(/ASSERTIONS_B64="([^"]+)"/);
-      return match
-        ? JSON.parse(Buffer.from(match[1], "base64").toString("utf8"))
-        : [];
-    });
+    const fileAssertions = readFileAssertions(plan);
     for (const filePath of expected.filePaths) {
       assert.equal(
         fileAssertions.some((assertion) => assertion.path === filePath),
@@ -8587,10 +8610,36 @@ function compileInlineSource(sourceText, sourceName) {
 
 function readFileAssertions(plan) {
   return plan.steps.flatMap((step) => {
-    const match = step.parameters.sample?.match(/ASSERTIONS_B64="([^"]+)"/);
-    return match === undefined || match === null
-      ? []
-      : JSON.parse(Buffer.from(match[1], "base64").toString("utf8"));
+    if (!step.tags?.includes("assertion:file")) {
+      return [];
+    }
+    const args = step.parameters.args ?? [];
+    const assertion = {
+      path: undefined,
+      exists: undefined,
+      contains: [],
+      notContains: [],
+    };
+    for (let index = 1; index < args.length; index += 1) {
+      const flag = args[index];
+      if (flag === "--path") {
+        assertion.path = args[index + 1];
+        index += 1;
+      } else if (flag === "--exists") {
+        assertion.exists = true;
+      } else if (flag === "--absent") {
+        assertion.exists = false;
+      } else if (flag === "--contains") {
+        assertion.contains.push(args[index + 1]);
+        index += 1;
+      } else if (flag === "--not-contains") {
+        assertion.notContains.push(args[index + 1]);
+        index += 1;
+      } else if (flag === "--wait-seconds") {
+        index += 1;
+      }
+    }
+    return [assertion];
   });
 }
 
@@ -10227,7 +10276,7 @@ test("VCB-142: OpenAI success cases reuse Azure OpenAI without fake-key error co
       .filter((step) => step.tool === "type_text")
       .map((step) => step.parameters.text);
     const descriptions = plan.steps.map((step) => step.description);
-    const codeSteps = plan.steps.filter((step) => step.agent === "code");
+    const scriptSteps = plan.steps.filter((step) => step.agent === "script");
 
     assert.equal(
       typedValues.includes("${{secret:AZURE_OPENAI_API_KEY}}"),
@@ -10250,61 +10299,47 @@ test("VCB-142: OpenAI success cases reuse Azure OpenAI without fake-key error co
     );
 
     const isRemote = caseId.includes("-remote-");
-    const endpointStep = codeSteps.find((step) =>
+    const endpointStep = scriptSteps.find((step) =>
       isRemote
         ? step.step_id.startsWith("step_setRemoteEnvironmentVariable_")
         : /step_set(?:Local|Playground)EnvironmentVariable_/.test(step.step_id),
     );
     assert.notEqual(endpointStep, undefined, caseId);
     assert.equal(
-      codeSteps.some(
+      scriptSteps.some(
         (step) =>
           step.description.includes("OPENAI_BASE_URL") &&
-          step.parameters.sample.includes(
+          step.parameters.args?.[3] ===
             "${{env:AZURE_OPENAI_ENDPOINT}}/openai/v1",
-          ),
       ),
       true,
       caseId,
     );
-    for (const instruction of [
-      "execute the supplied generated bash script exactly as authored",
-      "/home/vscode/AgentsToolkitProjects/",
-      "do not use /workspace",
-    ]) {
-      assert.equal(
-        endpointStep.description.includes(instruction),
-        true,
-        `${caseId}: ${instruction}`,
-      );
-    }
+    assert.equal(
+      endpointStep.parameters.path,
+      "components/workspace/update-workspace-config.py",
+      caseId,
+    );
+    assert.equal(
+      endpointStep.parameters.args[1],
+      "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+      caseId,
+    );
 
     assert.equal(
-      codeSteps.some((step) => step.step_id.startsWith("step_setOpenAIModel_")),
+      scriptSteps.some((step) =>
+        step.step_id.startsWith("step_setOpenAIModel_"),
+      ),
       !caseId.startsWith("weather-"),
       caseId,
     );
     if (!caseId.startsWith("weather-")) {
-      const modelStep = codeSteps.find((step) =>
+      const modelStep = scriptSteps.find((step) =>
         step.step_id.startsWith("step_setOpenAIModel_"),
       );
-      assert.equal(
-        modelStep.parameters.sample.includes("gpt-3.5-turbo") &&
-          modelStep.parameters.sample.includes("gpt-4o-mini"),
-        true,
-        caseId,
-      );
-      for (const instruction of [
-        "execute the supplied generated bash script exactly as authored",
-        "/home/vscode/AgentsToolkitProjects/",
-        "do not use /workspace",
-      ]) {
-        assert.equal(
-          modelStep.description.includes(instruction),
-          true,
-          `${caseId}: ${instruction}`,
-        );
-      }
+      assert.equal(modelStep.parameters.args[0], "openai-model", caseId);
+      assert.equal(modelStep.parameters.args[3], "gpt-3.5-turbo", caseId);
+      assert.equal(modelStep.description.includes("gpt-4o-mini"), true, caseId);
     }
   }
 });
