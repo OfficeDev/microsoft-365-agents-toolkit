@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 57,
+    "total_steps": 60,
     "name": "da-no-action-add-mcp-bearer-action",
     "description": {
       "owner": "",
@@ -69,6 +69,9 @@
       "step_singleSelect_filter_c95749430_3_4",
       "step_singleSelect_assertOption_c95749430_3_4",
       "step_singleSelect_confirm_c95749430_3_4",
+      "step_textInput_assertQuestion_c95749430_3_5",
+      "step_textInput_input_c95749430_3_5",
+      "step_textInput_confirm_c95749430_3_5",
       "step_checkWorkspaceFiles_verify_c95749430_4_1",
       "step_checkWorkspaceFiles_verify_c95749430_4_2",
       "step_checkWorkspaceFiles_verify_c95749430_4_3",
@@ -1255,6 +1258,71 @@
       ]
     },
     {
+      "step_id": "step_textInput_assertQuestion_c95749430_3_5",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the active prompt titled API Key is visible.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_singleSelect_confirm_c95749430_3_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:text",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_textInput_input_c95749430_3_5",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "${{secret:EXISTING_API_BEARER_TOKEN}}"
+      },
+      "description": "Type the authored value into the active text prompt.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_textInput_assertQuestion_c95749430_3_5"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:text"
+      ]
+    },
+    {
+      "step_id": "step_textInput_confirm_c95749430_3_5",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to submit the accepted text input.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_textInput_input_c95749430_3_5"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:text"
+      ]
+    },
+    {
       "step_id": "step_checkWorkspaceFiles_verify_c95749430_4_1",
       "agent": "script",
       "tool": "python",
@@ -1292,7 +1360,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_confirm_c95749430_3_4"
+        "step_textInput_confirm_c95749430_3_5"
       ],
       "preconditions": [],
       "postconditions": [],

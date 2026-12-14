@@ -2620,6 +2620,40 @@ test("scaffold requires an app_name initializer answer", async () => {
   assert.equal(result.diagnostics[0].code, "VCB_APP_NAME_EXPRESSION_REQUIRED");
 });
 
+test("VCB-235: MCP bearer Add Action answers the required API Key prompt before checking the plugin", async () => {
+  const file = "feature-da-no-action-add-action.yml";
+  const result = await compileFixture(file, (text) => text);
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  const { steps } = result.value.find(
+    ({ caseId }) => caseId === "da-no-action-add-mcp-bearer-action",
+  ).plan;
+  const auth = steps.findIndex(
+    (step) => step.parameters.text === "API Key (Bearer Token Auth)",
+  );
+  assert.ok(auth >= 0);
+  const [prompt, input, confirm, check] = steps.slice(auth + 3, auth + 7);
+  assert.match(prompt.description, /active prompt titled API Key is visible/);
+  assert.equal(input.tool, "type_text");
+  assert.equal(input.parameters.text, "${{secret:EXISTING_API_BEARER_TOKEN}}");
+  assert.equal(confirm.parameters.key, "enter");
+  assert.deepEqual(check.depends_on, [confirm.step_id]);
+  assert.ok(check.parameters.args.includes("appPackage/ai-plugin.json"));
+
+  for (const invalid of ["", "plaintext", "${{env:API_KEY}}"]) {
+    const rejected = await compileFixture(file, (text) =>
+      text.replace(
+        '      apiKey: "${{secret:EXISTING_API_BEARER_TOKEN}}"',
+        invalid ? `      apiKey: "${invalid}"` : "",
+      ),
+    );
+    assert.equal(rejected.ok, false);
+    assert.equal(
+      rejected.diagnostics[0].code,
+      "VCB_ADD_DA_ACTION_INPUT_INVALID",
+    );
+  }
+});
+
 test("MCP cases verify every dynamic discovery output", async () => {
   const result = await compileFixture(
     "da-mcp-server.yml",
@@ -4811,6 +4845,50 @@ test("VCB-97: General Teams Agent OpenAI cases preserve local and remote chat co
       generated.caseId.includes("-local-"),
       generated.caseId,
     );
+  }
+});
+
+test("VCB-234: scaffold checks match the target's CEA setting", async () => {
+  for (const file of [
+    "general-teams-agent.yml",
+    "custom-copilot-rag-customize.yml",
+    "custom-copilot-rag-azure-ai-search.yml",
+    "custom-copilot-rag-custom-api.yml",
+  ]) {
+    const result = await compileFixture(file, (text) => text);
+    assert.ok(result.ok, JSON.stringify(result.diagnostics));
+    for (const { caseId, plan } of result.value) {
+      const copilot = caseId.endsWith("-copilot");
+      const checks = readFileAssertions(plan);
+      const workflow = checks.find((item) => item.path === "m365agents.yml");
+      if (file === "general-teams-agent.yml") {
+        assert.ok(workflow, caseId);
+      }
+      if (workflow) {
+        assert.ok(workflow.contains.includes("provision:"), caseId);
+        assert.ok(workflow.contains.includes("deploy:"), caseId);
+        assert.equal(
+          workflow.contains.includes("teamsApp/extendToM365"),
+          copilot,
+          caseId,
+        );
+      }
+      const profiles = checks
+        .filter((item) => item.path === ".vscode/launch.json")
+        .flatMap((item) => item.contains);
+      assert.equal(
+        profiles.some((name) => name.includes("in Copilot")),
+        copilot,
+        caseId,
+      );
+      if (file === "general-teams-agent.yml" && caseId.includes("-azure-")) {
+        assert.ok(profiles.includes("Debug in Teams (Chrome)"), caseId);
+        assert.ok(
+          profiles.includes("Debug in Microsoft 365 Agents Playground"),
+          caseId,
+        );
+      }
+    }
   }
 });
 

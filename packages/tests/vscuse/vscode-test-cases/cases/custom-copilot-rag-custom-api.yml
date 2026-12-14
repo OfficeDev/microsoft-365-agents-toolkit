@@ -314,7 +314,7 @@ steps:
       - type: file
         path: m365agents.yml
         expect:
-          contains: ["provision:", "deploy:", "teamsApp/extendToM365"]
+          contains: ["provision:", "deploy:"]
       - type: file
         path: appPackage/apiSpecificationFile/openapi.yaml
         expect:
@@ -626,7 +626,7 @@ steps:
       - type: file
         path: m365agents.yml
         expect:
-          contains: ["provision:", "deploy:", "teamsApp/extendToM365"]
+          contains: ["provision:", "deploy:"]
       - type: file
         path: appPackage/apiSpecificationFile/openapi.yaml
         expect:

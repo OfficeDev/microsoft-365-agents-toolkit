@@ -178,6 +178,22 @@ test("VCB-233: verify-workspace-files.py validates file existence, content, lead
   assert.notEqual(missingVenv.status, 0);
 });
 
+test("VCB-236: existence-only checks accept binary documents without treating them as UTF-8", async (t) => {
+  const project = await fs.mkdtemp(path.join(os.tmpdir(), "vscuse-binary-"));
+  t.after(() => fs.rm(project, { recursive: true, force: true }));
+  const helper = "components/checks/verify-workspace-files.py";
+  const args = [project, "--path", "Document.docx", "--exists"];
+  assert.notEqual(runHelper(helper, args).status, 0);
+  await fs.writeFile(
+    path.join(project, "Document.docx"),
+    Buffer.from([0x50, 0x4b, 0x03, 0x04, 0xff]),
+  );
+  const result = runHelper(helper, args);
+  assert.equal(result.status, 0, result.stderr);
+  const content = runHelper(helper, [...args, "--contains", "PK"]);
+  assert.notEqual(content.status, 0);
+});
+
 test("VCB-233: update-workspace-config.py updates and verifies all six workspace config mutations", async (t) => {
   const project = await fs.mkdtemp(path.join(os.tmpdir(), "vscuse-cfg-"));
   t.after(() => fs.rm(project, { recursive: true, force: true }));

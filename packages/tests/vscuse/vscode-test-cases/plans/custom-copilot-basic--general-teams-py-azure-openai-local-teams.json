@@ -1294,8 +1294,6 @@
           "provision:",
           "--contains",
           "deploy:",
-          "--contains",
-          "teamsApp/extendToM365",
           "--wait-seconds",
           "120"
         ],
@@ -1441,13 +1439,9 @@
           "--contains",
           "Launch Remote (Chrome)",
           "--contains",
-          "Launch Remote in Copilot (Chrome)",
-          "--contains",
           "Debug in Teams (Chrome)",
           "--contains",
           "Debug in Microsoft 365 Agents Playground",
-          "--contains",
-          "Debug in Copilot (Chrome)",
           "--wait-seconds",
           "120"
         ],

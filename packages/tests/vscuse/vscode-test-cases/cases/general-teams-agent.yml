@@ -57,7 +57,7 @@ cases:
     steps:
       [
         scaffold-general-ts-azure-openai,
-        check-general-ts-azure-openai,
+        check-general-ts-azure-openai-copilot,
         login-azure,
         login-m365,
         provision-arm,
@@ -75,7 +75,7 @@ cases:
     steps:
       [
         scaffold-general-ts-azure-openai,
-        check-general-ts-azure-openai,
+        check-general-ts-azure-openai-copilot,
         login-m365,
         f5-copilot-local,
         open-agent,
@@ -131,7 +131,7 @@ cases:
     steps:
       [
         scaffold-general-js-azure-openai,
-        check-general-js-azure-openai,
+        check-general-js-azure-openai-copilot,
         login-azure,
         login-m365,
         provision-arm,
@@ -149,7 +149,7 @@ cases:
     steps:
       [
         scaffold-general-js-azure-openai,
-        check-general-js-azure-openai,
+        check-general-js-azure-openai-copilot,
         login-m365,
         f5-copilot-local,
         open-agent,
@@ -208,7 +208,7 @@ cases:
     steps:
       [
         scaffold-general-py-azure-openai,
-        check-general-py-azure-openai,
+        check-general-py-azure-openai-copilot,
         create-python-environment,
         login-azure,
         login-m365,
@@ -227,7 +227,7 @@ cases:
     steps:
       [
         scaffold-general-py-azure-openai,
-        check-general-py-azure-openai,
+        check-general-py-azure-openai-copilot,
         create-python-environment,
         login-m365,
         f5-copilot-local,
@@ -369,19 +369,23 @@ steps:
   check-general-ts-azure-openai:
     type: checks
     with:
-      - type: file
+      - &teams-workflow
+        type: file
         path: m365agents.yml
         expect:
-          contains: ["provision:", "deploy:", "teamsApp/extendToM365"]
-      - type: file
+          contains: ["provision:", "deploy:"]
+      - &ts-index
+        type: file
         path: src/index.ts
         expect:
           exists: true
-      - type: file
+      - &ts-app
+        type: file
         path: src/app/app.ts
         expect:
           exists: true
-      - type: file
+      - &ts-azure-config
+        type: file
         path: src/config.ts
         expect:
           contains:
@@ -391,7 +395,40 @@ steps:
               AZURE_OPENAI_DEPLOYMENT_NAME,
             ]
           notContains: ["openAIKey: process.env.OPENAI_API_KEY"]
-      - type: file
+      - &node-launch
+        type: file
+        path: .vscode/launch.json
+        expect:
+          contains:
+            [
+              "Launch Remote in Teams (Chrome)",
+              "Debug in Teams (Chrome)",
+              "Debug in Microsoft 365 Agents Playground",
+            ]
+      - &node-package
+        type: file
+        path: package.json
+        expect:
+          exists: true
+      - &ts-manifest
+        type: file
+        path: appPackage/manifest.json
+        expect:
+          contains: ['"manifestVersion": "1.31"']
+
+  check-general-ts-azure-openai-copilot:
+    type: checks
+    with:
+      - &copilot-workflow
+        type: file
+        path: m365agents.yml
+        expect:
+          contains: ["provision:", "deploy:", "teamsApp/extendToM365"]
+      - *ts-index
+      - *ts-app
+      - *ts-azure-config
+      - &node-copilot-launch
+        type: file
         path: .vscode/launch.json
         expect:
           contains:
@@ -402,14 +439,8 @@ steps:
               "Debug in Microsoft 365 Agents Playground",
               "Debug in Copilot (Chrome)",
             ]
-      - type: file
-        path: package.json
-        expect:
-          exists: true
-      - type: file
-        path: appPackage/manifest.json
-        expect:
-          contains: ['"manifestVersion": "1.31"']
+      - *node-package
+      - *ts-manifest
 
   scaffold-general-js-azure-openai:
     type: scaffold
@@ -442,19 +473,19 @@ steps:
   check-general-js-azure-openai:
     type: checks
     with:
-      - type: file
-        path: m365agents.yml
-        expect:
-          contains: ["provision:", "deploy:", "teamsApp/extendToM365"]
-      - type: file
+      - *teams-workflow
+      - &js-index
+        type: file
         path: src/index.js
         expect:
           exists: true
-      - type: file
+      - &js-app
+        type: file
         path: src/app/app.js
         expect:
           exists: true
-      - type: file
+      - &js-azure-config
+        type: file
         path: src/config.js
         expect:
           contains:
@@ -464,25 +495,24 @@ steps:
               AZURE_OPENAI_DEPLOYMENT_NAME,
             ]
           notContains: ["openAIKey: process.env.OPENAI_API_KEY"]
-      - type: file
-        path: .vscode/launch.json
-        expect:
-          contains:
-            [
-              "Launch Remote in Teams (Chrome)",
-              "Launch Remote in Copilot (Chrome)",
-              "Debug in Teams (Chrome)",
-              "Debug in Microsoft 365 Agents Playground",
-              "Debug in Copilot (Chrome)",
-            ]
-      - type: file
-        path: package.json
-        expect:
-          exists: true
-      - type: file
+      - *node-launch
+      - *node-package
+      - &no-ts-index
+        type: file
         path: src/index.ts
         expect:
           exists: false
+
+  check-general-js-azure-openai-copilot:
+    type: checks
+    with:
+      - *copilot-workflow
+      - *js-index
+      - *js-app
+      - *js-azure-config
+      - *node-copilot-launch
+      - *node-package
+      - *no-ts-index
 
   scaffold-general-py-azure-openai:
     type: scaffold
@@ -515,15 +545,14 @@ steps:
   check-general-py-azure-openai:
     type: checks
     with:
-      - type: file
-        path: m365agents.yml
-        expect:
-          contains: ["provision:", "deploy:", "teamsApp/extendToM365"]
-      - type: file
+      - *teams-workflow
+      - &py-app
+        type: file
         path: src/app.py
         expect:
           exists: true
-      - type: file
+      - &py-azure-config
+        type: file
         path: src/config.py
         expect:
           contains:
@@ -533,11 +562,34 @@ steps:
               AZURE_OPENAI_DEPLOYMENT_NAME,
             ]
           notContains: [OPENAI_MODEL_NAME]
-      - type: file
+      - &py-requirements
+        type: file
         path: src/requirements.txt
         expect:
           contains:
             [microsoft-teams-apps, microsoft.teams.ai, microsoft.teams.openai]
+      - type: file
+        path: .vscode/launch.json
+        expect:
+          contains:
+            [
+              "Launch Remote (Chrome)",
+              "Debug in Teams (Chrome)",
+              "Debug in Microsoft 365 Agents Playground",
+            ]
+      - &no-node-package
+        type: file
+        path: package.json
+        expect:
+          exists: false
+
+  check-general-py-azure-openai-copilot:
+    type: checks
+    with:
+      - *copilot-workflow
+      - *py-app
+      - *py-azure-config
+      - *py-requirements
       - type: file
         path: .vscode/launch.json
         expect:
@@ -549,10 +601,7 @@ steps:
               "Debug in Microsoft 365 Agents Playground",
               "Debug in Copilot (Chrome)",
             ]
-      - type: file
-        path: package.json
-        expect:
-          exists: false
+      - *no-node-package
 
   scaffold-general-ts-openai:
     type: scaffold
@@ -579,10 +628,7 @@ steps:
   check-general-ts-openai:
     type: checks
     with:
-      - type: file
-        path: m365agents.yml
-        expect:
-          contains: ["provision:", "deploy:", "teamsApp/extendToM365"]
+      - *teams-workflow
       - type: file
         path: src/index.ts
         expect:
@@ -630,10 +676,7 @@ steps:
   check-general-js-openai:
     type: checks
     with:
-      - type: file
-        path: m365agents.yml
-        expect:
-          contains: ["provision:", "deploy:", "teamsApp/extendToM365"]
+      - *teams-workflow
       - type: file
         path: src/index.js
         expect:
@@ -681,10 +724,7 @@ steps:
   check-general-py-openai:
     type: checks
     with:
-      - type: file
-        path: m365agents.yml
-        expect:
-          contains: ["provision:", "deploy:", "teamsApp/extendToM365"]
+      - *teams-workflow
       - type: file
         path: src/app.py
         expect:

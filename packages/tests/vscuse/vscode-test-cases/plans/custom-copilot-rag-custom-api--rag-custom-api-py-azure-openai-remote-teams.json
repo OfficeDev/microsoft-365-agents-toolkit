@@ -1787,8 +1787,6 @@
           "provision:",
           "--contains",
           "deploy:",
-          "--contains",
-          "teamsApp/extendToM365",
           "--wait-seconds",
           "120"
         ],

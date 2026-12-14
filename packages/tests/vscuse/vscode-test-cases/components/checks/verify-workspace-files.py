@@ -69,7 +69,7 @@ def check_once(project, target, rel_path, expected_exists, contains, not_contain
     exists = target.is_file()
     if exists != expected_exists:
         raise AssertionError(f"Unexpected file existence for {rel_path}")
-    if exists:
+    if contains or not_contains:
         content = target.read_text(encoding="utf-8")
         for expected in contains:
             if expected not in content:

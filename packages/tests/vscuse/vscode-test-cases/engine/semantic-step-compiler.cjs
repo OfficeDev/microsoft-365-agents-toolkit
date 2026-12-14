@@ -2620,10 +2620,12 @@ ${mutation}`;
       inputs.operations === "all";
     const isMcpBearer =
       isRecord(inputs) &&
-      hasOnlyFields(inputs, new Set(["source", "url", "authType"])) &&
+      hasOnlyFields(inputs, new Set(["source", "url", "authType", "apiKey"])) &&
       inputs.source === "mcp" &&
       isHttpsUrl(inputs.url) &&
-      inputs.authType === "bearer-token";
+      inputs.authType === "bearer-token" &&
+      typeof inputs.apiKey === "string" &&
+      secretExpressionPattern.test(inputs.apiKey);
     const isMcpNone =
       isRecord(inputs) &&
       hasOnlyFields(inputs, new Set(["source", "url", "authType"])) &&
@@ -2695,7 +2697,16 @@ ${mutation}`;
         }),
       );
       if (error) return error;
-      if (isMcpOAuth) {
+      if (isMcpBearer) {
+        error = append(
+          output,
+          render(state, "quick-input/text.json.tpl", {
+            questionTitle: "API Key",
+            inputValue: inputs.apiKey,
+          }),
+        );
+        if (error) return error;
+      } else if (isMcpOAuth) {
         for (const [questionTitle, inputValue] of [
           ["OAuth Client ID", inputs.clientId],
           ["OAuth Client Secret", inputs.clientSecret],
