@@ -2,7 +2,23 @@
   "$schema": "../../schema/questions.schema.json",
   "questions": [
     {
-      "use": "foundry-project"
+      "name": "llmService",
+      "type": "singleSelect",
+      "title": "Service for Large Language Model (LLM)",
+      "keyPrefix": "core.createProjectQuestion.llmService",
+      "default": "llm-service-azure-openai",
+      "staticOptions": [
+        {
+          "id": "llm-service-azure-openai",
+          "label": "Azure OpenAI",
+          "keyPrefix": "core.createProjectQuestion.llmServiceAzureOpenAIOption"
+        },
+        {
+          "id": "llm-service-foundry",
+          "label": "Microsoft Foundry (project + Microsoft Entra ID)",
+          "keyPrefix": "driver.foundry.connection"
+        }
+      ]
     },
     {
       "name": "azureOpenAIKey",
@@ -13,7 +29,7 @@
       "keyPrefix": "core.createProjectQuestion.llmService.azureOpenAIKey",
       "optional": true,
       "condition": {
-        "expr": "!featureFlag('TEAMSFX_FOUNDRY_PROJECT_ENABLED')"
+        "expr": "llmService != 'llm-service-foundry'"
       }
     },
     {
@@ -23,7 +39,7 @@
       "placeholder": "Input Azure OpenAI service endpoint now or set it later in the project",
       "keyPrefix": "core.createProjectQuestion.llmService.azureOpenAIEndpoint",
       "condition": {
-        "expr": "!featureFlag('TEAMSFX_FOUNDRY_PROJECT_ENABLED') && (azureOpenAIKey != '')"
+        "expr": "llmService != 'llm-service-foundry' && (azureOpenAIKey != '')"
       },
       "optional": true
     },
@@ -34,9 +50,12 @@
       "placeholder": "Input Azure OpenAI deployment name now or set it later in the project",
       "keyPrefix": "core.createProjectQuestion.llmService.azureOpenAIDeploymentName",
       "condition": {
-        "expr": "!featureFlag('TEAMSFX_FOUNDRY_PROJECT_ENABLED') && (azureOpenAIKey != '' && azureOpenAIEndpoint != '')"
+        "expr": "llmService != 'llm-service-foundry' && (azureOpenAIKey != '' && azureOpenAIEndpoint != '')"
       },
       "optional": true
+    },
+    {
+      "use": "foundry-project"
     }
   ]
 }

@@ -1,0 +1,9 @@
+{
+  "name": "legacy-model-agent",
+  "private": true,
+  "dependencies": {
+    "@microsoft/teams.apps": "2.0.12",
+    "@microsoft/teams.ai": "2.0.12",
+    "@microsoft/teams.openai": "2.0.12"
+  }
+}

@@ -68,7 +68,11 @@ export function foundryEnvironmentQuestion(envKey: string): TextInputQuestion & 
     type: "text",
     name: definition.name,
     title: getLocalizedString(definition.title),
-    placeholder: getLocalizedString("driver.foundry.defer"),
+    placeholder: getLocalizedString(
+      envKey === "FOUNDRY_PROJECT_ENDPOINT"
+        ? "driver.foundry.projectEndpoint.placeholder"
+        : "driver.foundry.defer"
+    ),
     required: false,
     validation: {
       validFunc: (value: string) => validateFoundryEnvironmentValue(envKey, value, true),

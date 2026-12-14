@@ -52,7 +52,7 @@ requirements. Deploying application code remains the existing deployment flow.
   and recovery path rather than silently switching modes or claiming success.
 - Access pending propagation: identify propagation as a possible cause and
   provide a bounded retry/recheck instruction, without granting broader roles.
-- Legacy or modern project after flag changes: honor the project's own
+- Legacy or modern project after creation options change: honor the project's own
   persisted provisioning contract.
 
 ## User-visible outputs
@@ -104,7 +104,7 @@ flowchart TD
   Bicep role-assignment output, missing privilege, cancellation, non-interactive
   recovery, rejected assignment, and explicit pending-access messages.
 - Compatibility coverage proves old projects gain no extra Foundry/RBAC
-  requirement and modern projects retain this flow after flag disablement.
+  requirement and modern projects retain this flow independently of creation options.
 - L2 cloud checks require authorized test resources and caller profiles with and
   without role-assignment permission; include a rerun with existing assignments.
 - L3 UI checks cover permission explanation, mode selection, cancellation and

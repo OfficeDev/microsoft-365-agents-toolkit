@@ -33,9 +33,14 @@ const modelNames = new Set([
 ]);
 
 describe("Native Foundry model question walk", () => {
-  for (const enabled of [false, true]) {
+  for (const provider of [
+    undefined,
+    "llm-service-azure-openai",
+    "llm-service-openai",
+    "llm-service-foundry",
+  ]) {
     it.each(families)(
-      `FP-CREATE-03/07: flag=${enabled} selects exactly the model configuration for %s`,
+      `FP-CHOICE-01: provider=${provider} selects exactly the model configuration for %s`,
       async (family) => {
         const file = path.join(root, "create", family, "questions.json");
         const raw: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -52,9 +57,7 @@ describe("Native Foundry model question walk", () => {
         const properties = Object.fromEntries([...modelNames].map((name) => [name, {}]));
         const asked: string[] = [];
         const validators = createDefaultCreateInputValidators();
-        const expr = createExpressionPort(
-          (name) => name === "TEAMSFX_FOUNDRY_PROJECT_ENABLED" && enabled
-        );
+        const expr = createExpressionPort();
         const result = await collectInputs(
           questions,
           { properties },
@@ -66,9 +69,22 @@ describe("Native Foundry model question walk", () => {
             ui: {
               async ask(question) {
                 asked.push(question.name);
+                if (question.name === "llmService") {
+                  expect(question.default).toBe("llm-service-azure-openai");
+                  expect(question.staticOptions?.map((option) => option.id)).toEqual(
+                    family === "teams-collaborator-agent"
+                      ? ["llm-service-azure-openai", "llm-service-foundry"]
+                      : ["llm-service-azure-openai", "llm-service-openai", "llm-service-foundry"]
+                  );
+                }
                 return ok({
                   kind: "value",
-                  value: typeof question.default === "string" ? question.default : "",
+                  value:
+                    question.name === "llmService"
+                      ? (provider ?? "llm-service-azure-openai")
+                      : typeof question.default === "string"
+                        ? question.default
+                        : "",
                 });
               },
               async askMulti() {
@@ -77,9 +93,14 @@ describe("Native Foundry model question walk", () => {
             },
           }
         );
+        if (family === "teams-collaborator-agent" && provider === "llm-service-openai") {
+          expect(result.isErr()).toBe(true);
+          return;
+        }
         expect(result.isOk()).toBe(true);
-        if (enabled) {
+        if (provider === "llm-service-foundry") {
           expect(asked).toEqual([
+            "llmService",
             "foundryProjectEndpoint",
             "foundryModelDeploymentName",
             ...(family === "custom-copilot-rag-azure-ai-search"
@@ -89,8 +110,8 @@ describe("Native Foundry model question walk", () => {
         } else {
           expect(asked).toEqual(
             family === "teams-collaborator-agent"
-              ? ["azureOpenAIKey"]
-              : ["llmService", "azureOpenAIKey"]
+              ? ["llmService", "azureOpenAIKey"]
+              : ["llmService", provider === "llm-service-openai" ? "openAIKey" : "azureOpenAIKey"]
           );
         }
       }

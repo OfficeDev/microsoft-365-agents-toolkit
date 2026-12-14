@@ -30,6 +30,8 @@ import { createSampleCommand } from "./createSample";
 import * as listTemplates from "./listTemplates";
 
 const CREATE_INPUT_ALIASES: ReadonlyArray<readonly [string, string]> = [
+  ["llm-service", "llmService"],
+  ["openai-key", "openAIKey"],
   ["programming-language", "language"],
   ["api-auth", "apiAuth"],
   ["openapi-spec-location", "apiSpecLocation"],
@@ -162,25 +164,13 @@ function legacyCreateOptions(): CLICommandOption[] {
 }
 
 function createOptions(): CLICommandOption[] {
-  const modern =
-    featureFlagManager.getBooleanValue(FeatureFlags.FoundryProjectEnabled) &&
-    !featureFlagManager.getBooleanValue(FeatureFlags.CLIDotNet);
-  const legacyNames = [
-    "llm-service",
-    "openai-key",
-    "azure-openai-key",
-    "azure-openai-endpoint",
-    "azure-openai-deployment-name",
-    "openai-embedding-model",
-    "azure-openai-embedding-deployment-name",
-  ];
   const options = legacyCreateOptions();
-  return modern
-    ? [
-        ...options.filter((option) => !legacyNames.includes(option.name)),
-        ...getFoundryProjectCreateOptions(),
-      ]
-    : options;
+  if (featureFlagManager.getBooleanValue(FeatureFlags.CLIDotNet)) return options;
+  const provider = options.find((option) => option.name === "llm-service");
+  if (provider?.type === "string") {
+    provider.choices = [...(provider.choices ?? []), "llm-service-foundry"];
+  }
+  return [...options, ...getFoundryProjectCreateOptions()];
 }
 
 function copyInputAlias(inputs: CreateProjectInputs, from: string, to: string): void {

@@ -13,7 +13,9 @@
       "optional": true,
       "validation": "foundry.deploymentName",
       "condition": {
-        "featureFlag": "TEAMSFX_FOUNDRY_PROJECT_ENABLED"
+        "equals": {
+          "llmService": "llm-service-foundry"
+        }
       }
     }
   ]

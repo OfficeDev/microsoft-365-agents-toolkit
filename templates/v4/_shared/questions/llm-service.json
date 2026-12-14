@@ -1,10 +1,8 @@
 {
   "$schema": "../../schema/questions.schema.json",
   "questions": [
-    { "use": "foundry-project" },
     {
       "name": "llmService",
-      "condition": { "expr": "!featureFlag('TEAMSFX_FOUNDRY_PROJECT_ENABLED')" },
       "type": "singleSelect",
       "title": "Service for Large Language Model (LLM)",
       "placeholder": "Select a service to access LLMs",
@@ -22,6 +20,12 @@
           "label": "OpenAI",
           "detail": "Access LLMs developed by OpenAI",
           "keyPrefix": "core.createProjectQuestion.llmServiceOpenAIOption"
+        },
+        {
+          "id": "llm-service-foundry",
+          "label": "Microsoft Foundry (project + Microsoft Entra ID)",
+          "detail": "Use a New Foundry project endpoint with keyless Microsoft Entra authentication",
+          "keyPrefix": "driver.foundry.connection"
         }
       ]
     },
@@ -32,7 +36,9 @@
       "title": "OpenAI Key",
       "placeholder": "Input OpenAI service key now or set it later in the project",
       "keyPrefix": "core.createProjectQuestion.llmService.openAIKey",
-      "condition": { "expr": "!featureFlag('TEAMSFX_FOUNDRY_PROJECT_ENABLED') && llmService == 'llm-service-openai'" },
+      "condition": {
+        "expr": "llmService == 'llm-service-openai'"
+      },
       "optional": true
     },
     {
@@ -42,7 +48,9 @@
       "title": "Azure OpenAI Key",
       "placeholder": "Input Azure OpenAI service key now or set it later in the project",
       "keyPrefix": "core.createProjectQuestion.llmService.azureOpenAIKey",
-      "condition": { "expr": "!featureFlag('TEAMSFX_FOUNDRY_PROJECT_ENABLED') && llmService == 'llm-service-azure-openai'" },
+      "condition": {
+        "expr": "llmService == 'llm-service-azure-openai'"
+      },
       "optional": true
     },
     {
@@ -51,7 +59,9 @@
       "title": "Azure OpenAI Endpoint",
       "placeholder": "Input Azure OpenAI service endpoint now or set it later in the project",
       "keyPrefix": "core.createProjectQuestion.llmService.azureOpenAIEndpoint",
-      "condition": { "expr": "!featureFlag('TEAMSFX_FOUNDRY_PROJECT_ENABLED') && llmService == 'llm-service-azure-openai' && azureOpenAIKey != ''" },
+      "condition": {
+        "expr": "llmService == 'llm-service-azure-openai' && azureOpenAIKey != ''"
+      },
       "optional": true
     },
     {
@@ -61,9 +71,12 @@
       "placeholder": "Input Azure OpenAI deployment name now or set it later in the project",
       "keyPrefix": "core.createProjectQuestion.llmService.azureOpenAIDeploymentName",
       "condition": {
-        "expr": "!featureFlag('TEAMSFX_FOUNDRY_PROJECT_ENABLED') && llmService == 'llm-service-azure-openai' && azureOpenAIKey != '' && azureOpenAIEndpoint != ''"
+        "expr": "llmService == 'llm-service-azure-openai' && azureOpenAIKey != '' && azureOpenAIEndpoint != ''"
       },
       "optional": true
+    },
+    {
+      "use": "foundry-project"
     }
   ]
 }

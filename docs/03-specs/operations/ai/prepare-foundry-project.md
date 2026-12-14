@@ -16,7 +16,7 @@ handling.
 
 Do not create a Foundry project/model, grant developer access, elevate callers,
 probe arbitrary hosts with Azure tokens, perform inference during scaffolding,
-or infer an existing project's provider from the current feature flag.
+or infer an existing project's provider from the current creation options.
 
 ## Inputs and outputs
 
@@ -79,7 +79,7 @@ flowchart TD
 
 ## Invariants
 
-- The creation flag is not an authorization switch for an existing project.
+- Creation options do not control authorization for an existing project.
 - No local model authentication uses the Toolkit's separate cached account,
   application secrets, or managed-identity fallback instead of the selected CLI user.
 - Permission checks use effective permissions at the target scope, not an

@@ -45,7 +45,7 @@ requirements. This flow does not add a debug target to a workload that lacks one
   Do not suggest model API keys or silently use application credentials.
 - Ready: continue through the existing local launch flow and invoke Foundry as
   the CLI user.
-- Flag subsequently disabled: recognize the project's persisted modern
+- Creation options subsequently change: recognize the project's persisted modern
   configuration; do not revert its runtime or ask legacy API-key questions.
 - Legacy project: continue interpreting its own lifecycle/configuration without
   adding Foundry prerequisites.
@@ -88,8 +88,8 @@ flowchart TD
 - REQ-FP-05, REQ-FP-08, REQ-FP-09, and REQ-FP-10 apply.
 - L1 lifecycle tests cover deferred configuration, persistence, cancellation,
   non-interactive failures, and explicit credential selection.
-- Compatibility tests cover old project env names and modern projects after
-  the creation flag is disabled.
+- Compatibility tests cover old project env names and modern projects independently
+  of the current creation options.
 - Runtime tests exercise model output, tools, retrieval, streaming and
   conversation isolation for applicable template families.
 - L2/L3 live validation requires a real CLI user with known allowed and denied

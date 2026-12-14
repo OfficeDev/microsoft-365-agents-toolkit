@@ -61,7 +61,7 @@ describe("Deferred Foundry environment configuration", () => {
     expect(result.isOk()).toBe(true);
     expect(output.get("FOUNDRY_MODEL_DEPLOYMENT_NAME")).toBe("chat");
     expect(args.envs.FOUNDRY_PROJECT_ENDPOINT).toContain("/api/projects/test-project");
-    expect(input.mock.calls[0][0].title).toBe("Foundry project endpoint");
+    expect(input.mock.calls[0][0].title).toBe("Foundry project endpoint (New Foundry)");
     expect(input.mock.calls[1][0].title).toBe("Model deployment name");
     expect(input.mock.calls.every(([question]) => question.password !== true)).toBe(true);
   });

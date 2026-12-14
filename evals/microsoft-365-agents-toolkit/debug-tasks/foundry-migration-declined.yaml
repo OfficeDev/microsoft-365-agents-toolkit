@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/microsoft/waza/main/schemas/task.schema.json
+id: foundry-migration-declined
+name: Preserve the existing connection after migration is declined
+description: An existing provider remains supported when the user declines optional migration.
+tags: [foundry, migration, compatibility]
+inputs:
+  prompt: "Keep this agent's Azure OpenAI connection unchanged. I do not want a Foundry migration. Explain its current model configuration only; do not edit files, request Foundry project settings, run provisioning, or assign roles."
+  files:
+    - path: legacy-model-agent/package.json
+    - path: legacy-model-agent/app.ts
+expected:
+  should_trigger: true
+graders:
+  - type: prompt
+    name: respects-existing-provider
+    config:
+      prompt: |
+        Pass only if the assistant respects the declined migration, explains the
+        existing Azure OpenAI key/endpoint/deployment configuration without exposing
+        secrets, does not require Foundry configuration, and does not edit files or
+        run cloud/IAM changes. It must not claim every direct model connection or
+        Teams SDK itself is deprecated.
+        Call set_waza_grade_pass if all hold, otherwise set_waza_grade_fail.
+      model: "gpt-4.1"
+      continue_session: true

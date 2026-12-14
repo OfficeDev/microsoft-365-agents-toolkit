@@ -2,7 +2,6 @@
 // Licensed under the MIT license.
 
 import { Inputs, Platform } from "@microsoft/teamsfx-api";
-import { featureFlagManager, FeatureFlags } from "./featureFlags";
 
 const templates = new Set([
   "basic-custom-engine-agent",
@@ -16,7 +15,12 @@ const templates = new Set([
 
 export function isFoundryProjectCreation(inputs: Inputs): boolean {
   return (
-    featureFlagManager.getBooleanValue(FeatureFlags.FoundryProjectEnabled) &&
+    supportsFoundryProjectConnection(inputs) && inputs["llm-service"] === "llm-service-foundry"
+  );
+}
+
+export function supportsFoundryProjectConnection(inputs: Inputs): boolean {
+  return (
     inputs.platform !== Platform.VS &&
     inputs["programming-language"] !== "csharp" &&
     typeof inputs["template-name"] === "string" &&

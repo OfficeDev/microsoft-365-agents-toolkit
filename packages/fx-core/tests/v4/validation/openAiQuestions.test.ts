@@ -228,21 +228,25 @@ describe("v4 OpenAI template questions", () => {
             failures.push(`${relativePath(templateDir)} must condition '${name}' on llmService`);
             continue;
           }
-          for (const modern of [false, true]) {
-            for (const provider of ["llm-service-openai", "llm-service-azure-openai"]) {
-              const active = evaluateExpression(
-                { expr: entry.when },
-                { llmService: provider },
-                createExpressionPort((flag) => flag === "TEAMSFX_FOUNDRY_PROJECT_ENABLED" && modern)
-              );
-              const expected =
-                !modern && (name === "useOpenAI") === (provider === "llm-service-openai");
-              assert.equal(
-                active._unsafeUnwrap(),
-                expected,
-                `${relativePath(templateDir)} ${name}: modern=${modern}, provider=${provider}`
-              );
-            }
+          for (const provider of [
+            "llm-service-openai",
+            "llm-service-azure-openai",
+            "llm-service-foundry",
+            "",
+          ]) {
+            const active = evaluateExpression(
+              { expr: entry.when },
+              { llmService: provider },
+              createExpressionPort()
+            );
+            const expected =
+              provider !== "llm-service-foundry" &&
+              (name === "useOpenAI") === (provider === "llm-service-openai");
+            assert.equal(
+              active._unsafeUnwrap(),
+              expected,
+              `${relativePath(templateDir)} ${name}: provider=${provider}`
+            );
           }
         }
       }

@@ -22,7 +22,7 @@ describe("Foundry generated lifecycle and infrastructure", () => {
     for (const [templateId, languages] of matrix) {
       const pkg = loadV4Package("create", templateId);
       for (const language of languages) {
-        const runtime = createInMemoryRuntime((name) => name === "TEAMSFX_FOUNDRY_PROJECT_ENABLED");
+        const runtime = createInMemoryRuntime();
         const result = await scaffold(
           {
             descriptor: pkg.descriptor,
@@ -32,6 +32,7 @@ describe("Foundry generated lifecycle and infrastructure", () => {
             },
             content: pkg.content,
             answers: {
+              llmService: "llm-service-foundry",
               foundryProjectEndpoint:
                 "https://example.services.ai.azure.com/api/projects/test-project",
               foundryModelDeploymentName: "chat",
