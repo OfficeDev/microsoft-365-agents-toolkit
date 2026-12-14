@@ -158,6 +158,7 @@ describe("Foundry creation and lifecycle configuration", () => {
     });
     vi.spyOn(ui, "inputText").mockImplementation(async (question) => {
       expect(answers[question.name], `Unexpected prompt: ${question.name}`).toBeDefined();
+      expect(await question.validation?.(answers[question.name])).toBeUndefined();
       asked.push(question.name);
       return ok({ type: "success", result: answers[question.name] });
     });

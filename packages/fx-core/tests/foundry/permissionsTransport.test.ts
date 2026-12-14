@@ -2,6 +2,7 @@
 // Licensed under the MIT license.
 
 import { Platform } from "@microsoft/teamsfx-api";
+import { AzureCliCredential } from "@azure/identity";
 import axios, { AxiosError, AxiosHeaders, AxiosResponse } from "axios";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { foundryPrepareDependencies } from "../../src/component/driver/foundry/prepare";
@@ -35,6 +36,29 @@ function response(data: unknown, status = 200): AxiosResponse<unknown> {
 afterEach(() => vi.restoreAllMocks());
 
 describe("Foundry role permission transport", () => {
+  it("FP-PREPARE-01: default local authentication requests Foundry scope through Azure CLI", async () => {
+    const token = vi.spyOn(AzureCliCredential.prototype, "getToken").mockResolvedValue({
+      token: "test-local-token",
+      expiresOnTimestamp: Date.now() + 60000,
+    });
+    await foundryPrepareDependencies.checkLocalIdentity();
+    expect(token).toHaveBeenCalledWith("https://ai.azure.com/.default");
+  });
+
+  it.each([undefined, { getToken: async () => null }])(
+    "FP-PREPARE-09: absent provisioning credentials stop before any permissions request",
+    async (credential) => {
+      vi.spyOn(ctx.azureAccountProvider, "getIdentityCredentialAsync").mockResolvedValue(
+        credential
+      );
+      const request = vi.spyOn(axios, "get");
+      await expect(foundryPrepareDependencies.getPermissions(scope, ctx)).rejects.toMatchObject({
+        name: "FoundryProvisioningAuthenticationRequired",
+      });
+      expect(request).not.toHaveBeenCalled();
+    }
+  );
+
   it("FP-PREPARE-04: checks effective permissions with provisioning identity and safe pagination", async () => {
     const request = vi
       .spyOn(axios, "get")
@@ -69,6 +93,49 @@ describe("Foundry role permission transport", () => {
       response({
         value: [{ actions: ["*"], notActions: [] }],
         nextLink: "https://attacker.example/permissions",
+      })
+    );
+    await expect(foundryPrepareDependencies.getPermissions(scope, ctx)).rejects.toThrow(
+      "Invalid permissions pagination response"
+    );
+    expect(request).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    { value: [{ actions: ["*"], notActions: "invalid" }] },
+    { value: [{ actions: [1], notActions: [] }] },
+    { value: [], nextLink: 1 },
+  ])("FP-PREPARE-09: malformed permission data cannot authorize assignment: %j", async (data) => {
+    vi.spyOn(axios, "get").mockResolvedValue(response(data));
+    await expect(foundryPrepareDependencies.getPermissions(scope, ctx)).rejects.toThrow(
+      "Invalid permissions response"
+    );
+  });
+
+  it.each([
+    new AxiosError(
+      "Internal service details",
+      "ERR_BAD_RESPONSE",
+      undefined,
+      undefined,
+      response({}, 500)
+    ),
+    new AxiosError("Internal connection details", "ETIMEDOUT"),
+  ])(
+    "FP-PREPARE-09: HTTP and network failures remain explicit without leaking response details",
+    async (failure) => {
+      vi.spyOn(axios, "get").mockRejectedValue(failure);
+      await expect(foundryPrepareDependencies.getPermissions(scope, ctx)).rejects.toThrow(
+        /Azure permissions request failed \((500|ETIMEDOUT)\)/
+      );
+    }
+  );
+
+  it("FP-PREPARE-09: a pagination cycle stops instead of making repeated authenticated requests", async () => {
+    const request = vi.spyOn(axios, "get").mockResolvedValue(
+      response({
+        value: [],
+        nextLink: `${permissionsUrl}?api-version=2022-04-01`,
       })
     );
     await expect(foundryPrepareDependencies.getPermissions(scope, ctx)).rejects.toThrow(

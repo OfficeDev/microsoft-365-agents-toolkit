@@ -80,6 +80,95 @@ describe("Deferred Foundry environment configuration", () => {
     expect(result._unsafeUnwrapErr().name).toBe("FoundryConfigurationMissing");
   });
 
+  it("FP-DEBUG-01: resolved model and cloud settings are preserved without prompting", async () => {
+    const ctx = context(true);
+    const input = vi.spyOn(ctx.ui!, "inputText");
+    const envs = {
+      FOUNDRY_PROJECT_ENDPOINT: "https://example.services.ai.azure.com/api/projects/test-project",
+      FOUNDRY_MODEL_DEPLOYMENT_NAME: "chat",
+      FOUNDRY_EMBEDDING_DEPLOYMENT_NAME: "embedding",
+      FOUNDRY_PROJECT_RESOURCE_ID:
+        "/subscriptions/00000000-0000-0000-0000-000000000001/resourceGroups/foundry-rg/providers/Microsoft.CognitiveServices/accounts/example/projects/test-project",
+      FOUNDRY_RBAC_MODE: "administrator-managed",
+    };
+    const output = new Map<string, string>();
+    const args = { foundryProject: true, target: ".localConfigs", envs: { ...envs } };
+    const result = await new CreateOrUpdateEnvironmentFileDriver().askForOpenAIEnvironmentVariables(
+      ctx,
+      args,
+      output
+    );
+    expect(result.isOk()).toBe(true);
+    expect(input).not.toHaveBeenCalled();
+    expect(output.size).toBe(0);
+    expect(args.envs).toEqual(envs);
+  });
+
+  it.each([
+    ["FOUNDRY_PROJECT_ENDPOINT", "https://example.services.ai.azure.com/openai/v1"],
+    ["FOUNDRY_MODEL_DEPLOYMENT_NAME", "chat\nOTHER=value"],
+    ["FOUNDRY_EMBEDDING_DEPLOYMENT_NAME", "embedding/other"],
+    [
+      "FOUNDRY_PROJECT_RESOURCE_ID",
+      "https://example.services.ai.azure.com/api/projects/test-project",
+    ],
+    ["FOUNDRY_RBAC_MODE", "silently-skip"],
+  ])(
+    "FP-DEBUG-02: invalid resolved %s stops before prompting or writing configuration",
+    async (name, value) => {
+      const output = new Map<string, string>();
+      const result =
+        await new CreateOrUpdateEnvironmentFileDriver().askForOpenAIEnvironmentVariables(
+          context(false),
+          { foundryProject: true, target: ".localConfigs", envs: { [name]: value } },
+          output
+        );
+      expect(result._unsafeUnwrapErr().name).toBe("FoundryConfigurationInvalid");
+      expect(output.size).toBe(0);
+    }
+  );
+
+  it.each([undefined, "", "https://example.services.ai.azure.com/openai/v1"])(
+    "FP-DEBUG-02: an empty or invalid UI answer is not persisted as successful configuration",
+    async (value) => {
+      const ctx = context(true);
+      vi.spyOn(ctx.ui!, "inputText").mockResolvedValue(ok({ type: "success", result: value }));
+      const envs = { FOUNDRY_PROJECT_ENDPOINT: "${{FOUNDRY_PROJECT_ENDPOINT}}" };
+      const output = new Map<string, string>();
+      const result =
+        await new CreateOrUpdateEnvironmentFileDriver().askForOpenAIEnvironmentVariables(
+          ctx,
+          { foundryProject: true, target: ".localConfigs", envs },
+          output
+        );
+      expect(result._unsafeUnwrapErr().name).toBe("FoundryConfigurationMissing");
+      expect(output.size).toBe(0);
+      expect(envs.FOUNDRY_PROJECT_ENDPOINT).toBe("${{FOUNDRY_PROJECT_ENDPOINT}}");
+    }
+  );
+
+  it("FP-DEBUG-01/02: empty environment values receive validated prompts and persist to their own key", async () => {
+    const ctx = context(true);
+    const endpoint = "https://example.services.ai.azure.com/api/projects/test-project";
+    vi.spyOn(ctx.ui!, "inputText").mockImplementation(async (question) => {
+      expect(
+        await question.validation?.("https://example.services.ai.azure.com/openai/v1")
+      ).toBeTypeOf("string");
+      expect(await question.validation?.(endpoint)).toBeUndefined();
+      return ok({ type: "success", result: endpoint });
+    });
+    const envs = { FOUNDRY_PROJECT_ENDPOINT: "" };
+    const output = new Map<string, string>();
+    const result = await new CreateOrUpdateEnvironmentFileDriver().askForOpenAIEnvironmentVariables(
+      ctx,
+      { foundryProject: true, target: ".localConfigs", envs },
+      output
+    );
+    expect(result.isOk()).toBe(true);
+    expect(envs.FOUNDRY_PROJECT_ENDPOINT).toBe(endpoint);
+    expect(output.get("FOUNDRY_PROJECT_ENDPOINT")).toBe(endpoint);
+  });
+
   it("FP-DEBUG-02: cancelled modern input preserves cancellation instead of emitting empty values", async () => {
     const ctx = context(true);
     const cancelled = new UserCancelError();

@@ -90,6 +90,13 @@ describe("Foundry lifecycle preparation", () => {
       { ...local, projectEndpoint: `${endpoint}?api-key=unexpected` },
       { ...local, projectEndpoint: "https://example.services.ai.azure.com/openai/v1" },
       { ...local, modelDeploymentName: " " },
+      { ...local, embeddingDeploymentName: "" },
+      { ...local, embeddingDeploymentName: 1 },
+      { ...cloud, projectResourceId: projectId.replace("/accounts/example/", "/accounts/other/") },
+      {
+        ...cloud,
+        projectResourceId: projectId.replace("/projects/test-project", "/projects/other"),
+      },
       { ...cloud, projectResourceId: endpoint },
       { ...cloud, projectResourceId: projectId.replace("/projects/test-project", "") },
       { ...cloud, rbacMode: "silently-skip" },
@@ -122,6 +129,20 @@ describe("Foundry lifecycle preparation", () => {
     expect(result._unsafeUnwrap().get("FOUNDRY_MANAGE_ROLE_ASSIGNMENTS")).toBe("true");
     expect(deps.getPermissions).toHaveBeenCalledWith(projectId, expect.anything());
     expect(deps.checkLocalIdentity).not.toHaveBeenCalled();
+  });
+
+  it("FP-CLOUD-01/04: embeddings require account-scoped access and preserve their deployment configuration", async () => {
+    const deps = dependencies();
+    const result = await prepareFoundryProject(
+      { ...cloud, embeddingDeploymentName: "embedding" },
+      context(),
+      deps
+    );
+    const accountId = projectId.replace("/projects/test-project", "");
+    expect(result.isOk()).toBe(true);
+    expect(deps.getPermissions).toHaveBeenCalledWith(accountId, expect.anything());
+    expect(result._unsafeUnwrap().get("FOUNDRY_ROLE_ASSIGNMENT_SCOPE")).toBe(accountId);
+    expect(result._unsafeUnwrap().get("FOUNDRY_EMBEDDING_DEPLOYMENT_NAME")).toBe("embedding");
   });
 
   it("FP-PREPARE-05: explicit interactive admin recovery follows missing or inconclusive permission", async () => {
@@ -172,6 +193,20 @@ describe("Foundry lifecycle preparation", () => {
     const result = await prepareFoundryProject(cloud, ctx, deps);
     expect(result._unsafeUnwrapErr()).toBe(cancellation);
   });
+
+  it.each(["cancel", { id: "cancel", label: "Cancel" }])(
+    "FP-PREPARE-08: choosing Cancel never becomes administrator-managed success",
+    async (selection) => {
+      const deps = dependencies();
+      vi.mocked(deps.getPermissions).mockResolvedValue([]);
+      const ctx = context(true);
+      vi.spyOn(ctx.ui!, "selectOption").mockResolvedValue(
+        ok({ type: "success", result: selection })
+      );
+      const result = await prepareFoundryProject(cloud, ctx, deps);
+      expect(result._unsafeUnwrapErr()).toBeInstanceOf(UserCancelError);
+    }
+  );
 
   it("FP-PREPARE-09: permission service failures never become successful automatic authorization", async () => {
     const deps = dependencies();
