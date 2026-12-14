@@ -173,7 +173,7 @@ const typeSpecGitHubOAuthSource =
 function createTypeSpecGitHubOAuthMutationScript(includeReferenceId) {
   const referenceMutation = includeReferenceId
     ? String.raw`
-reference = '@authReferenceId("${"$"}{{OAUTH2_CONFIGURATION_ID}}")'
+reference = r'@authReferenceId("\${{OAUTH2_CONFIGURATION_ID}}")'
 if reference in source:
   raise AssertionError("The OAuth reference must not already exist")
 source = source.replace(oauth_model, reference + "\n" + oauth_model)
@@ -3895,10 +3895,15 @@ ${mutation}`;
       playground: "browser/playground/send-message.json.tpl",
       teams: "browser/teams/send-message.json.tpl",
     };
+    const threadedTeamsReply =
+      state.profile?.host === "teams" &&
+      state.template === "custom-copilot-basic";
     const replyComponents = {
       copilot: "browser/chat/assert-replied.json.tpl",
       playground: "browser/playground/assert-replied.json.tpl",
-      teams: "browser/chat/assert-replied.json.tpl",
+      teams: threadedTeamsReply
+        ? "browser/teams/assert-thread-replied.json.tpl"
+        : "browser/chat/assert-replied.json.tpl",
     };
     const sendComponent = sendComponents[state.profile?.host];
     const replyComponent = replyComponents[state.profile?.host];
@@ -4005,7 +4010,14 @@ ${mutation}`;
       expected.toolCalled !== undefined ||
       expected.nonEmptyFields !== undefined
     ) {
-      error = append(output, render(state, replyComponent));
+      error = append(
+        output,
+        render(
+          state,
+          replyComponent,
+          threadedTeamsReply ? { message: assertion.send } : {},
+        ),
+      );
       if (error) return error;
     }
     if (expected.toolCalled !== undefined) {

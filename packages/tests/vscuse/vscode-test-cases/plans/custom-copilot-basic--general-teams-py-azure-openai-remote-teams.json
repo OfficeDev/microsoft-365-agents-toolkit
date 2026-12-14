@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 191,
+    "total_steps": 193,
     "name": "general-teams-py-azure-openai-remote-teams",
     "description": {
       "owner": "",
@@ -206,6 +206,8 @@
       "step_sendTeamsMessage_focusInput_cf4b7eba3_10_1",
       "step_sendTeamsMessage_type_cf4b7eba3_10_1",
       "step_sendTeamsMessage_send_cf4b7eba3_10_1",
+      "step_teamsReply_assertLink_cf4b7eba3_10_2",
+      "step_teamsReply_openThread_cf4b7eba3_10_2",
       "step_assertChatReplied_assert_cf4b7eba3_10_2"
     ],
     "tags": [
@@ -4522,17 +4524,65 @@
       ]
     },
     {
-      "step_id": "step_assertChatReplied_assert_cf4b7eba3_10_2",
+      "step_id": "step_teamsReply_assertLink_cf4b7eba3_10_2",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the current assistant turn is complete and contains a non-empty response.",
+      "description": "@assertion Microsoft Teams shows a clickable \"1 reply\" link directly below the latest user message \"How to develop agent for Teams?\" in the active conversation.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
         "step_sendTeamsMessage_send_cf4b7eba3_10_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "host_surface:teams",
+        "action:assert-reply-link",
+        "step_retry_timeout: 120"
+      ]
+    },
+    {
+      "step_id": "step_teamsReply_openThread_cf4b7eba3_10_2",
+      "agent": "interaction",
+      "tool": "click",
+      "parameters": {
+        "button": "left",
+        "x": 787,
+        "y": 644
+      },
+      "description": "Click the blue \"1 reply\" link under the latest message \"How to develop agent for Teams?\", immediately before \"Last reply\". Do not click \"View prompts\".",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_teamsReply_assertLink_cf4b7eba3_10_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "host_surface:teams",
+        "action:open-reply-thread",
+        "ocr:true"
+      ]
+    },
+    {
+      "step_id": "step_assertChatReplied_assert_cf4b7eba3_10_2",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the open Teams thread shows that the current assistant turn is complete and contains a non-empty response. The user's question, a reply count, and the reply composer are not assistant responses.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_teamsReply_openThread_cf4b7eba3_10_2"
       ],
       "preconditions": [],
       "postconditions": [],

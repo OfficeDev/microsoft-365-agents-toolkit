@@ -69,7 +69,7 @@ steps:
         expect:
           contains:
             - "model oauth is OAuth2Auth<"
-            - '@authReferenceId("${{OAUTH2_CONFIGURATION_ID}}")'
+            - '@authReferenceId("\${{OAUTH2_CONFIGURATION_ID}}")'
 
   configure-oauth-without-reference-id:
     type: configureTypeSpecAction

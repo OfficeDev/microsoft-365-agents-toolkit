@@ -346,17 +346,26 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Pull pre-built Docker image
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag || 'latest' }}
         run: |
-          IMAGE_TAG="${{ inputs.image_tag }}"
-          if [ -z "$IMAGE_TAG" ]; then
-            IMAGE_TAG="latest"
-          fi
           VSCUSE_VSCODE_IMAGE="ghcr.io/officedev/vscuse-atk-vscode:$IMAGE_TAG"
           echo "VSCUSE_VSCODE_IMAGE=$VSCUSE_VSCODE_IMAGE" >> $GITHUB_ENV
           echo "Pulling pre-built Docker image: $VSCUSE_VSCODE_IMAGE"
-          docker pull $VSCUSE_VSCODE_IMAGE
+          for attempt in 1 2 3; do
+            if output=$(docker pull "$VSCUSE_VSCODE_IMAGE" 2>&1); then
+              printf '%s\n' "$output" | tail -n 3
+              break
+            fi
+            printf '%s\n' "$output" | tail -n 5 >&2
+            if [[ $attempt == 3 || ! $output =~ (connection\ reset\ by\ peer|unexpected\ EOF|i/o\ timeout|TLS\ handshake\ timeout) ]]; then
+              exit 1
+            fi
+            echo "::warning::Transient Docker pull failure on attempt $attempt; retrying the same image."
+            sleep "$((attempt * 5))"
+          done
           echo "✅ Image pulled successfully!"
-          docker images $VSCUSE_VSCODE_IMAGE
+          docker images "$VSCUSE_VSCODE_IMAGE"
 
       - name: Inject TEMPLATE_VERSION into config.yaml
         env:
@@ -427,6 +436,7 @@ jobs:
           python packages/tests/vscuse/vscode-test-cases/engine/no-subscription-fixture.test.py
 
       - name: Run test
+        id: run-case
         env:
           TEST_PLAN: ${{ matrix.test_plan }}
           VSCUSE_FOUNDRY_APIM_KEY: ${{ secrets.VSCUSE_TEST_APIM_AZURE_OPENAI_KEY }}
@@ -509,18 +519,26 @@ jobs:
           if-no-files-found: ignore
 
       - name: Rename test_report.html to index.html
+        id: case-report
         if: always()
+        env:
+          TEST_OUTCOME: ${{ steps.run-case.outcome }}
         run: |
           REPORT_DIR="packages/tests/vscuse/vscode-test-cases/test_report"
-          if [ -f "$REPORT_DIR/test_report.html" ]; then
+          if [ -s "$REPORT_DIR/test_report.html" ]; then
             mv "$REPORT_DIR/test_report.html" "$REPORT_DIR/index.html"
+            echo "ready=true" >> "$GITHUB_OUTPUT"
             echo "Renamed test_report.html to index.html"
+          elif [ "$TEST_OUTCOME" != success ]; then
+            echo "::warning::No test report was produced. See the preceding failure."
           else
-            echo "No test_report.html found to rename"
+            echo "::error::The test finished without a usable report."
+            exit 1
           fi
 
       - name: Encrypt and zip test report
-        if: always()
+        id: zip-case-report
+        if: always() && steps.case-report.outputs.ready == 'true'
         run: |
           REPORT_DIR="packages/tests/vscuse/vscode-test-cases/test_report"
           ZIP_FILE="test-report-${{ matrix.test_plan }}-${{ github.run_number }}.zip"
@@ -542,7 +560,7 @@ jobs:
         shell: bash
 
       - name: Upload encrypted test report
-        if: always()
+        if: always() && steps.zip-case-report.outcome == 'success'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: test-report-${{ matrix.test_plan }}-${{ github.run_number }}
@@ -551,7 +569,8 @@ jobs:
           if-no-files-found: ignore
 
       - name: 🌐Upload files to Azure Blob Storage
-        if: always()
+        id: upload-case-report
+        if: always() && steps.case-report.outputs.ready == 'true'
         shell: pwsh
         run: |
           $guid = [guid]::NewGuid().ToString()
@@ -568,7 +587,7 @@ jobs:
           VSCUSE_REPORT_APIM_KEY: ${{ secrets.VSCUSE_REPORT_APIM_KEY }}
 
       - name: Upload storage URL artifact
-        if: always()
+        if: always() && steps.upload-case-report.outcome == 'success'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: storage-url-${{ matrix.test_plan }}-${{ github.run_id }}

@@ -101,6 +101,97 @@ test("VTR-03: regular workflow selects Regular plans through the shared workflow
   assert.equal(workflow.jobs.run.with.email_subject_suffix, "[Regular]");
 });
 
+const bashExecutable =
+  process.platform === "win32"
+    ? path.join(process.env.ProgramFiles, "Git", "bin", "bash.exe")
+    : "bash";
+
+test("VTR-15: retry a transient image pull but fail closed on persistent or permanent errors", (t) => {
+  const { steps } = readWorkflow("ui-test-vscuse-common.yml").jobs.main;
+  const pull = steps.find(
+    (step) => step.name === "Pull pre-built Docker image",
+  );
+  const cwd = reportFixture(t);
+  for (const [reason, failures, attempts, status] of [
+    ["connection reset by peer", 1, 2, 0],
+    ["unexpected EOF", 4, 3, 1],
+    ["unauthorized", 1, 1, 1],
+  ]) {
+    const result = spawnSync(
+      bashExecutable,
+      [
+        "-eo",
+        "pipefail",
+        "-c",
+        `
+      sleep() { :; }
+      docker() {
+        if [ "$1" = pull ]; then
+          echo "$2" >> pulls
+          if [ "$(wc -l < pulls)" -le "$FAILURES" ]; then
+            echo "$REASON" >&2
+            return 1
+          fi
+        fi
+      }
+      ${pull.run}
+    `,
+      ],
+      {
+        cwd,
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          IMAGE_TAG: "fixture",
+          GITHUB_ENV: "env",
+          REASON: reason,
+          FAILURES: String(failures),
+        },
+      },
+    );
+    assert.equal(result.status, status, result.stderr);
+    const images = fs
+      .readFileSync(path.join(cwd, "pulls"), "utf8")
+      .trim()
+      .split(/\r?\n/);
+    assert.deepEqual(
+      images,
+      Array(attempts).fill("ghcr.io/officedev/vscuse-atk-vscode:fixture"),
+    );
+    fs.unlinkSync(path.join(cwd, "pulls"));
+  }
+});
+
+test("VTR-15: publish a failed test's report if present, never hide a missing success report", (t) => {
+  const { steps } = readWorkflow("ui-test-vscuse-common.yml").jobs.main;
+  const rename = steps.find((step) => step.id === "case-report");
+  const cwd = reportFixture(t);
+  const dir = path.join(
+    cwd,
+    "packages/tests/vscuse/vscode-test-cases/test_report",
+  );
+  const run = (outcome) =>
+    spawnSync(bashExecutable, ["-e", "-c", rename.run], {
+      cwd,
+      encoding: "utf8",
+      env: { ...process.env, GITHUB_OUTPUT: "outputs", TEST_OUTCOME: outcome },
+    });
+  assert.equal(run("failure").status, 0);
+  assert.equal(run("success").status, 1);
+  assert.ok(!fs.existsSync(path.join(cwd, "outputs")));
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, "test_report.html"), "failure details");
+  assert.equal(run("failure").status, 0);
+  assert.equal(
+    fs.readFileSync(path.join(cwd, "outputs"), "utf8").trim(),
+    "ready=true",
+  );
+  assert.equal(
+    fs.readFileSync(path.join(dir, "index.html"), "utf8"),
+    "failure details",
+  );
+});
+
 test("VTR-07: all vscuse callers use APIM reporting without an authentication switch", () => {
   const shared = readWorkflow("ui-test-vscuse-common.yml");
   for (const group of ["template", "features", "regular", "samples"]) {

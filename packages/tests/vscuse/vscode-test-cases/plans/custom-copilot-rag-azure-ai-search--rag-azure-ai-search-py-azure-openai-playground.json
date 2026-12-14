@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 147,
+    "total_steps": 142,
     "name": "rag-azure-ai-search-py-azure-openai-playground",
     "description": {
       "owner": "",
@@ -96,12 +96,7 @@
       "step_pythonDependencies_selectAll_c854579b4_3_4",
       "step_pythonDependencies_restoreFocus_c854579b4_3_4",
       "step_pythonDependencies_confirm_c854579b4_3_4",
-      "step_executeCommand_open_c854579b4_3_5",
-      "step_executeCommand_assertPalette_c854579b4_3_5",
-      "step_executeCommand_filter_c854579b4_3_5",
-      "step_executeCommand_assertCommand_c854579b4_3_5",
-      "step_executeCommand_execute_c854579b4_3_5",
-      "step_assertNotificationContains_assert_c854579b4_3_6",
+      "step_verifyPythonRequirements_c854579b4_3_5",
       "step_setUserEnvironmentVariable_openTerminal_c854579b4_4_1",
       "step_setUserEnvironmentVariable_assertTerminal_c854579b4_4_1",
       "step_setUserEnvironmentVariable_typeCommand_c854579b4_4_1",
@@ -1986,15 +1981,22 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_open_c854579b4_3_5",
-      "agent": "interaction",
-      "tool": "key_press",
+      "step_id": "step_verifyPythonRequirements_c854579b4_3_5",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "key": "f1"
+        "path": "components/checks/verify-python-requirements.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "src/requirements.txt",
+          "--wait-seconds",
+          "300"
+        ],
+        "show_script": true
       },
-      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
+      "description": "Verify the project's Python virtual environment satisfies src/requirements.txt and has no broken dependencies, without installing packages.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 330,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -2003,115 +2005,9 @@
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:command-palette",
-        "action:execute-command"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_assertPalette_c854579b4_3_5",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_open_c854579b4_3_5"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_filter_c854579b4_3_5",
-      "agent": "interaction",
-      "tool": "type_text",
-      "parameters": {
-        "text": "Notifications: Show Notifications"
-      },
-      "description": "Type the resolved command title into the active Command Palette.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_assertPalette_c854579b4_3_5"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_assertCommand_c854579b4_3_5",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Command Palette input box reads >Notifications: Show Notifications and the highlighted command listed under it is titled Notifications: Show Notifications.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_filter_c854579b4_3_5"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_execute_c854579b4_3_5",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "enter"
-      },
-      "description": "Press Enter to execute the selected Command Palette command.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_assertCommand_c854579b4_3_5"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command"
-      ]
-    },
-    {
-      "step_id": "step_assertNotificationContains_assert_c854579b4_3_6",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion a visible Visual Studio Code notification contains the literal text The following environment is selected:. A notification with different text, including an in-progress notification, does not satisfy this assertion.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_execute_c854579b4_3_5"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:notifications",
-        "action:assert-contains",
-        "step_retry_timeout: 300"
+        "component:checks",
+        "assertion:python-requirements",
+        "step_retry_timeout:300"
       ]
     },
     {
@@ -2127,7 +2023,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertNotificationContains_assert_c854579b4_3_6"
+        "step_verifyPythonRequirements_c854579b4_3_5"
       ],
       "preconditions": [],
       "postconditions": [],

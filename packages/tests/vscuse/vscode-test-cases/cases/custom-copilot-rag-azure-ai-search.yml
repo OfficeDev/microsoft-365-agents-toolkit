@@ -219,7 +219,7 @@ cases:
       [
         scaffold-rag-search-py-azure-openai,
         check-rag-search-py-azure-openai,
-        create-python-environment,
+        create-python-environment-verified,
         fill-playground-python-azure-search-credentials,
         f5-playground,
         open-app,

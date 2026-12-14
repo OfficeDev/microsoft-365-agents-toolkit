@@ -4442,6 +4442,34 @@ test("VCB-70: a Python environment operation opens the notification center befor
   assert.equal(notificationIndex < assertionIndex, true);
 });
 
+test("VCB-239: Python Search Playground verifies installed dependencies before opening the environment terminal", async () => {
+  const result = await compileFixture(
+    "custom-copilot-rag-azure-ai-search.yml",
+    (text) => text,
+  );
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  const { steps } = result.value.find(
+    ({ caseId }) => caseId === "rag-azure-ai-search-py-azure-openai-playground",
+  ).plan;
+  const terminal = steps.findIndex((step) =>
+    step.step_id.startsWith("step_setUserEnvironmentVariable_openTerminal_"),
+  );
+  const [confirm, check] = steps.slice(terminal - 2, terminal);
+  assert.match(confirm.step_id, /^step_pythonDependencies_confirm_/);
+  assert.equal(
+    check.parameters.path,
+    "components/checks/verify-python-requirements.py",
+  );
+  assert.equal(check.parameters.args[1], "src/requirements.txt");
+  assert.deepEqual(steps[terminal].depends_on, [check.step_id]);
+  assert.equal(
+    steps.filter((step) =>
+      step.step_id.startsWith("step_setUserEnvironmentVariable_assertUpdated_"),
+    ).length,
+    3,
+  );
+});
+
 test("VCB-71: the Python remote Teams target opens the app through the Teams add transition", async () => {
   const result = await compileFixture(
     "basic-custom-engine-agent.yml",
@@ -4819,6 +4847,45 @@ test("VCB-96: General Teams Agent Copilot targets use their remote and local lif
   }
 });
 
+test("VCB-238: only General Teams Agent on Teams opens the latest question's reply before checking content", async () => {
+  for (const file of ["general-teams-agent.yml", "weather-agent.yml"]) {
+    const result = await compileFixture(file, (text) => text);
+    assert.ok(result.ok, JSON.stringify(result.diagnostics));
+    for (const { caseId, plan } of result.value) {
+      const opens = plan.steps.filter((step) =>
+        step.tags.includes("action:open-reply-thread"),
+      );
+      if (!caseId.startsWith("general-teams-") || !caseId.endsWith("-teams")) {
+        assert.equal(opens.length, 0, caseId);
+        continue;
+      }
+      assert.equal(opens.length, 1, caseId);
+      const [open] = opens;
+      const index = plan.steps.indexOf(open);
+      const [type, send, link] = plan.steps.slice(index - 3, index);
+      const [reply, content] = plan.steps.slice(index + 1);
+      assert.equal(send.parameters.key, "enter");
+      assert.equal(link.agent, "assertion");
+      assert.ok(link.description.includes(type.parameters.text), caseId);
+      assert.match(link.description, /1 reply/);
+      assert.equal(open.tool, "click");
+      assert.ok(open.tags.includes("ocr:true"));
+      assert.match(reply.step_id, /^step_assertChatReplied_assert_/);
+      assert.match(
+        reply.description,
+        /open Teams thread.*complete.*non-empty response/,
+      );
+      assert.deepEqual(link.depends_on, [send.step_id]);
+      assert.deepEqual(open.depends_on, [link.step_id]);
+      assert.deepEqual(reply.depends_on, [open.step_id]);
+      if (!caseId.includes("-azure-openai-")) {
+        assert.match(content.step_id, /^step_assertChatNotContains_/);
+        assert.deepEqual(content.depends_on, [reply.step_id]);
+      }
+    }
+  }
+});
+
 test("VCB-97: General Teams Agent OpenAI cases preserve local and remote chat contracts", async () => {
   const result = await compileFixture(
     "general-teams-agent.yml",
@@ -4985,10 +5052,10 @@ test("VCB-99: Playground reply checks use visible completion evidence", async ()
     false,
   );
   assert.equal(
-    localTeams.plan.steps.some(
-      (step) =>
-        step.description ===
-        "@assertion the current assistant turn is complete and contains a non-empty response.",
+    localTeams.plan.steps.some((step) =>
+      step.description.includes(
+        "the current assistant turn is complete and contains a non-empty response",
+      ),
     ),
     true,
   );
@@ -5441,6 +5508,52 @@ ${validBlock}`;
       "VCB_USER_ENVIRONMENT_INPUT_INVALID",
       label,
     );
+  }
+});
+
+test("VCB-237: TypeSpec OAuth writes and checks the escaped registration placeholder", async (t) => {
+  const result = await compileFixture("da-typespec-oauth.yml", (text) => text);
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  const project = await fs.mkdtemp(path.join(os.tmpdir(), "vscuse-tsp-"));
+  t.after(() => fs.rm(project, { recursive: true, force: true }));
+  const main = path.join(project, "src", "agent", "main.tsp");
+  await fs.mkdir(path.dirname(main), { recursive: true });
+  const reference = '@authReferenceId("\\${{OAUTH2_CONFIGURATION_ID}}")';
+  for (const { caseId, plan } of result.value) {
+    const command = plan.steps.find((step) =>
+      step.step_id.startsWith(
+        "step_configureTypeSpecGitHubOAuthAction_typeCommand_",
+      ),
+    );
+    const encoded = command.parameters.text.match(/b64decode\("([^"]+)"\)/)[1];
+    const run = require("node:child_process").spawnSync(
+      process.platform === "win32" ? "python" : "python3",
+      [
+        "-c",
+        `from unittest.mock import patch
+import sys
+with patch("urllib.request.urlopen") as source:
+    source.return_value.read.return_value = b'// github-agent0507\\nmodel oauth is OAuth2Auth<Params>;'
+    exec(sys.stdin.read())`,
+      ],
+      {
+        input: Buffer.from(encoded, "base64"),
+        encoding: "utf8",
+        env: { ...process.env, PROJECT_DIR: project },
+      },
+    );
+    assert.equal(run.status, 0, run.stderr);
+    const source = (await fs.readFile(main, "utf8")).replaceAll("\r\n", "\n");
+    const check = readFileAssertions(plan).find(
+      (entry) => entry.path === "src/agent/main.tsp" && entry.contains.length,
+    );
+    if (caseId === "da-typespec-oauth-with-reference-id") {
+      assert.ok(source.includes(`${reference}\nmodel oauth is OAuth2Auth<`));
+      assert.ok(check.contains.includes(reference));
+    } else {
+      assert.ok(!source.includes("@authReferenceId"));
+      assert.ok(check.notContains.includes("@authReferenceId"));
+    }
   }
 });
 
