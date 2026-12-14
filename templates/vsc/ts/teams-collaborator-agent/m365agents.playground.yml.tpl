@@ -68,4 +68,5 @@ deploy:
       envs:
         AOAI_ENDPOINT: ${{AZURE_OPENAI_ENDPOINT}}
         AOAI_API_KEY: ${{SECRET_AZURE_OPENAI_API_KEY}}
-        AOAI_MODEL: ${{AZURE_OPENAI_DEPLOYMENT_NAME}}{{/useFoundryProject}}
+        AOAI_MODEL: ${{AZURE_OPENAI_DEPLOYMENT_NAME}}
+{{/useFoundryProject}}

@@ -61,15 +61,17 @@ export function lifecycleDigest(
   };
   const rendered = entries
     .filter(([name]) => !name.endsWith("foundry-access.bicep"))
-    .map(([name, bytes]) => [
-      name.replace(/\.tpl$/, ""),
-      (name.endsWith(".tpl")
-        ? channel === "legacy"
-          ? renderTemplateFileData(name, bytes, variables).toString()
-          : renderMustache(bytes.toString("utf8"), variables)._unsafeUnwrap()
-        : bytes.toString("utf8")
-      ).replace(/\r\n/g, "\n"),
-    ])
+    .map(([name, bytes]) => {
+      const outputName = name.replace(/\.tpl$/, "");
+      const rendered = (
+        name.endsWith(".tpl")
+          ? channel === "legacy"
+            ? renderTemplateFileData(name, bytes, variables).toString()
+            : renderMustache(bytes.toString("utf8"), variables)._unsafeUnwrap()
+          : bytes.toString("utf8")
+      ).replace(/\r\n/g, "\n");
+      return [outputName, /\.ya?ml$/.test(outputName) ? rendered.replace(/\n?$/, "\n") : rendered];
+    })
     .sort(([left], [right]) => left.localeCompare(right, "en"));
   return createHash("sha256").update(JSON.stringify(rendered)).digest("hex");
 }

@@ -84,4 +84,5 @@ deploy:
         OPENAI_API_KEY: ${{SECRET_OPENAI_API_KEY}}
         {{/useOpenAI}}
         AZURE_SEARCH_KEY: ${{SECRET_AZURE_SEARCH_KEY}}
-        AZURE_SEARCH_ENDPOINT: ${{AZURE_SEARCH_ENDPOINT}}{{/useFoundryProject}}
+        AZURE_SEARCH_ENDPOINT: ${{AZURE_SEARCH_ENDPOINT}}
+{{/useFoundryProject}}

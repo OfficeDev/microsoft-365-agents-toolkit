@@ -1,5 +1,5 @@
 {
-  "provenance": "Immutable pre-feature HEAD lifecycle/env/infra output. Both provider paths, 36 source roots. LF normalization only; source is git HEAD, never modified working-tree content.",
+  "provenance": "Immutable pre-feature 4ad0d6ef7d28813c07e0fe5f0d12a7d67b7a506e lifecycle/env/infra output. Both provider paths, 36 source roots. Normalize CRLF to LF and YAML final newlines only; source is the git archive, never modified working-tree content.",
   "digests": {
     "legacy:basic-custom-engine-agent:ts:azure": "d8a3acda06cf94aac164d4f89e1ef91718ab67ae8745a3640011c8092e72f544",
     "legacy:basic-custom-engine-agent:ts:openai": "cc49db32ff9c63c5c1424f10c716e1e93bcdb466a391ed3ab4dcb376d64a8ca0",
@@ -53,10 +53,10 @@
     "legacy:custom-copilot-rag-azure-ai-search:js:openai": "6de8cee92cb452a11832da73345334225bbd88a21e47723cc2a1f63ee5f240f4",
     "v4:custom-copilot-rag-azure-ai-search:js:azure": "e1a29945997964f1b2d7a9d4274cfeadfc51be3730eaec2f53e262188f5b1628",
     "v4:custom-copilot-rag-azure-ai-search:js:openai": "08409415ae816147dfedf38c8756a0ec60f96548897600538c6d03d3adc3ce84",
-    "legacy:custom-copilot-rag-azure-ai-search:python:azure": "b055455189ccbac5fed3f9ab5ef613418eb66c354f5c194b75646547bae5bd07",
-    "legacy:custom-copilot-rag-azure-ai-search:python:openai": "cbd43c4592126932e982834b408932a099f6e910a779b3b637e64a134de0d5d5",
-    "v4:custom-copilot-rag-azure-ai-search:python:azure": "2c25816faaa885a04e51b57fa6af27f5e44f95b9b8368d7d6ef054acf5f6fe49",
-    "v4:custom-copilot-rag-azure-ai-search:python:openai": "99977d67d1b9045d3b930c1c768acdff5eb86a79d439437cedfc4bd5d20f4e49",
+    "legacy:custom-copilot-rag-azure-ai-search:python:azure": "d6d6cf49e57923138768cc117e79a11d4c54fe9bca06781180abf34ed6191d5a",
+    "legacy:custom-copilot-rag-azure-ai-search:python:openai": "e67b25af04c7d44ce31465766724aa1ce313e934a837350a647f24fe7e2a71e6",
+    "v4:custom-copilot-rag-azure-ai-search:python:azure": "b748ab51a4320ca065a2b4221f0aa7527d091862376b2be6748e1704d283190e",
+    "v4:custom-copilot-rag-azure-ai-search:python:openai": "f8b75c996e1b9b82ee74136512c5c9c8549f45833f861f01fef2c77948737993",
     "legacy:custom-copilot-rag-custom-api:ts:azure": "f2f66b7b8ffd76d44bbb6ee650860adc31ada5ce8dc297e0b013a571830a71fc",
     "legacy:custom-copilot-rag-custom-api:ts:openai": "feddffe2148cb09308842bccb09773bfd57a7889b243d73a998d9ff18ea44083",
     "v4:custom-copilot-rag-custom-api:ts:azure": "5fe498cf5b8b9f58b32bb32196f0dca59affde20add2f46e5d5cd255785721fd",
@@ -69,9 +69,9 @@
     "legacy:custom-copilot-rag-custom-api:python:openai": "140f10d816e5bb2d711decf2f89a63b8c39d155a426eceb7e3465435ca4c8bcb",
     "v4:custom-copilot-rag-custom-api:python:azure": "69d2729af7733221febc72a7ef42667177db0167b73a9debbe4e145462038c28",
     "v4:custom-copilot-rag-custom-api:python:openai": "14e60e0f3ea5879a187ad6f6c41d236516b181925a2460a009cc0dbfbf2fe35c",
-    "legacy:teams-collaborator-agent:ts:azure": "faec5e8341f596b12f863361ac28f50ddf4112962dd3706e85e5aab1f4965eeb",
-    "legacy:teams-collaborator-agent:ts:openai": "faec5e8341f596b12f863361ac28f50ddf4112962dd3706e85e5aab1f4965eeb",
-    "v4:teams-collaborator-agent:ts:azure": "e9a6103c20dbfa9b3bd184cfba2a2a531fb98d4b06b2d78bdcfb43039c88ab84",
-    "v4:teams-collaborator-agent:ts:openai": "e9a6103c20dbfa9b3bd184cfba2a2a531fb98d4b06b2d78bdcfb43039c88ab84"
+    "legacy:teams-collaborator-agent:ts:azure": "2a9509b4bc49de74d9c14d71173bf42545df2d1ae377120c1c336ec0533276b1",
+    "legacy:teams-collaborator-agent:ts:openai": "2a9509b4bc49de74d9c14d71173bf42545df2d1ae377120c1c336ec0533276b1",
+    "v4:teams-collaborator-agent:ts:azure": "2fb870a534042482e8b89327bba2fcdd07679c5fb3a732c35e16f5d38dfb289c",
+    "v4:teams-collaborator-agent:ts:openai": "2fb870a534042482e8b89327bba2fcdd07679c5fb3a732c35e16f5d38dfb289c"
   }
 }
