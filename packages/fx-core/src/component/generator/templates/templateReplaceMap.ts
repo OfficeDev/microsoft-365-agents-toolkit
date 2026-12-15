@@ -3,6 +3,7 @@
 import { Inputs } from "@microsoft/teamsfx-api";
 import os from "os";
 import { featureFlagManager, FeatureFlags } from "../../../common/featureFlags";
+import { isFoundryProjectCreation } from "../../../common/foundry";
 import { convertToAlphanumericOnly } from "../../../common/stringUtils";
 import { LocalCrypto } from "../../../core/crypto";
 import { QuestionNames } from "../../../question/constants";
@@ -18,6 +19,7 @@ export function getTemplateReplaceMap(inputs: Inputs): { [key: string]: string }
   // or omitted in non-interactive mode, so templates that depend on
   // {{#useAzureOpenAI}} blocks still emit a valid agent model.
   const llmService: string = inputs[QuestionNames.LLMService] ?? "llm-service-azure-openai";
+  const useFoundryProject = isFoundryProjectCreation(inputs);
   let openAIKey: string | undefined = inputs[QuestionNames.OpenAIKey];
   let azureOpenAIKey: string | undefined = inputs[QuestionNames.AzureOpenAIKey];
   let azureAISearchApiKey: string | undefined = inputs[QuestionNames.AzureAISearchApiKey];
@@ -60,8 +62,12 @@ export function getTemplateReplaceMap(inputs: Inputs): { [key: string]: string }
     PlaceProjectFileInSolutionDir: placeProjectFileInSolutionDir ? "true" : "",
     SafeProjectName: safeProjectName,
     SafeProjectNameLowerCase: safeProjectName.toLocaleLowerCase(),
-    useOpenAI: llmService === "llm-service-openai" ? "true" : "",
-    useAzureOpenAI: llmService === "llm-service-azure-openai" ? "true" : "",
+    useFoundryProject: useFoundryProject ? "true" : "",
+    foundryProjectEndpoint: inputs[QuestionNames.FoundryProjectEndpoint] ?? "",
+    foundryModelDeploymentName: inputs[QuestionNames.FoundryModelDeploymentName] ?? "",
+    foundryEmbeddingDeploymentName: inputs[QuestionNames.FoundryEmbeddingDeploymentName] ?? "",
+    useOpenAI: !useFoundryProject && llmService === "llm-service-openai" ? "true" : "",
+    useAzureOpenAI: !useFoundryProject && llmService === "llm-service-azure-openai" ? "true" : "",
     openAIKey: openAIKey ?? "",
     originalOpenAIKey: inputs[QuestionNames.OpenAIKey] ?? "",
     azureOpenAIKey: azureOpenAIKey ?? "",

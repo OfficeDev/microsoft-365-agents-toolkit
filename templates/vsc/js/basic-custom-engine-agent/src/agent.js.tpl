@@ -1,4 +1,4 @@
-const { ActivityTypes } = require("@microsoft/agents-activity");
+{{^useFoundryProject}}const { ActivityTypes } = require("@microsoft/agents-activity");
 const { AgentApplication, MemoryStorage } = require("@microsoft/agents-hosting");
 const { AzureOpenAI, OpenAI } = require("openai");
 const fs = require("fs");
@@ -99,4 +99,73 @@ agentApp.onActivity(ActivityTypes.Message, async (context) => {
 
 module.exports = {
   agentApp,
-};
+};{{/useFoundryProject}}{{#useFoundryProject}}"use strict";
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT license.
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.agentApp = void 0;
+const fs = require("fs");
+const path = require("path");
+function isSupportsFilesEnabled() {
+  const candidates = [
+    path.resolve(process.cwd(), "appPackage/manifest.json"),
+    path.resolve(__dirname, "../appPackage/manifest.json"),
+    path.resolve(__dirname, "../../appPackage/manifest.json"),
+  ];
+  for (const manifestPath of candidates) {
+    if (fs.existsSync(manifestPath)) {
+      try {
+        const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf-8"));
+        const bots = manifest.bots;
+        if (Array.isArray(bots)) {
+          return bots.some((bot) => bot.supportsFiles === true);
+        }
+      } catch {
+        // Ignore parse errors and try next candidate
+      }
+    }
+  }
+  return false;
+}
+const supportsFilesWarning = isSupportsFilesEnabled()
+  ? `⚠️ Notice: The "supportsFiles" option is currently enabled in the app manifest, ` +
+    `but file attachment handling is not a supported feature for Custom Engine Agents at this time. ` +
+    `Please refer to the known issues documentation for more details: ` +
+    `https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/known-issues#custom-engine-agents`
+  : "";
+let supportsFilesWarned = false;
+async function warnSupportsFiles(context) {
+  if (supportsFilesWarning && !supportsFilesWarned) {
+    supportsFilesWarned = true;
+    await context.sendActivity(supportsFilesWarning);
+  }
+}
+const agents_activity_1 = require("@microsoft/agents-activity");
+const agents_hosting_1 = require("@microsoft/agents-hosting");
+const config_1 = require("./config");
+const storage = new agents_hosting_1.MemoryStorage();
+exports.agentApp = new agents_hosting_1.AgentApplication({ storage });
+const history = new Map();
+exports.agentApp.onConversationUpdate("membersAdded", async (context) => {
+  await context.sendActivity("Hi there! I'm an agent to chat with you.");
+  await warnSupportsFiles(context);
+});
+exports.agentApp.onActivity(agents_activity_1.ActivityTypes.Message, async (context) => {
+  await warnSupportsFiles(context);
+  const key = `${context.activity.conversation?.id}/${context.activity.from?.id}`;
+  const input = [
+    ...(history.get(key) ?? []),
+    { role: "user", content: context.activity.text ?? "" },
+  ];
+  try {
+    const result = await (0, config_1.generateResponse)(
+      "You are an AI agent that can chat with users.",
+      input,
+    );
+    await context.sendActivity(result.text);
+    history.set(key, result.messages);
+  } catch {
+    await context.sendActivity((0, config_1.foundryError)());
+  }
+});
+{{/useFoundryProject}}

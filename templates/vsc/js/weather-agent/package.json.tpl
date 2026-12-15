@@ -1,4 +1,4 @@
-{
+{{^useFoundryProject}}{
     "name": "{{SafeProjectNameLowerCase}}",
     "version": "1.0.0",
     "msteams": {
@@ -39,3 +39,42 @@
         }
     }
 }
+{{/useFoundryProject}}{{#useFoundryProject}}{
+  "name": "{{SafeProjectNameLowerCase}}",
+  "version": "1.0.0",
+  "msteams": {
+    "teamsAppId": null
+  },
+  "description": "Weather Agent with Microsoft 365 Agents SDK and Microsoft Foundry",
+  "author": "Microsoft",
+  "license": "MIT",
+  "main": "./src/index.js",
+  "scripts": {
+    "dev:teamsfx": "env-cmd --silent -f .localConfigs npm run dev",
+    "dev:teamsfx:playground": "env-cmd --silent -f .localConfigs.playground npm run dev",
+    "dev:teamsfx:launch-playground": "env-cmd --silent -f env/.env.playground agentsplayground start",
+    "dev": "nodemon --inspect=9239 --signal SIGINT ./src/index.js",
+    "start": "node ./src/index.js",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "watch": "nodemon --exec \"npm run start\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com"
+  },
+  "dependencies": {
+    "@microsoft/agents-hosting-express": "^1.0.0",
+    "undici": "^6.21.0",
+    "@azure/ai-projects": "^2.11.0",
+    "@azure/identity": "^4.13.0",
+    "openai": "^7.28.0",
+    "@microsoft/agents-hosting": "^1.0.0",
+    "@microsoft/agents-activity": "^1.0.0"
+  },
+  "devDependencies": {
+    "env-cmd": "^10.1.0",
+    "nodemon": "^3.1.10",
+    "shx": "^0.4.0"
+  }
+}
+{{/useFoundryProject}}

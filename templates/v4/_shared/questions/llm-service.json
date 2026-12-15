@@ -20,6 +20,12 @@
           "label": "OpenAI",
           "detail": "Access LLMs developed by OpenAI",
           "keyPrefix": "core.createProjectQuestion.llmServiceOpenAIOption"
+        },
+        {
+          "id": "llm-service-foundry",
+          "label": "Microsoft Foundry (project + Microsoft Entra ID)",
+          "detail": "Use a New Foundry project endpoint with keyless Microsoft Entra authentication",
+          "keyPrefix": "driver.foundry.connection"
         }
       ]
     },
@@ -30,7 +36,9 @@
       "title": "OpenAI Key",
       "placeholder": "Input OpenAI service key now or set it later in the project",
       "keyPrefix": "core.createProjectQuestion.llmService.openAIKey",
-      "condition": { "equals": { "llmService": "llm-service-openai" } },
+      "condition": {
+        "expr": "llmService == 'llm-service-openai'"
+      },
       "optional": true
     },
     {
@@ -40,7 +48,9 @@
       "title": "Azure OpenAI Key",
       "placeholder": "Input Azure OpenAI service key now or set it later in the project",
       "keyPrefix": "core.createProjectQuestion.llmService.azureOpenAIKey",
-      "condition": { "equals": { "llmService": "llm-service-azure-openai" } },
+      "condition": {
+        "expr": "llmService == 'llm-service-azure-openai'"
+      },
       "optional": true
     },
     {
@@ -49,7 +59,9 @@
       "title": "Azure OpenAI Endpoint",
       "placeholder": "Input Azure OpenAI service endpoint now or set it later in the project",
       "keyPrefix": "core.createProjectQuestion.llmService.azureOpenAIEndpoint",
-      "condition": { "expr": "llmService == 'llm-service-azure-openai' && azureOpenAIKey != ''" },
+      "condition": {
+        "expr": "llmService == 'llm-service-azure-openai' && azureOpenAIKey != ''"
+      },
       "optional": true
     },
     {
@@ -62,6 +74,9 @@
         "expr": "llmService == 'llm-service-azure-openai' && azureOpenAIKey != '' && azureOpenAIEndpoint != ''"
       },
       "optional": true
+    },
+    {
+      "use": "foundry-project"
     }
   ]
 }

@@ -1,0 +1,33 @@
+{
+  "$schema": "../../schema/questions.schema.json",
+  "questions": [
+    {
+      "name": "foundryProjectEndpoint",
+      "type": "text",
+      "title": "Foundry project endpoint (New Foundry)",
+      "placeholder": "In New Foundry, select your project and copy its project endpoint. Switching views does not migrate a classic resource. You can configure this later.",
+      "keyPrefix": "driver.foundry.projectEndpoint",
+      "optional": true,
+      "validation": "foundry.projectEndpoint",
+      "condition": {
+        "equals": {
+          "llmService": "llm-service-foundry"
+        }
+      }
+    },
+    {
+      "name": "foundryModelDeploymentName",
+      "type": "text",
+      "title": "Model deployment name",
+      "placeholder": "Enter a value now or configure it before running the project",
+      "keyPrefix": "driver.foundry.modelDeployment",
+      "optional": true,
+      "validation": "foundry.deploymentName",
+      "condition": {
+        "equals": {
+          "llmService": "llm-service-foundry"
+        }
+      }
+    }
+  ]
+}

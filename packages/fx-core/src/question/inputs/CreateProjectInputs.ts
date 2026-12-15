@@ -42,7 +42,7 @@ export interface CreateProjectInputs extends Inputs {
   /** @description Programming Language */
   "programming-language"?: "javascript" | "typescript" | "csharp" | "python";
   /** @description Service for Large Language Model (LLM) */
-  "llm-service"?: "llm-service-azure-openai" | "llm-service-openai";
+  "llm-service"?: "llm-service-azure-openai" | "llm-service-openai" | "llm-service-foundry";
   /** @description Azure OpenAI Key */
   "azure-openai-key"?: string;
   /** @description Azure OpenAI Endpoint */

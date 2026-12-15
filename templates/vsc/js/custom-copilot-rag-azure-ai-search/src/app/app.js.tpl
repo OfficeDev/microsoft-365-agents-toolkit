@@ -1,4 +1,4 @@
-const { App } = require("@microsoft/teams.apps");
+{{^useFoundryProject}}const { App } = require("@microsoft/teams.apps");
 const { ChatPrompt } = require("@microsoft/teams.ai");
 const { LocalStorage } = require("@microsoft/teams.common");
 const { OpenAIChatModel } = require("@microsoft/teams.openai");
@@ -160,4 +160,85 @@ app.on('message', async ({ send, activity }) => {
   }
 });
 
-module.exports = app;
+module.exports = app;{{/useFoundryProject}}{{#useFoundryProject}}"use strict";
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT license.
+Object.defineProperty(exports, "__esModule", { value: true });
+const teams_apps_1 = require("@microsoft/teams.apps");
+const teams_common_1 = require("@microsoft/teams.common");
+const teams_api_1 = require("@microsoft/teams.api");
+const identity_1 = require("@azure/identity");
+const fs = require("fs");
+const path = require("path");
+const config_1 = require("../config");
+const azureAISearchDataSource_1 = require("./azureAISearchDataSource");
+const storage = new teams_common_1.LocalStorage();
+const instructions = fs.readFileSync(path.join(__dirname, "instructions.txt"), "utf8").trim();
+const dataSource = new azureAISearchDataSource_1.AzureAISearchDataSource({
+  indexName: "my-documents",
+  azureAISearchApiKey: config_1.default.azureSearchKey,
+  azureAISearchEndpoint: config_1.default.azureSearchEndpoint,
+});
+const credentialOptions =
+  config_1.default.MicrosoftAppType === "UserAssignedMsi"
+    ? {
+        clientId: process.env.CLIENT_ID || "",
+        token: async (scope, tenantId) => {
+          const token = await new identity_1.ManagedIdentityCredential({
+            clientId: process.env.CLIENT_ID,
+          }).getToken(Array.isArray(scope) ? scope : [scope], { tenantId });
+          return token.token;
+        },
+      }
+    : undefined;
+const app = new teams_apps_1.App({
+  ...credentialOptions,
+  storage,
+  skipAuth: !process.env.CLIENT_ID,
+});
+app.on("message", async ({ send, stream, activity }) => {
+  const key = `${activity.conversation.id}/${activity.from.id}`;
+  const input = [...(storage.get(key) ?? []), { role: "user", content: activity.text ?? "" }];
+  try {
+    const context = await dataSource.renderContext(activity.text ?? "");
+    const enhancedInstructions =
+      instructions + (context ? "\n\nAdditional Context\n" + context : "");
+    const result = await (0, config_1.generateResponse)(enhancedInstructions, input);
+    storage.set(key, result.messages);
+    let parsed;
+    try {
+      parsed = JSON.parse(result.text);
+    } catch {
+      await send(result.text);
+      return;
+    }
+    const citations = [];
+    let content = "";
+    if ((0, config_1.isRecord)(parsed) && Array.isArray(parsed.results)) {
+      for (const item of parsed.results) {
+        if (!(0, config_1.isRecord)(item) || typeof item.answer !== "string") {
+          continue;
+        }
+        if (typeof item.citationTitle === "string" && item.citationTitle) {
+          citations.push({
+            name: item.citationTitle,
+            abstract:
+              typeof item.citationContent === "string"
+                ? item.citationContent
+                : `Information from ${item.citationTitle}`,
+          });
+          content += `${item.answer}[${citations.length}]<br>`;
+        } else {
+          content += `${item.answer}<br>`;
+        }
+      }
+    }
+    const response = new teams_api_1.MessageActivity(content).addAiGenerated();
+    citations.forEach((citation, index) => response.addCitation(index + 1, citation));
+    await send(response);
+  } catch {
+    await send((0, config_1.foundryError)());
+  }
+});
+exports.default = app;
+{{/useFoundryProject}}

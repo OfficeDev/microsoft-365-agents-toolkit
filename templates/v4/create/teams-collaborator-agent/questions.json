@@ -2,13 +2,35 @@
   "$schema": "../../schema/questions.schema.json",
   "questions": [
     {
+      "name": "llmService",
+      "type": "singleSelect",
+      "title": "Service for Large Language Model (LLM)",
+      "keyPrefix": "core.createProjectQuestion.llmService",
+      "default": "llm-service-azure-openai",
+      "staticOptions": [
+        {
+          "id": "llm-service-azure-openai",
+          "label": "Azure OpenAI",
+          "keyPrefix": "core.createProjectQuestion.llmServiceAzureOpenAIOption"
+        },
+        {
+          "id": "llm-service-foundry",
+          "label": "Microsoft Foundry (project + Microsoft Entra ID)",
+          "keyPrefix": "driver.foundry.connection"
+        }
+      ]
+    },
+    {
       "name": "azureOpenAIKey",
       "type": "text",
       "password": true,
       "title": "Azure OpenAI Key",
       "placeholder": "Input Azure OpenAI service key now or set it later in the project",
       "keyPrefix": "core.createProjectQuestion.llmService.azureOpenAIKey",
-      "optional": true
+      "optional": true,
+      "condition": {
+        "expr": "llmService != 'llm-service-foundry'"
+      }
     },
     {
       "name": "azureOpenAIEndpoint",
@@ -16,7 +38,9 @@
       "title": "Azure OpenAI Endpoint",
       "placeholder": "Input Azure OpenAI service endpoint now or set it later in the project",
       "keyPrefix": "core.createProjectQuestion.llmService.azureOpenAIEndpoint",
-      "condition": { "expr": "azureOpenAIKey != ''" },
+      "condition": {
+        "expr": "llmService != 'llm-service-foundry' && (azureOpenAIKey != '')"
+      },
       "optional": true
     },
     {
@@ -25,8 +49,13 @@
       "title": "Azure OpenAI Deployment Name",
       "placeholder": "Input Azure OpenAI deployment name now or set it later in the project",
       "keyPrefix": "core.createProjectQuestion.llmService.azureOpenAIDeploymentName",
-      "condition": { "expr": "azureOpenAIKey != '' && azureOpenAIEndpoint != ''" },
+      "condition": {
+        "expr": "llmService != 'llm-service-foundry' && (azureOpenAIKey != '' && azureOpenAIEndpoint != '')"
+      },
       "optional": true
+    },
+    {
+      "use": "foundry-project"
     }
   ]
 }

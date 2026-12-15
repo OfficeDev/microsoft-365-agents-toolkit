@@ -425,6 +425,7 @@ describe("runCreateInputs (collect-create-inputs)", () => {
   it.each([LANGUAGE_DA, RAG_CUSTOM_API])(
     "API-02: rejects a newer engine requirement before prompts or provider fetch for $templateId",
     async (locator) => {
+      const newerEngineVersion = `${Number(CURRENT_V4_ENGINE_VERSION.split(".")[0]) + 1}.0.0`;
       const ui = new ScriptedUserInteraction({});
       const fetch = vi.fn(() => ({
         options: [
@@ -433,7 +434,12 @@ describe("runCreateInputs (collect-create-inputs)", () => {
         ],
       }));
       const result = await runCreateInputsWalk(
-        buildLanguageFloor(["typescript", "javascript"], undefined, locator.templateId, "6.14.0"),
+        buildLanguageFloor(
+          ["typescript", "javascript"],
+          undefined,
+          locator.templateId,
+          newerEngineVersion
+        ),
         locator,
         {},
         asUI(ui),
@@ -444,7 +450,7 @@ describe("runCreateInputs (collect-create-inputs)", () => {
       if (result.isErr()) {
         assert.instanceOf(result.error, UserError);
         assert.equal(result.error.name, "TemplatePackageEngineTooOld");
-        assert.include(result.error.message, "requires engine 6.14.0");
+        assert.include(result.error.message, `requires engine ${newerEngineVersion}`);
         assert.include(result.error.message, `this engine is ${CURRENT_V4_ENGINE_VERSION}`);
         assert.include(result.error.message, "upgrade the engine");
       }

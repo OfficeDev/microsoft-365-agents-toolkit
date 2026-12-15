@@ -5,10 +5,12 @@ import {
   ConditionFunc,
   Inputs,
   IQTreeNode,
+  OptionItem,
   StringArrayValidation,
   StringValidation,
 } from "@microsoft/teamsfx-api";
 import { featureFlagManager, FeatureFlags } from "../../common/featureFlags";
+import { supportsFoundryProjectConnection } from "../../common/foundry";
 import { getLocalizedString } from "../../common/localizeUtils";
 import {
   apiOperationQuestion,
@@ -22,8 +24,9 @@ import {
   selectOpenApiSpecQuestion,
 } from "../create";
 import { QuestionNames } from "../questionNames";
+import { foundryEnvironmentQuestion } from "../foundry";
 
-export function azureOpenAINode(
+function legacyAzureOpenAINode(
   condition?: StringValidation | StringArrayValidation | ConditionFunc
 ): IQTreeNode {
   return {
@@ -74,37 +77,75 @@ export function azureOpenAINode(
   };
 }
 
-export function llmServiceNode(
+function foundryProjectNode(): IQTreeNode {
+  return {
+    condition: { equals: "llm-service-foundry" },
+    data: { type: "group" },
+    children: [
+      { data: foundryEnvironmentQuestion("FOUNDRY_PROJECT_ENDPOINT") },
+      { data: foundryEnvironmentQuestion("FOUNDRY_MODEL_DEPLOYMENT_NAME") },
+      {
+        condition: (inputs: Inputs) =>
+          inputs[QuestionNames.TemplateName] === "custom-copilot-rag-azure-ai-search",
+        data: foundryEnvironmentQuestion("FOUNDRY_EMBEDDING_DEPLOYMENT_NAME"),
+      },
+    ],
+  };
+}
+
+export function azureOpenAINode(
   condition?: StringValidation | StringArrayValidation | ConditionFunc
 ): IQTreeNode {
   return {
-    condition: condition,
+    condition,
+    data: { type: "group" },
+    children: [
+      {
+        ...legacyAzureOpenAINode(),
+        condition: (inputs: Inputs) => !supportsFoundryProjectConnection(inputs),
+      },
+      {
+        ...modelConnectionNode(false),
+        condition: supportsFoundryProjectConnection,
+      },
+    ],
+  };
+}
+
+function modelConnectionNode(includeOpenAI: boolean): IQTreeNode {
+  const azure: OptionItem = {
+    id: "llm-service-azure-openai",
+    label: getLocalizedString("core.createProjectQuestion.llmServiceAzureOpenAIOption.label"),
+    detail: getLocalizedString("core.createProjectQuestion.llmServiceAzureOpenAIOption.detail"),
+  };
+  const openai: OptionItem = {
+    id: "llm-service-openai",
+    label: getLocalizedString("core.createProjectQuestion.llmServiceOpenAIOption.label"),
+    detail: getLocalizedString("core.createProjectQuestion.llmServiceOpenAIOption.detail"),
+  };
+  const foundry: OptionItem = {
+    id: "llm-service-foundry",
+    label: getLocalizedString("driver.foundry.connection.label"),
+    detail: getLocalizedString("driver.foundry.connection.detail"),
+  };
+  const legacyOptions = includeOpenAI ? [azure, openai] : [azure];
+  return {
     data: {
       type: "singleSelect",
       name: QuestionNames.LLMService,
       title: getLocalizedString("core.createProjectQuestion.llmService.title"),
       placeholder: getLocalizedString("core.createProjectQuestion.llmService.placeholder"),
-      staticOptions: [
-        {
-          id: "llm-service-azure-openai",
-          label: getLocalizedString("core.createProjectQuestion.llmServiceAzureOpenAIOption.label"),
-          detail: getLocalizedString(
-            "core.createProjectQuestion.llmServiceAzureOpenAIOption.detail"
-          ),
-        },
-        {
-          id: "llm-service-openai",
-          label: getLocalizedString("core.createProjectQuestion.llmServiceOpenAIOption.label"),
-          detail: getLocalizedString("core.createProjectQuestion.llmServiceOpenAIOption.detail"),
-        },
-      ],
+      staticOptions: [...legacyOptions, foundry],
+      dynamicOptions: (inputs: Inputs) =>
+        supportsFoundryProjectConnection(inputs) ? [...legacyOptions, foundry] : legacyOptions,
       skipSingleOption: true,
       default: "llm-service-azure-openai",
     },
     children: [
-      azureOpenAINode({ equals: "llm-service-azure-openai" }),
+      legacyAzureOpenAINode({ equals: "llm-service-azure-openai" }),
       {
-        condition: { equals: "llm-service-openai" },
+        condition: (inputs: Inputs) =>
+          includeOpenAI && inputs[QuestionNames.LLMService] === "llm-service-openai",
         data: {
           type: "text",
           password: true,
@@ -115,8 +156,15 @@ export function llmServiceNode(
           ),
         },
       },
+      foundryProjectNode(),
     ],
   };
+}
+
+export function llmServiceNode(
+  condition?: StringValidation | StringArrayValidation | ConditionFunc
+): IQTreeNode {
+  return { ...modelConnectionNode(true), condition };
 }
 
 export function apiSpecNode(condition: StringValidation | ConditionFunc): IQTreeNode {

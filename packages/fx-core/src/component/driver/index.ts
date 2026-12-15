@@ -24,6 +24,7 @@ import "./devChannel/installApp";
 import "./devTool/installDriver";
 import "./file/createOrUpdateEnvironmentFile";
 import "./file/createOrUpdateJsonFile";
+import "./foundry/prepare";
 import "./m365/acquire";
 import "./dcr/create";
 import "./dcr/update";

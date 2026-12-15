@@ -1,4 +1,4 @@
-# This file includes environment variables that will be committed to git by default.
+{{#useFoundryProject}}# This file includes environment variables that will be committed to git by default.
 
 # Built-in environment variables
 TEAMSFX_ENV=dev
@@ -21,3 +21,33 @@ TEAMS_APP_TENANT_ID=
 BOT_AZURE_APP_SERVICE_RESOURCE_ID=
 BOT_DOMAIN=
 AGENT_SCOPE=shared
+
+FOUNDRY_PROJECT_ENDPOINT={{{foundryProjectEndpoint}}}
+FOUNDRY_MODEL_DEPLOYMENT_NAME={{{foundryModelDeploymentName}}}
+FOUNDRY_EMBEDDING_DEPLOYMENT_NAME={{{foundryEmbeddingDeploymentName}}}
+FOUNDRY_PROJECT_RESOURCE_ID=
+FOUNDRY_RBAC_MODE=automatic
+{{/useFoundryProject}}{{^useFoundryProject}}# This file includes environment variables that will be committed to git by default.
+
+# Built-in environment variables
+TEAMSFX_ENV=dev
+APP_NAME_SUFFIX=dev
+
+# Updating AZURE_SUBSCRIPTION_ID or AZURE_RESOURCE_GROUP_NAME after provision may also require an update to RESOURCE_SUFFIX, because some services require a globally unique name across subscriptions/resource groups.
+AZURE_SUBSCRIPTION_ID=
+AZURE_RESOURCE_GROUP_NAME=
+RESOURCE_SUFFIX=
+
+# Generated during provision, you can also add your own variables.
+BOT_ID=
+{{#NewDeveloperPortalApis}}
+APP_ID=
+{{/NewDeveloperPortalApis}}
+{{^NewDeveloperPortalApis}}
+TEAMS_APP_ID=
+{{/NewDeveloperPortalApis}}
+TEAMS_APP_TENANT_ID=
+BOT_AZURE_APP_SERVICE_RESOURCE_ID=
+BOT_DOMAIN=
+AGENT_SCOPE=shared
+{{/useFoundryProject}}

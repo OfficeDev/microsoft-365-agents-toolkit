@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import Optional, List
 from azure.search.documents.models import VectorizedQuery
+{{^useFoundryProject}}
 {{#useAzureOpenAI}}
 from openai import AsyncAzureOpenAI
 {{/useAzureOpenAI}}
@@ -33,6 +34,14 @@ async def get_embedding_vector(text: str):
     if not result.data:
         raise Exception(f"Failed to generate embeddings for description: {text}")
     return result.data[0].embedding
+{{/useFoundryProject}}
+{{#useFoundryProject}}
+from config import get_foundry_embedding
+
+
+async def get_embedding_vector(text: str):
+    return await get_foundry_embedding(text)
+{{/useFoundryProject}}
 
 @dataclass
 class Doc:
@@ -98,4 +107,5 @@ class AzureAISearchDataSource():
         for result in searchResults:
             docs.append(f"Title: {result.get('docTitle', 'N/A')}\nDescription: {result.get('description', 'N/A')}")
         
-        return Result('\n\n'.join(docs))
+        return Result('\n\n'.join(docs)){{#useFoundryProject}}
+{{/useFoundryProject}}

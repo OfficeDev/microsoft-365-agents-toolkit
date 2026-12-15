@@ -1,0 +1,28 @@
+{
+  "registration": "prompt.with_function(\n      Function(\n            name=function_defs[\"get_company\"][\"name\"],\n            description=function_defs[\"get_company\"][\"description\"],\n            parameter_schema=function_defs[\"get_company\"][\"parameters\"],\n            handler=make_handler(get_company, ctx)\n      )\n    )",
+  "handler": "async def get_company(parameters):\n  path = getattr(parameters, \"path\", {})\n  body = getattr(parameters, \"body\", None)\n  query = getattr(parameters, \"query\", {}) or {}\n  resp = client.get_company(**path, json=body, _headers={}, _params=query, _cookies={})\n  if resp.status_code != 200:\n    return resp.reason\n  card_template_path = os.path.join(current_dir, 'adaptiveCards/get_company.json')\n  if not os.path.exists(card_template_path):\n    return resp.text\n  with open(card_template_path) as card_template_file:\n    adaptive_card_template = card_template_file.read()\n  rendered = AdaptiveCardRenderer(adaptive_card_template).render(resp.text)\n  return AdaptiveCard.model_validate(json.loads(rendered))\n",
+  "functions": {
+    "get_company": {
+      "name": "get_company",
+      "description": "Retrieve the company profile",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "object", "properties": {} },
+          "query": {
+            "type": "object",
+            "properties": { "id": { "type": "string" } },
+            "required": ["id"]
+          },
+          "body": { "type": "null" }
+        },
+        "required": ["query"]
+      }
+    }
+  },
+  "card": {
+    "type": "AdaptiveCard",
+    "version": "1.5",
+    "body": [{ "type": "TextBlock", "text": "${name}" }]
+  }
+}

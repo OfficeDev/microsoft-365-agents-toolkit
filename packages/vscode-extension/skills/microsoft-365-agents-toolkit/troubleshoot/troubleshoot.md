@@ -21,6 +21,13 @@ For non-TypeSpec Declarative Agent lifecycle failures, invoke the `wiqd` skill a
 
 ## Common Provisioning Issues
 
+For Foundry model 401/403 errors, missing project endpoints, classic/new Foundry
+confusion or approved legacy SDK migration, first read
+[Foundry migration and setup](../foundry-migration/migrate-to-foundry.md).
+Do not treat a model authorization failure as a channel/devtunnel failure.
+Local requests use the Azure CLI user; cloud requests use the managed identity.
+Do not assign roles or rewrite a legacy project without explicit approval.
+
 | Symptom | Cause | Fix |
 |---------|-------|-----|
 | YAML schema validation error during `atk provision` | Wrong field names in `m365agents.yml` or `m365agents.local.yml` | Check [field reference](../toolkit/manifest-and-yaml.md). Common: `outputJsonPath` → `outputFolder`, missing `description: ""` in `botFramework/create` |

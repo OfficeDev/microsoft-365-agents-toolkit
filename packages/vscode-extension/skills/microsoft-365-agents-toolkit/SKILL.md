@@ -1,6 +1,6 @@
 ---
 name: microsoft-365-agents-toolkit
-description: "Builds, tests, and deploys Microsoft 365 apps and agents for Teams and Copilot. Delegates all Declarative Agent workflows to the WIQD plugin except TypeSpec DA projects, which use ATK. Uses ATK for Custom Engine Agents, Teams bots, tabs, message extensions, Agents Playground, and Teams runtime testing. USE FOR: Declarative Agents, Custom Engine Agents, Teams apps, local testing, deployment, troubleshooting, and Slack-to-Teams migration. DO NOT USE FOR: general web development or non-Microsoft-365 projects."
+description: "Builds, tests, and deploys Microsoft 365 apps and agents for Teams and Copilot. Delegates all Declarative Agent workflows to WIQD except TypeSpec DA projects. Uses ATK for code-based agents, Teams apps, and Agents Playground. USE FOR: Custom Engine Agents, Teams apps, local testing, deployment, troubleshooting, Slack-to-Teams migration, and consent-based migration of legacy JS/TS/Python model connections to Foundry project SDK and Entra/RBAC authentication. DO NOT USE FOR: general web development or non-Microsoft-365 projects."
 ---
 
 # Microsoft 365 Agents Toolkit Skill
@@ -20,6 +20,23 @@ Once a DA is routed to WIQD, confirm that the `wiqd` skill is available in the c
 When the skill is available, invoke it and let that plugin own the complete workflow, including coordination with Azure and Entra skills for new backends, discovery, prerequisites, authentication, EULA handling, command selection, file-based fallback, validation, and error recovery. Do not run `wiqd` commands directly or duplicate WIQD operational guidance in this skill.
 
 Answer read-only DA schema, manifest, capability, example, and project-structure questions from local references without invoking the WIQD plugin.
+
+## Existing Code-Based Agent Model Connections
+
+After applying DA routing, inspect the actual language, imports, dependencies,
+model client, environment references and lifecycle files of an existing
+JS/TS/Python agent. Do not infer the connection from the channel SDK name alone.
+`@microsoft/teams.ai` / `@microsoft/teams.openai` and their Python model wrappers
+are legacy AI abstractions; Teams SDK and M365 Agents SDK themselves are not
+replaced by the Foundry project SDK.
+
+For a non-project OpenAI/Azure OpenAI connection, offer an **optional** migration
+to Foundry project SDK + Microsoft Entra ID. Read
+[Migrate to Foundry](foundry-migration/migrate-to-foundry.md) before migration work.
+Do not silently migrate, block an unrelated task, or claim every direct OpenAI
+SDK connection is deprecated. If the user declines, continue the original
+workflow with its existing connection. Already project-backed applications do
+not need a redundant migration. C#/Visual Studio migration is outside this flow.
 
 ## AI Behavior Guidelines
 
@@ -82,6 +99,7 @@ npm i -g @microsoft/m365agentstoolkit-cli@beta
 | **provision-deploy** | Provision Azure resources, deploy to cloud, `atk provision`, `atk deploy`        | [provision-deploy/provision-deploy.md](provision-deploy/provision-deploy.md) |
 | **troubleshoot**     | Fix errors, 401, port conflicts, YAML errors, stale bots                         | [troubleshoot/troubleshoot.md](troubleshoot/troubleshoot.md)                 |
 | **slack-to-teams**   | Migrate Slack bot to Teams, cross-platform bridging, Block Kit to Adaptive Cards | [slack-to-teams/SKILL.md](slack-to-teams/SKILL.md)                           |
+| **foundry-migration** | Inspect or migrate an existing JS/TS/Python agent model connection; explain RBAC or classic/new Foundry prerequisites | [foundry-migration/migrate-to-foundry.md](foundry-migration/migrate-to-foundry.md) |
 
 > **MANDATORY:** Before executing any workflow, read the corresponding sub-skill document.
 
@@ -106,6 +124,7 @@ Match user intent to the smallest valid workflow.
 | Deploy to Azure                                                                                | provision-deploy                                                    |
 | Fix broken bot                                                                                 | troubleshoot → re-test                                              |
 | Migrate Slack bot to Teams                                                                     | slack-to-teams                                                      |
+| Inspect or migrate an existing code-based agent to a Foundry project connection | foundry-migration; ask approval before edits or IAM writes → applicable local test |
 
 > **MANDATORY:** Before executing any slack-to-teams workflow, read [slack-to-teams/SKILL.md](slack-to-teams/SKILL.md) first. The sub-skill contains a routed expert system with 100+ micro-expert files for cross-platform bot development.
 
@@ -119,10 +138,18 @@ Check the Declarative Agent markers above first. If none match and `m365agents*.
 
 ### Step 2: Resolve Common Configuration
 
-Resolve variables referenced in `m365agents*.yml`. Common variables:
+Resolve only variables referenced by the project's selected connection in
+`m365agents*.yml`; never ask a Foundry project application for model API keys.
+Legacy Azure OpenAI commonly references:
 AZURE_OPENAI_API_KEY
 AZURE_OPENAI_ENDPOINT
 AZURE_OPENAI_DEPLOYMENT_NAME
+
+Foundry project connections reference `FOUNDRY_PROJECT_ENDPOINT` and
+`FOUNDRY_MODEL_DEPLOYMENT_NAME`, plus `FOUNDRY_EMBEDDING_DEPLOYMENT_NAME` for
+Azure AI Search. Local requests use the Azure CLI user; deployed requests use
+the configured managed identity. See the migration workflow for role/scope
+setup, administrator handoff and finding a compatible New Foundry project URL.
 
 ### Step 3: Collect Missing Values
 

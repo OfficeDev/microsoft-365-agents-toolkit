@@ -1,4 +1,4 @@
-const { ManagedIdentityCredential } = require("@azure/identity");
+{{^useFoundryProject}}const { ManagedIdentityCredential } = require("@azure/identity");
 const { App } = require("@microsoft/teams.apps");
 const { ChatPrompt } = require("@microsoft/teams.ai");
 const { LocalStorage } = require("@microsoft/teams.common");
@@ -103,4 +103,57 @@ app.on('message.submit.feedback', async ({ activity }) => {
   console.log("Your feedback is " + JSON.stringify(activity.value));
 });
 
-module.exports = app;
+module.exports = app;{{/useFoundryProject}}{{#useFoundryProject}}"use strict";
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT license.
+Object.defineProperty(exports, "__esModule", { value: true });
+const teams_apps_1 = require("@microsoft/teams.apps");
+const teams_common_1 = require("@microsoft/teams.common");
+const teams_api_1 = require("@microsoft/teams.api");
+const identity_1 = require("@azure/identity");
+const fs = require("fs");
+const path = require("path");
+const config_1 = require("../config");
+const storage = new teams_common_1.LocalStorage();
+const instructions = fs.readFileSync(path.join(__dirname, "instructions.txt"), "utf8").trim();
+const credentialOptions =
+  config_1.default.MicrosoftAppType === "UserAssignedMsi"
+    ? {
+        clientId: process.env.CLIENT_ID || "",
+        token: async (scope, tenantId) => {
+          const token = await new identity_1.ManagedIdentityCredential({
+            clientId: process.env.CLIENT_ID,
+          }).getToken(Array.isArray(scope) ? scope : [scope], { tenantId });
+          return token.token;
+        },
+      }
+    : undefined;
+const app = new teams_apps_1.App({
+  ...credentialOptions,
+  storage,
+  skipAuth: !process.env.CLIENT_ID,
+});
+app.on("message", async ({ send, stream, activity }) => {
+  const key = `${activity.conversation.id}/${activity.from.id}`;
+  const input = [...(storage.get(key) ?? []), { role: "user", content: activity.text ?? "" }];
+  try {
+    if (activity.conversation.isGroup) {
+      const result = await (0, config_1.generateResponse)(instructions, input);
+      await send(new teams_api_1.MessageActivity(result.text).addAiGenerated().addFeedback());
+      storage.set(key, result.messages);
+    } else {
+      const messages = await (0, config_1.streamResponse)(instructions, input, (delta) => {
+        stream.emit(delta);
+      });
+      stream.emit(new teams_api_1.MessageActivity().addAiGenerated().addFeedback());
+      storage.set(key, messages);
+    }
+  } catch {
+    await send((0, config_1.foundryError)());
+  }
+});
+app.on("message.submit.feedback", async () => {
+  console.info("Feedback received.");
+});
+exports.default = app;
+{{/useFoundryProject}}

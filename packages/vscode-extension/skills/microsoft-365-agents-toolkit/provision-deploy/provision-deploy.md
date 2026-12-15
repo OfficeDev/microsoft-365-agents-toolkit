@@ -74,6 +74,13 @@ Both commands can take several minutes — wait for completion (timeout 120000ms
 
 ## Azure OpenAI Configuration
 
+For a Foundry project connection, use the project's persisted Foundry lifecycle
+and [identity/RBAC setup](../foundry-migration/migrate-to-foundry.md#3-prepare-identities-and-rbac).
+Do not copy local developer credentials or request model keys. Explain automatic
+assignment privileges before provisioning; support an administrator-managed
+handoff when the deployer cannot assign roles. Detecting an older connection is
+an opportunity to offer migration, not authorization to change it.
+
 For custom engine agents using Azure OpenAI, add env vars to the YAML and set their values — see [../toolkit/manifest-and-yaml.md](../toolkit/manifest-and-yaml.md) for details.
 
 ## References

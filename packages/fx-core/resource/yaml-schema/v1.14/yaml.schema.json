@@ -46,6 +46,66 @@
   },
   "required": ["version"],
   "definitions": {
+    "foundryPrepare": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uses",
+        "with"
+      ],
+      "properties": {
+        "uses": {
+          "const": "foundry/prepare"
+        },
+        "name": {
+          "type": "string"
+        },
+        "env": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "with": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "target",
+            "projectEndpoint",
+            "modelDeploymentName"
+          ],
+          "properties": {
+            "target": {
+              "enum": [
+                "local",
+                "cloud"
+              ]
+            },
+            "projectEndpoint": {
+              "type": "string"
+            },
+            "modelDeploymentName": {
+              "type": "string"
+            },
+            "embeddingDeploymentName": {
+              "type": "string"
+            },
+            "projectResourceId": {
+              "type": "string"
+            },
+            "rbacMode": {
+              "type": "string"
+            }
+          }
+        },
+        "writeToEnvironmentFile": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "lifeCycleArray": {
       "type": "array",
       "items": {
@@ -53,6 +113,7 @@
           { "$ref": "#/definitions/aadAppCreate" },
           { "$ref": "#/definitions/aadAppUpdate" },
           { "$ref": "#/definitions/armDeploy" },
+          { "$ref": "#/definitions/foundryPrepare" },
           { "$ref": "#/definitions/azureStorageEnableStaticWebsite" },
           { "$ref": "#/definitions/cliRunNpmCommand" },
           { "$ref": "#/definitions/cliRunDotnetCommand" },
@@ -1188,6 +1249,10 @@
           "description": "parameters for this action",
           "required": ["envs", "target"],
           "properties": {
+            "foundryProject": {
+              "type": "boolean",
+              "description": "Use the persisted modern Foundry project configuration prompts and validation."
+            },
             "envs": {
               "type": "object",
               "description": "the environment variable(s) to be generated",

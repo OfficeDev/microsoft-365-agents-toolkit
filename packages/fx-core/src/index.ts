@@ -190,6 +190,7 @@ export * from "./error/index";
 export * from "./question/constants";
 export * from "./question/inputs";
 export * from "./question/options";
+export { getFoundryProjectCreateOptions } from "./question/foundry";
 export { VSCapabilityOptions } from "./question/scaffold/vs/createRootNode";
 export {
   BotCapabilityOptions,

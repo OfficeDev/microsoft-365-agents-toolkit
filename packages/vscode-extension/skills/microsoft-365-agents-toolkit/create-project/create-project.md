@@ -24,7 +24,8 @@ Scaffold a new Microsoft 365 agent or Teams app from an ATK template.
 |------------|------------|
 | Agent with custom LLM (Azure OpenAI, etc.) | `basic-custom-engine-agent` |
 | Weather forecast agent | `weather-agent` |
-| Agent using Azure AI Foundry | `foundry-agent-to-m365` |
+| Agent calling a model through a Foundry project | Choose a supported AI template and `--llm-service llm-service-foundry` |
+| Connect to an existing Foundry-managed agent | `foundry-agent-to-m365` |
 | Teams chatbot with AI | `teams-agent` |
 | Teams bot with RAG/knowledge base | `teams-agent-rag-customize` |
 | Teams Agent with Azure AI Search | `teams-agent-rag-azure-ai-search` |
@@ -42,6 +43,26 @@ Scaffold a new Microsoft 365 agent or Teams app from an ATK template.
 See [../toolkit/templates.md](../toolkit/templates.md) for the complete template catalog with language support and descriptions.
 
 ## Creating Projects
+
+### Model connection choice
+
+Supported JS/TS/Python AI templates offer Azure OpenAI, OpenAI and
+**Microsoft Foundry (project + Microsoft Entra ID)**. Azure OpenAI remains the
+existing default; no feature flag is required. The TypeScript Collaborator
+offers Azure OpenAI/Foundry only. C#/Visual Studio choices remain unchanged.
+
+For Foundry, use `--llm-service llm-service-foundry` together with
+`--foundry-project-endpoint` and `--foundry-model-deployment-name` when known;
+Azure AI Search also uses `--foundry-embedding-deployment-name`. Ask for a real
+compatible project endpoint or let the user explicitly configure it later.
+Do not ask for model API keys on this path. Existing provider flags and
+credentials remain valid when the user chooses OpenAI/Azure OpenAI.
+
+For endpoint setup, New Foundry versus classic resources, Entra/RBAC, and
+existing project migration, read
+[Foundry migration and setup](../foundry-migration/migrate-to-foundry.md).
+Do not select `foundry-agent-to-m365` merely because the model was deployed
+through Foundry; that capability connects to an existing managed agent.
 
 For every Declarative Agent except TypeSpec, invoke the `wiqd` skill. Pass control to the plugin with the user's full creation intent and relevant project paths; do not run WIQD CLI commands directly or duplicate the plugin's workflow. This includes requests for a new Azure-hosted API backend or Copilot Connector backend. The WIQD plugin coordinates the appropriate Azure and Entra skills for new backend resources. See [declarative-agent-lifecycle.md](../toolkit/declarative-agent-lifecycle.md) for the routing boundary.
 

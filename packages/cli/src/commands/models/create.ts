@@ -14,6 +14,7 @@ import {
   CreateProjectOptions,
   featureFlagManager,
   FeatureFlags,
+  getFoundryProjectCreateOptions,
   isTdpTemplate,
 } from "@microsoft/teamsfx-core";
 import chalk from "chalk";
@@ -29,6 +30,8 @@ import { createSampleCommand } from "./createSample";
 import * as listTemplates from "./listTemplates";
 
 const CREATE_INPUT_ALIASES: ReadonlyArray<readonly [string, string]> = [
+  ["llm-service", "llmService"],
+  ["openai-key", "openAIKey"],
   ["programming-language", "language"],
   ["api-auth", "apiAuth"],
   ["openapi-spec-location", "apiSpecLocation"],
@@ -42,6 +45,9 @@ const CREATE_INPUT_ALIASES: ReadonlyArray<readonly [string, string]> = [
   ["azure-openai-deployment-name", "azureOpenAIDeploymentName"],
   ["office-addin-hosts", "officeAddinHosts"],
   ["office-addin-naa-host", "officeAddinNaaHost"],
+  ["foundry-project-endpoint", "foundryProjectEndpoint"],
+  ["foundry-model-deployment-name", "foundryModelDeploymentName"],
+  ["foundry-embedding-deployment-name", "foundryEmbeddingDeploymentName"],
 ];
 
 const DECLARATIVE_AGENT_CAPABILITY = "declarative-agent";
@@ -158,7 +164,13 @@ function legacyCreateOptions(): CLICommandOption[] {
 }
 
 function createOptions(): CLICommandOption[] {
-  return legacyCreateOptions();
+  const options = legacyCreateOptions();
+  if (featureFlagManager.getBooleanValue(FeatureFlags.CLIDotNet)) return options;
+  const provider = options.find((option) => option.name === "llm-service");
+  if (provider?.type === "string") {
+    provider.choices = [...(provider.choices ?? []), "llm-service-foundry"];
+  }
+  return [...options, ...getFoundryProjectCreateOptions()];
 }
 
 function copyInputAlias(inputs: CreateProjectInputs, from: string, to: string): void {

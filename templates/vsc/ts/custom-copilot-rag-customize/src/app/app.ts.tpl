@@ -1,4 +1,4 @@
-import { App } from "@microsoft/teams.apps";
+{{^useFoundryProject}}import { App } from "@microsoft/teams.apps";
 import { ChatPrompt } from "@microsoft/teams.ai";
 import { LocalStorage } from "@microsoft/teams.common";
 import { OpenAIChatModel } from "@microsoft/teams.openai";
@@ -148,4 +148,92 @@ app.on('message', async ({ send, activity }) => {
   }
 });
 
+export default app;{{/useFoundryProject}}{{#useFoundryProject}}// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT license.
+
+import { App } from "@microsoft/teams.apps";
+import { LocalStorage } from "@microsoft/teams.common";
+import { MessageActivity } from "@microsoft/teams.api";
+import { ManagedIdentityCredential } from "@azure/identity";
+import * as fs from "fs";
+import * as path from "path";
+import config, {
+  foundryError,
+  generateResponse,
+  streamResponse,
+  isRecord,
+  ResponseInputItem,
+} from "../config";
+import { MyDataSource } from "./myDataSource";
+
+const storage = new LocalStorage<ResponseInputItem[]>();
+const instructions = fs.readFileSync(path.join(__dirname, "instructions.txt"), "utf8").trim();
+const dataSource = new MyDataSource("company-knowledge");
+dataSource.init();
+const credentialOptions =
+  config.MicrosoftAppType === "UserAssignedMsi"
+    ? {
+        clientId: process.env.CLIENT_ID || "",
+        token: async (scope: string | string[], tenantId?: string) => {
+          const token = await new ManagedIdentityCredential({
+            clientId: process.env.CLIENT_ID,
+          }).getToken(Array.isArray(scope) ? scope : [scope], { tenantId });
+          return token.token;
+        },
+      }
+    : undefined;
+const app = new App({ ...credentialOptions, storage, skipAuth: !process.env.CLIENT_ID });
+
+app.on("message", async ({ send, stream, activity }) => {
+  const key = `${activity.conversation.id}/${activity.from.id}`;
+  const input: ResponseInputItem[] = [
+    ...(storage.get(key) ?? []),
+    { role: "user", content: activity.text ?? "" },
+  ];
+  try {
+    const context = dataSource.renderContext(activity.text ?? "");
+    const enhancedInstructions =
+      instructions +
+      (context.content
+        ? `\n\nAdditional Context (Sources: ${context.sources.join(", ")}):\n${context.content}`
+        : "");
+    const result = await generateResponse(enhancedInstructions, input);
+    storage.set(key, result.messages);
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(result.text);
+    } catch {
+      await send(result.text);
+      return;
+    }
+    const citations: Array<{ name: string; abstract: string }> = [];
+    let content = "";
+    if (isRecord(parsed) && Array.isArray(parsed.results)) {
+      for (const item of parsed.results) {
+        if (!isRecord(item) || typeof item.answer !== "string") {
+          continue;
+        }
+        if (typeof item.citationTitle === "string" && item.citationTitle) {
+          citations.push({
+            name: item.citationTitle,
+            abstract:
+              typeof item.citationContent === "string"
+                ? item.citationContent
+                : `Information from ${item.citationTitle}`,
+          });
+          content += `${item.answer}[${citations.length}]<br>`;
+        } else {
+          content += `${item.answer}<br>`;
+        }
+      }
+    }
+    const response = new MessageActivity(content).addAiGenerated();
+    citations.forEach((citation, index) => response.addCitation(index + 1, citation));
+    await send(response);
+  } catch {
+    await send(foundryError());
+  }
+});
+
 export default app;
+{{/useFoundryProject}}
