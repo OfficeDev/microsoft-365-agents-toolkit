@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 147,
+    "total_steps": 142,
     "name": "rag-azure-ai-search-py-azure-openai-playground",
     "description": {
       "owner": "",
@@ -96,12 +96,7 @@
       "step_pythonDependencies_selectAll_c854579b4_3_4",
       "step_pythonDependencies_restoreFocus_c854579b4_3_4",
       "step_pythonDependencies_confirm_c854579b4_3_4",
-      "step_executeCommand_open_c854579b4_3_5",
-      "step_executeCommand_assertPalette_c854579b4_3_5",
-      "step_executeCommand_filter_c854579b4_3_5",
-      "step_executeCommand_assertCommand_c854579b4_3_5",
-      "step_executeCommand_execute_c854579b4_3_5",
-      "step_assertNotificationContains_assert_c854579b4_3_6",
+      "step_verifyPythonRequirements_c854579b4_3_5",
       "step_setUserEnvironmentVariable_openTerminal_c854579b4_4_1",
       "step_setUserEnvironmentVariable_assertTerminal_c854579b4_4_1",
       "step_setUserEnvironmentVariable_typeCommand_c854579b4_4_1",
@@ -1409,14 +1404,27 @@
     },
     {
       "step_id": "step_checkWorkspaceFiles_verify_c854579b4_2_1",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6Im0zNjVhZ2VudHMueW1sIiwiZXhpc3RzIjp0cnVlLCJjb250YWlucyI6WyJ2ZXJzaW9uOiB2MS4xMSIsInByb3Zpc2lvbjoiLCJkZXBsb3k6IiwidGVhbXNBcHAvZXh0ZW5kVG9NMzY1Il0sIm5vdENvbnRhaW5zIjpbXX1d\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
+        "path": "components/checks/verify-workspace-files.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "--path",
+          "m365agents.yml",
+          "--exists",
+          "--contains",
+          "provision:",
+          "--contains",
+          "deploy:",
+          "--wait-seconds",
+          "120"
+        ],
+        "show_script": true
       },
-      "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; verify its project-relative file assertions, project files are not VS Code .code-workspace files, do not use /workspace, and do not log file contents.",
+      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1432,14 +1440,23 @@
     },
     {
       "step_id": "step_checkWorkspaceFiles_verify_c854579b4_2_2",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6InNyYy9henVyZV9haV9zZWFyY2hfZGF0YV9zb3VyY2UucHkiLCJleGlzdHMiOnRydWUsImNvbnRhaW5zIjpbXSwibm90Q29udGFpbnMiOltdfV0=\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
+        "path": "components/checks/verify-workspace-files.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "--path",
+          "src/azure_ai_search_data_source.py",
+          "--exists",
+          "--wait-seconds",
+          "120"
+        ],
+        "show_script": true
       },
-      "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; verify its project-relative file assertions, project files are not VS Code .code-workspace files, do not use /workspace, and do not log file contents.",
+      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1455,14 +1472,23 @@
     },
     {
       "step_id": "step_checkWorkspaceFiles_verify_c854579b4_2_3",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6InNyYy9pbmRleGVycy9zZXR1cC5weSIsImV4aXN0cyI6dHJ1ZSwiY29udGFpbnMiOltdLCJub3RDb250YWlucyI6W119XQ==\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
+        "path": "components/checks/verify-workspace-files.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "--path",
+          "src/indexers/setup.py",
+          "--exists",
+          "--wait-seconds",
+          "120"
+        ],
+        "show_script": true
       },
-      "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; verify its project-relative file assertions, project files are not VS Code .code-workspace files, do not use /workspace, and do not log file contents.",
+      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1478,14 +1504,33 @@
     },
     {
       "step_id": "step_checkWorkspaceFiles_verify_c854579b4_2_4",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6InNyYy9jb25maWcucHkiLCJleGlzdHMiOnRydWUsImNvbnRhaW5zIjpbIkFaVVJFX09QRU5BSV9BUElfS0VZIiwiQVpVUkVfT1BFTkFJX0VNQkVERElOR19ERVBMT1lNRU5UIiwiQVpVUkVfU0VBUkNIX0tFWSIsIkFaVVJFX1NFQVJDSF9FTkRQT0lOVCJdLCJub3RDb250YWlucyI6WyJPUEVOQUlfTU9ERUxfTkFNRSJdfV0=\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
+        "path": "components/checks/verify-workspace-files.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "--path",
+          "src/config.py",
+          "--exists",
+          "--contains",
+          "AZURE_OPENAI_API_KEY",
+          "--contains",
+          "AZURE_OPENAI_EMBEDDING_DEPLOYMENT",
+          "--contains",
+          "AZURE_SEARCH_KEY",
+          "--contains",
+          "AZURE_SEARCH_ENDPOINT",
+          "--not-contains",
+          "OPENAI_MODEL_NAME",
+          "--wait-seconds",
+          "120"
+        ],
+        "show_script": true
       },
-      "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; verify its project-relative file assertions, project files are not VS Code .code-workspace files, do not use /workspace, and do not log file contents.",
+      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1501,14 +1546,27 @@
     },
     {
       "step_id": "step_checkWorkspaceFiles_verify_c854579b4_2_5",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6InNyYy9yZXF1aXJlbWVudHMudHh0IiwiZXhpc3RzIjp0cnVlLCJjb250YWlucyI6WyJhenVyZS1zZWFyY2gtZG9jdW1lbnRzIiwibWljcm9zb2Z0LXRlYW1zLWFwcHMiXSwibm90Q29udGFpbnMiOltdfV0=\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
+        "path": "components/checks/verify-workspace-files.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "--path",
+          "src/requirements.txt",
+          "--exists",
+          "--contains",
+          "azure-search-documents",
+          "--contains",
+          "microsoft-teams-apps",
+          "--wait-seconds",
+          "120"
+        ],
+        "show_script": true
       },
-      "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; verify its project-relative file assertions, project files are not VS Code .code-workspace files, do not use /workspace, and do not log file contents.",
+      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1524,14 +1582,23 @@
     },
     {
       "step_id": "step_checkWorkspaceFiles_verify_c854579b4_2_6",
-      "agent": "code",
-      "tool": "",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "sample": "=== Generated Script ===\nLanguage: bash\n\n```bash\nset -euo pipefail\nPROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" ASSERTIONS_B64=\"W3sicGF0aCI6InBhY2thZ2UuanNvbiIsImV4aXN0cyI6ZmFsc2UsImNvbnRhaW5zIjpbXSwibm90Q29udGFpbnMiOltdfV0=\" python3 - <<'PY'\nimport base64\nimport json\nimport os\nfrom pathlib import Path\n\nproject = Path(os.environ[\"PROJECT_DIR\"]).resolve()\nassertions = json.loads(base64.b64decode(os.environ[\"ASSERTIONS_B64\"]).decode(\"utf-8\"))\nfor assertion in assertions:\n    target = (project / assertion[\"path\"]).resolve()\n    try:\n        target.relative_to(project)\n    except ValueError as error:\n        raise AssertionError(\"File assertion escaped the project directory\") from error\n    exists = target.is_file()\n    if exists != assertion[\"exists\"]:\n        raise AssertionError(f\"Unexpected file existence for {assertion['path']}\")\n    if not exists:\n        continue\n    content = target.read_text(encoding=\"utf-8\")\n    for expected in assertion.get(\"contains\", []):\n        expected = expected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if expected not in content:\n            raise AssertionError(f\"Expected content is absent from {assertion['path']}\")\n    for unexpected in assertion.get(\"notContains\", []):\n        unexpected = unexpected.replace(\"__VSCUSE_APP_NAME__\", project.name)\n        if unexpected in content:\n            raise AssertionError(f\"Unexpected content is present in {assertion['path']}\")\nPY\n```"
+        "path": "components/checks/verify-workspace-files.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "--path",
+          "package.json",
+          "--absent",
+          "--wait-seconds",
+          "120"
+        ],
+        "show_script": true
       },
-      "description": "@code execute the supplied generated bash script exactly as authored and read its exact PROJECT_DIR under /home/vscode/AgentsToolkitProjects/ from that script; verify its project-relative file assertions, project files are not VS Code .code-workspace files, do not use /workspace, and do not log file contents.",
+      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1914,15 +1981,22 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_open_c854579b4_3_5",
-      "agent": "interaction",
-      "tool": "key_press",
+      "step_id": "step_verifyPythonRequirements_c854579b4_3_5",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "key": "f1"
+        "path": "components/checks/verify-python-requirements.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "src/requirements.txt",
+          "--wait-seconds",
+          "300"
+        ],
+        "show_script": true
       },
-      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
+      "description": "Verify the project's Python virtual environment satisfies src/requirements.txt and has no broken dependencies, without installing packages.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 330,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
@@ -1931,115 +2005,9 @@
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:command-palette",
-        "action:execute-command"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_assertPalette_c854579b4_3_5",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_open_c854579b4_3_5"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_filter_c854579b4_3_5",
-      "agent": "interaction",
-      "tool": "type_text",
-      "parameters": {
-        "text": "Notifications: Show Notifications"
-      },
-      "description": "Type the resolved command title into the active Command Palette.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_assertPalette_c854579b4_3_5"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_assertCommand_c854579b4_3_5",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Command Palette input box reads >Notifications: Show Notifications and the highlighted command listed under it is titled Notifications: Show Notifications.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_filter_c854579b4_3_5"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_execute_c854579b4_3_5",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "enter"
-      },
-      "description": "Press Enter to execute the selected Command Palette command.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_assertCommand_c854579b4_3_5"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command"
-      ]
-    },
-    {
-      "step_id": "step_assertNotificationContains_assert_c854579b4_3_6",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion a visible Visual Studio Code notification contains the literal text The following environment is selected:. A notification with different text, including an in-progress notification, does not satisfy this assertion.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_execute_c854579b4_3_5"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:notifications",
-        "action:assert-contains",
-        "step_retry_timeout: 300"
+        "component:checks",
+        "assertion:python-requirements",
+        "step_retry_timeout:300"
       ]
     },
     {
@@ -2055,7 +2023,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertNotificationContains_assert_c854579b4_3_6"
+        "step_verifyPythonRequirements_c854579b4_3_5"
       ],
       "preconditions": [],
       "postconditions": [],

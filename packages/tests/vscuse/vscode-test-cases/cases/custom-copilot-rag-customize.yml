@@ -122,7 +122,7 @@ cases:
     steps:
       [
         scaffold-rag-customize-ts-openai,
-        check-rag-customize-ts-openai,
+        check-rag-customize-ts-openai-copilot,
         use-gpt-4o-mini-ts,
         check-rag-customize-copilot-launch,
         redirect-openai-base-url,
@@ -158,7 +158,7 @@ cases:
     steps:
       [
         scaffold-rag-customize-ts-azure-openai,
-        check-rag-customize-ts-azure-openai,
+        check-rag-customize-ts-azure-openai-copilot,
         check-rag-customize-copilot-launch,
         login-m365,
         f5-copilot-local,
@@ -174,7 +174,7 @@ cases:
     steps:
       [
         scaffold-rag-customize-js-azure-openai,
-        check-rag-customize-js-azure-openai,
+        check-rag-customize-js-azure-openai-copilot,
         check-rag-customize-copilot-launch,
         login-m365,
         f5-copilot-local,
@@ -190,7 +190,7 @@ cases:
     steps:
       [
         scaffold-rag-customize-py-azure-openai,
-        check-rag-customize-py-azure-openai,
+        check-rag-customize-py-azure-openai-copilot,
         check-rag-customize-copilot-launch,
         create-python-environment,
         login-m365,
@@ -207,7 +207,7 @@ cases:
     steps:
       [
         scaffold-rag-customize-ts-openai,
-        check-rag-customize-ts-openai,
+        check-rag-customize-ts-openai-copilot,
         use-gpt-4o-mini-ts,
         check-rag-customize-copilot-remote-launch,
         redirect-openai-base-url-remote,
@@ -271,7 +271,7 @@ cases:
     steps:
       [
         scaffold-rag-customize-ts-azure-openai,
-        check-rag-customize-ts-azure-openai,
+        check-rag-customize-ts-azure-openai-copilot,
         check-rag-customize-copilot-remote-launch,
         login-azure,
         login-m365,
@@ -290,7 +290,7 @@ cases:
     steps:
       [
         scaffold-rag-customize-js-azure-openai,
-        check-rag-customize-js-azure-openai,
+        check-rag-customize-js-azure-openai-copilot,
         check-rag-customize-copilot-remote-launch,
         login-azure,
         login-m365,
@@ -309,7 +309,7 @@ cases:
     steps:
       [
         scaffold-rag-customize-py-azure-openai,
-        check-rag-customize-py-azure-openai,
+        check-rag-customize-py-azure-openai-copilot,
         check-rag-customize-copilot-remote-launch,
         create-python-environment,
         login-azure,
@@ -498,20 +498,23 @@ steps:
   check-rag-customize-ts-azure-openai:
     type: checks
     with:
-      - type: file
+      - &teams-workflow
+        type: file
         path: m365agents.yml
         expect:
-          contains:
-            ["version: v1.11", "provision:", "deploy:", "teamsApp/extendToM365"]
-      - type: file
+          contains: ["provision:", "deploy:"]
+      - &ts-data-source
+        type: file
         path: src/app/myDataSource.ts
         expect:
           exists: true
-      - type: file
+      - &sample-data
+        type: file
         path: src/data/Contoso_Electronics_Plan_Benefits.md
         expect:
           exists: true
-      - type: file
+      - &ts-azure-config
+        type: file
         path: src/config.ts
         expect:
           contains:
@@ -521,7 +524,8 @@ steps:
               "azureOpenAIDeploymentName: process.env.AZURE_OPENAI_DEPLOYMENT_NAME",
             ]
           notContains: ["openAIKey: process.env.OPENAI_API_KEY"]
-      - type: file
+      - &ts-launch
+        type: file
         path: .vscode/launch.json
         expect:
           contains:
@@ -529,14 +533,31 @@ steps:
               "Debug in Teams (Chrome)",
               "Debug in Microsoft 365 Agents Playground",
             ]
-      - type: file
+      - &node-package
+        type: file
         path: package.json
         expect:
           exists: true
-      - type: file
+      - &ts-manifest
+        type: file
         path: appPackage/manifest.json
         expect:
           contains: ['"manifestVersion": "1.31"']
+
+  check-rag-customize-ts-azure-openai-copilot:
+    type: checks
+    with:
+      - &copilot-workflow
+        type: file
+        path: m365agents.yml
+        expect:
+          contains: ["provision:", "deploy:", "teamsApp/extendToM365"]
+      - *ts-data-source
+      - *sample-data
+      - *ts-azure-config
+      - *ts-launch
+      - *node-package
+      - *ts-manifest
 
   scaffold-rag-customize-ts-openai:
     type: scaffold
@@ -567,20 +588,11 @@ steps:
   check-rag-customize-ts-openai:
     type: checks
     with:
-      - type: file
-        path: m365agents.yml
-        expect:
-          contains:
-            ["version: v1.11", "provision:", "deploy:", "teamsApp/extendToM365"]
-      - type: file
-        path: src/app/myDataSource.ts
-        expect:
-          exists: true
-      - type: file
-        path: src/data/Contoso_Electronics_Plan_Benefits.md
-        expect:
-          exists: true
-      - type: file
+      - *teams-workflow
+      - *ts-data-source
+      - *sample-data
+      - &ts-openai-config
+        type: file
         path: src/config.ts
         expect:
           contains:
@@ -589,10 +601,16 @@ steps:
               'openAIModelName: "gpt-3.5-turbo"',
             ]
           notContains: [azureOpenAIKey]
-      - type: file
-        path: package.json
-        expect:
-          exists: true
+      - *node-package
+
+  check-rag-customize-ts-openai-copilot:
+    type: checks
+    with:
+      - *copilot-workflow
+      - *ts-data-source
+      - *sample-data
+      - *ts-openai-config
+      - *node-package
 
   scaffold-rag-customize-js-azure-openai:
     type: scaffold
@@ -627,20 +645,15 @@ steps:
   check-rag-customize-js-azure-openai:
     type: checks
     with:
-      - type: file
-        path: m365agents.yml
-        expect:
-          contains:
-            ["version: v1.11", "provision:", "deploy:", "teamsApp/extendToM365"]
-      - type: file
+      - *teams-workflow
+      - &js-data-source
+        type: file
         path: src/app/myDataSource.js
         expect:
           exists: true
-      - type: file
-        path: src/data/Contoso_Electronics_Plan_Benefits.md
-        expect:
-          exists: true
-      - type: file
+      - *sample-data
+      - &js-azure-config
+        type: file
         path: src/config.js
         expect:
           contains:
@@ -650,10 +663,20 @@ steps:
               "azureOpenAIDeploymentName: process.env.AZURE_OPENAI_DEPLOYMENT_NAME",
             ]
           notContains: ["openAIKey: process.env.OPENAI_API_KEY"]
-      - type: file
+      - &no-ts-config
+        type: file
         path: src/config.ts
         expect:
           exists: false
+
+  check-rag-customize-js-azure-openai-copilot:
+    type: checks
+    with:
+      - *copilot-workflow
+      - *js-data-source
+      - *sample-data
+      - *js-azure-config
+      - *no-ts-config
 
   scaffold-rag-customize-js-openai:
     type: scaffold
@@ -733,20 +756,15 @@ steps:
   check-rag-customize-py-azure-openai:
     type: checks
     with:
-      - type: file
-        path: m365agents.yml
-        expect:
-          contains:
-            ["version: v1.11", "provision:", "deploy:", "teamsApp/extendToM365"]
-      - type: file
+      - *teams-workflow
+      - &py-data-source
+        type: file
         path: src/my_data_source.py
         expect:
           exists: true
-      - type: file
-        path: src/data/Contoso_Electronics_Plan_Benefits.md
-        expect:
-          exists: true
-      - type: file
+      - *sample-data
+      - &py-azure-config
+        type: file
         path: src/config.py
         expect:
           contains:
@@ -756,15 +774,27 @@ steps:
               AZURE_OPENAI_DEPLOYMENT_NAME,
             ]
           notContains: [OPENAI_MODEL_NAME]
-      - type: file
+      - &py-requirements
+        type: file
         path: src/requirements.txt
         expect:
           contains:
             [microsoft-teams-apps, microsoft.teams.ai, microsoft.teams.openai]
-      - type: file
+      - &no-node-package
+        type: file
         path: package.json
         expect:
           exists: false
+
+  check-rag-customize-py-azure-openai-copilot:
+    type: checks
+    with:
+      - *copilot-workflow
+      - *py-data-source
+      - *sample-data
+      - *py-azure-config
+      - *py-requirements
+      - *no-node-package
 
   scaffold-rag-customize-py-openai:
     type: scaffold

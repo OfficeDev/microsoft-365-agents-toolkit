@@ -24,6 +24,7 @@ Requirement source:
 | VTR-12 | Every plan gets the same APIM root and template credential from the test-tenant settings. A missing key or a non-gateway endpoint fails preflight; runner credentials remain separate.                        | L1      | compatibility         | required | workflow YAML and preflight         |
 | VTR-13 | A probe-only Template dispatch runs the native SDK route check against the effective shared CI settings, without starting UI plans, producing reports, or using runner credentials.                           | L1      | operation-integration | required | workflow YAML and SDK probe         |
 | VTR-14 | All four UI workflows accept an exact runner version, default to `v1.1.1`, and preserve overrides in chained dispatches. Discovery rejects malformed and below-baseline versions before any case starts.      | L1      | compatibility         | required | workflow YAML and version selection |
+| VTR-15 | Retry transient image transfer failures at most twice before starting the case. Permanent errors and exhausted retries fail the job. Do not rerun the case or upload a nonexistent report. | L1 | operation-integration | required | workflow and shell fixture |
 
 ## Flow
 

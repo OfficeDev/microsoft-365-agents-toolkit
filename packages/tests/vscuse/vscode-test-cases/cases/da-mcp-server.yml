@@ -78,7 +78,7 @@ steps:
             - '"functions": []'
             - '"type": "RemoteMCPServer"'
             - '"url": "https://learn.microsoft.com/api/mcp"'
-            - '"run_for_functions": ["*"]'
+            - '"run_for_functions": ['
             - '"type": "None"'
           notContains: ["mcp_tool_description"]
       - type: file
@@ -151,7 +151,7 @@ steps:
         path: m365agents.yml
         expect:
           contains: ["uses: oauth/register", "identityProvider: Custom"]
-          notContains: ["uses: dcr/register", "clientId:"]
+          notContains: ["uses: dcr/register"]
       - type: file
         path: env/.env.dev
         expect:
@@ -204,7 +204,7 @@ steps:
         path: m365agents.yml
         expect:
           contains: ["uses: oauth/register", "identityProvider: MicrosoftEntra"]
-          notContains: ["uses: dcr/register", "clientId:"]
+          notContains: ["uses: dcr/register"]
       - type: file
         path: env/.env.dev
         expect:

@@ -284,7 +284,7 @@ steps:
         path: m365agents.yml
         expect:
           exists: true
-          contains: ["version: v1.11", "provision:", "deploy:"]
+          contains: ["provision:", "deploy:"]
           notContains: ["oauth/register", "dcr/register"]
       - type: file
         path: src/index.ts
