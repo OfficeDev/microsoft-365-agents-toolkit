@@ -2983,6 +2983,30 @@ test("VCB-87: a Teams target never zooms the viewport out", async () => {
   }
 });
 
+test("VCB-241: Copilot preview recovery precedes readiness and never resends or skips consent", async () => {
+  const result = await compileFixture(
+    "da-api-plugin-from-scratch-oauth.yml",
+    (text) => text,
+  );
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  for (const { caseId, plan } of result.value) {
+    const { steps } = plan;
+    const sends = steps.filter((step) =>
+      step.step_id.startsWith("step_sendCopilotMessage_send_"),
+    );
+    assert.equal(sends.length, 1, caseId);
+    const consent = steps.find((step) =>
+      step.step_id.startsWith("step_allowCopilotAction_assert_"),
+    );
+    assert.deepEqual(consent.depends_on, [sends[0].step_id], caseId);
+    const preview = steps.findIndex((step) =>
+      step.tags.includes("action:add-agent-if-offered"),
+    );
+    assert.ok(preview >= 0 && preview < steps.indexOf(sends[0]), caseId);
+    assert.ok(steps[preview + 1].tags.includes("action:assert-ready"), caseId);
+  }
+});
+
 test("VCB-89: action consent closes on the Allow button, not on the prompt", async () => {
   const result = await compileFixture(
     "da-api-plugin-from-existing-api.yml",
@@ -4869,7 +4893,6 @@ test("VCB-238: only General Teams Agent on Teams opens the latest question's rep
       assert.ok(link.description.includes(type.parameters.text), caseId);
       assert.match(link.description, /1 reply/);
       assert.equal(open.tool, "click");
-      assert.ok(open.tags.includes("ocr:true"));
       assert.match(reply.step_id, /^step_assertChatReplied_assert_/);
       assert.match(
         reply.description,
@@ -4883,6 +4906,39 @@ test("VCB-238: only General Teams Agent on Teams opens the latest question's rep
         assert.deepEqual(content.depends_on, [reply.step_id]);
       }
     }
+  }
+});
+
+test("VCB-240: Teams reply clicks use the recorded local guards without OCR relocation", async () => {
+  const { component } = JSON.parse(
+    await fs.readFile(
+      path.join(
+        componentsDirectory,
+        "browser",
+        "teams",
+        "assert-thread-replied.json.tpl",
+      ),
+      "utf8",
+    ),
+  );
+  const result = await compileFixture(
+    "general-teams-agent.yml",
+    (text) => text,
+  );
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  for (const { caseId, plan } of result.value) {
+    if (!caseId.endsWith("-teams")) continue;
+    const open = plan.steps.find((step) =>
+      step.tags.includes("action:open-reply-thread"),
+    );
+    assert.ok(open, caseId);
+    assert.ok(!open.tags.includes("ocr:true"), caseId);
+    const { x, y } = open.parameters;
+    const guards = component.recording.preconditions.filter((hash) =>
+      [16, 96].some((size) => hash.startsWith(`dhash:${x}:${y}:${size}:`)),
+    );
+    assert.equal(guards.length, 2, caseId);
+    assert.deepEqual(open.preconditions, guards, caseId);
   }
 });
 

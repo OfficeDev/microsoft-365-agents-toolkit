@@ -21,7 +21,7 @@
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion Microsoft Teams shows a clickable \"1 reply\" link directly below the latest user message \"{{text:message}}\" in the active conversation.",
+      "description": "@assertion Microsoft Teams shows a clickable blue \"1 reply\" link in the lower right of the conversation, directly below the latest user message \"{{text:message}}\" and before \"Last reply\".",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -47,13 +47,15 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": ["step_teamsReply_assertLink_{{text:instanceSuffix}}"],
-      "preconditions": [],
+      "preconditions": [
+        "dhash:787:644:16:5:112448ddb59d8d61",
+        "dhash:787:644:96:5:2c24598686400501"
+      ],
       "postconditions": [],
       "tags": [
         "component:browser",
         "host_surface:teams",
-        "action:open-reply-thread",
-        "ocr:true"
+        "action:open-reply-thread"
       ]
     },
     {

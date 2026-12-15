@@ -699,6 +699,14 @@ While the document has no body the helper waits; unrelated SVG controls are not
 click targets. An inspection failure reports the CDP error code or the JavaScript
 exception type and location, without logging page content, URLs or browser stacks.
 
+After sign-in, Copilot can drop the preview target and land on its empty `/home`
+page. Before any Add/Open or message, the helper may reopen the same Toolkit
+preview once, only from that idle Chat/Cowork home surface. The current project's
+`M365_TITLE_ID` for the built manifest's environment and the Toolkit launch log
+must agree on the exact scoped URL. Never construct a substitute for a missing
+or incorrect launch. A retry must reach the intended agent, not generic chat.
+This does not retry a message, click consent, or replace the readiness check.
+
 Each host `send-message.json.tpl` accepts `instanceSuffix` and `message`. It asserts the host's
 message input, clicks the recorded input control, types the message, and presses Enter exactly once.
 Microsoft 365 Copilot serves the previewed agent page in more than one variant, one carrying the
@@ -719,6 +727,12 @@ action replaces the Allow card with a second consent card offering `Sign in to <
 `contains`, then `notContains` order. This keeps variable-length expectations in compiler
 composition rather than adding loops, optional branches, or complete caller-supplied descriptions
 to a template.
+
+For General Teams Agent in Teams, the reply link below the latest question is a
+recorded target. Use its small and medium local hashes, not a full-screen hash or
+OCR relocation: OCR can match the digit `1` in the browser toolbar instead of
+`1 reply`. The preceding assertion ties the link to the sent question; only a
+completed, non-empty assistant turn in the opened thread satisfies the reply check.
 
 For the prepared remote-MCP authentication fixtures, `connectOAuth: true` instead
 requires the recorded `Sign in to <app>` card. This is not capability consent:
@@ -1729,6 +1743,8 @@ external-service reply is not required by this workflow.
 | VCB-237 | L1      | operation-integration | PR   | semantic compiler and fixture           | The GitHub OAuth reference variant writes and checks a single TypeSpec-escaped literal registration placeholder before packaging. The variant without a reference ID leaves the decorator absent.                                                                                                                                                                                                                                                                                                                                                                        |
 | VCB-238 | L1      | surface/compatibility | PR   | semantic compiler and recording         | For General Teams Agent local and remote Teams chat checks, wait for the reply link under the just-sent question and open that thread before verifying the completed assistant response. A reply count alone is not a response. Preserve content checks, send-only behavior, and other templates and hosts.                                                                                                                                                                                                                                                              |
 | VCB-239 | L1      | operation-integration | PR   | semantic compiler and cases             | Python Azure AI Search Playground waits for installed requirements before opening the terminal for its user environment. The notification center must not take focus between dependency selection and that terminal. Preserve all three environment inputs and the subsequent Playground launch and chat.                                                                                                                                                                                                                                                                |
+| VCB-240 | L1      | surface/compatibility | PR   | semantic compiler and recording         | General Teams Agent thread clicks use the recorded link position and its two local visual preconditions after the question-specific link assertion. Neither an OCR override nor a full-screen hash may redirect or gate this click.                                                                                                                                                                                                                                                                                                                                      |
+| VCB-241 | L1      | surface/compatibility | PR   | semantic compiler and browser fixture   | After a scoped launch lands on idle Copilot home, retry only the verified original Toolkit preview once and require the intended agent. Do not redirect a conversation, draft, or modal, act on mismatched launch evidence, or skip the original action consent and response checks.                                                                                                                                                                                                                                                                                     |
 
 For VCB-233, file checks use explicit `--path`, `--exists`/`--absent`, `--contains`
 and `--not-contains` arguments rather than Base64. Runner `v1.1.1` treats the first
