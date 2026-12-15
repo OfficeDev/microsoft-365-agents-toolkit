@@ -111,6 +111,41 @@ test("VCB-223: recorded Copilot chat previews handle the card between sign-in an
   }
 });
 
+test("VCB-241: only the current environment's exact logged Toolkit launch can be reopened", (t) => {
+  const root = mkdtempSync(path.join(os.tmpdir(), "copilot-preview-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const helper = path.join(
+    __dirname,
+    "../components/browser/copilot/add-if-offered.py",
+  );
+  execFileSync(process.platform === "win32" ? "python" : "python3", [
+    "-c",
+    `
+import runpy, sys
+from pathlib import Path
+preview_url = runpy.run_path(sys.argv[1])["verified_preview_url"]
+project = Path(sys.argv[2])
+env = project / "env"
+env.mkdir()
+manifest = project / "appPackage" / "build" / "manifest.local.json"
+title = "T_11111111-2222-3333-4444-555555555555"
+url = f"https://m365.cloud.microsoft/chat/?titleId={title}&source=agents-toolkit"
+log = project / "toolkit.log"
+(env / ".env.dev").write_text(f"M365_TITLE_ID={title}\\n")
+(env / ".env.local").write_text(f"M365_TITLE_ID={title[:-1]}6\\n")
+log.write_text(f"Copilot web client is being launched for you to debug the app: {url}.\\n")
+assert preview_url(manifest, [log]) is None
+(env / ".env.local").write_text(f"M365_TITLE_ID={title}\\n")
+assert preview_url(manifest, [log]) == url
+assert preview_url(manifest, []) is None
+log.write_text(f"Copilot web client is being launched for you to debug the app: {url}&extra=1.\\n")
+assert preview_url(manifest, [log]) is None
+`,
+    helper,
+    root,
+  ]);
+});
+
 test("VCB-216: only activate an unambiguous card for the current agent", async (t) => {
   const executablePath = [
     chromium.executablePath(),
@@ -142,9 +177,9 @@ test("VCB-216: only activate an unambiguous card for the current agent", async (
   );
   const check = script.match(/^CHECK = (?:r)?"""([\s\S]*?)"""$/m)[1];
   const name = "Fixture Agent dev";
-  const inspect = (clicked = []) =>
+  const inspect = (clicked = [], previewUrl = null) =>
     page.evaluate(
-      `(${check})(${JSON.stringify(name)}, ${JSON.stringify(clicked)})`,
+      `(${check})(${JSON.stringify(name)}, ${JSON.stringify(clicked)}, false, ${JSON.stringify(previewUrl)})`,
     );
   const fixture = async (markup) => {
     await page.setContent(markup);
@@ -159,6 +194,35 @@ test("VCB-216: only activate an unambiguous card for the current agent", async (
   const card = (body, title = name) =>
     `<div role="dialog"><h2>${title}</h2>${body}</div>`;
   const open = '<button id="open">Open</button>';
+  await t.test(
+    "VCB-241: only idle Copilot home is eligible to reopen a preview",
+    async () => {
+      const home = `<main><h1>Welcome</h1><span role="textbox" contenteditable="true" style="display:block;height:30px"></span>
+      <button role="radio">Chat</button><button role="radio">Cowork</button></main>`;
+      await page.goto("https://copilot.cloud.microsoft/home");
+      await fixture(home);
+      assert.equal(await inspect(), "home");
+      assert.equal(await inspect(["add"]), "waiting");
+      const preview =
+        "https://m365.cloud.microsoft/chat/?titleId=fixture&source=agents-toolkit";
+      assert.equal(await inspect(["reopen"], preview), "waiting");
+      await fixture(home.replace("</span>", "draft</span>"));
+      assert.equal(await inspect([], preview), "waiting");
+      await fixture(home + card("<button>Dismiss</button>", "Mobile"));
+      assert.equal(await inspect([], preview), "waiting");
+      await fixture(home);
+      const navigated = page.waitForURL(preview, { timeout: 5000 });
+      assert.equal(await inspect([], preview), "reopen");
+      await navigated;
+      await page.goto(
+        "https://copilot.cloud.microsoft/chat/conversation/other",
+      );
+      await fixture(home);
+      assert.equal(await inspect([], preview), "waiting");
+      assert.deepEqual(await clicks(), []);
+      await page.goto("https://copilot.cloud.microsoft/");
+    },
+  );
   await t.test("wait for a document body after navigation", async () => {
     await fixture("<main></main>");
     await page.evaluate(() => document.body.remove());

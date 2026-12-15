@@ -1,16 +1,14 @@
 import json
+import re
 import sys
 import time
 from pathlib import Path
 from urllib.parse import urlsplit
 from urllib.request import urlopen
 
-from websockets.sync.client import connect
-
-
 COPILOT_HOSTS = {"copilot.cloud.microsoft", "m365.cloud.microsoft"}
 
-CHECK = r"""((agentName, clicked, diagnose) => {
+CHECK = r"""((agentName, clicked, diagnose, previewUrl) => {
   const wait = reason => diagnose ? 'waiting:' + reason : 'waiting';
   if (document.visibilityState !== 'visible' || !document.body) return wait('no_body');
   const visible = el => {
@@ -92,6 +90,17 @@ CHECK = r"""((agentName, clicked, diagnose) => {
     }));
     if (editors.some(({names}) => names.includes('Message ' + agentName) ||
         (names.includes('Message Copilot') && identity(root) === true))) return 'chat';
+    // Sign-in can lose the preview target and open the empty Chat/Cowork home instead.
+    if (!clicked.length && location.pathname === '/home' && !location.search && !location.hash &&
+        fields.length === 1 && fields[0].isContentEditable && !fields[0].innerText.trim() &&
+        !root.innerText.includes(agentName)) {
+      const modes = all(root, '[role="radio"]').map(el => el.innerText.trim());
+      if (modes.includes('Chat') && modes.includes('Cowork')) {
+        if (!previewUrl) return 'home';
+        location.assign(previewUrl);
+        return 'reopen';
+      }
+    }
     // Unknown editors might be a composer; only known search fields can coexist with a card.
     if (editors.some(({el, names}) => !el.closest('search,[role="search"],[role="searchbox"]') &&
         !names.some(value => /^search\b/i.test(value)))) return wait('unknown_editor');
@@ -167,12 +176,33 @@ CHECK = r"""((agentName, clicked, diagnose) => {
 })"""
 
 
-def try_add_or_open(port, agent_name):
+def verified_preview_url(manifest_path, logs):
+    environment = re.fullmatch(r"manifest\.(local|dev)\.json", manifest_path.name)
+    if not environment:
+        return None
+    env_file = manifest_path.parents[2] / "env" / f".env.{environment[1]}"
+    titles = re.findall(r"^M365_TITLE_ID=(.*)$", env_file.read_text(encoding="utf-8-sig"), re.M)
+    if len(titles) != 1 or not re.fullmatch(r"T_[\da-fA-F]{8}(?:-[\da-fA-F]{4}){3}-[\da-fA-F]{12}", titles[0]):
+        return None
+    url = f"https://m365.cloud.microsoft/chat/?titleId={titles[0]}&source=agents-toolkit"
+    for log in logs:
+        with log.open(encoding="utf-8-sig") as lines:
+            if any(line.rstrip().endswith(f"web client is being launched for you to debug the app: {url}.")
+                   for line in lines):
+                return url
+    return None
+
+
+def try_add_or_open(port, agent_name, manifest_path):
+    from websockets.sync.client import connect
+
     if port not in (9223, 9225):
         raise ValueError("Unsupported Copilot Chrome debug port")
     clicked = []
     last_state = "pages_0"
-    deadline = time.monotonic() + 20
+    preview_url = None
+    started = time.monotonic()
+    deadline = started + 20
     while time.monotonic() < deadline:
         with urlopen(f"http://127.0.0.1:{port}/json/list", timeout=3) as response:
             pages = [
@@ -185,7 +215,8 @@ def try_add_or_open(port, agent_name):
             with connect(f"ws://127.0.0.1:{port}/devtools/page/{page['id']}", open_timeout=3) as ws:
                 expression = (
                     "['https://copilot.cloud.microsoft','https://m365.cloud.microsoft'].includes(location.origin)"
-                    f" ? {CHECK}({json.dumps(agent_name)}, {json.dumps(clicked)}, true) : 'waiting:origin_mismatch'"
+                    f" ? {CHECK}({json.dumps(agent_name)}, {json.dumps(clicked)}, true, {json.dumps(preview_url)})"
+                    " : 'waiting:origin_mismatch'"
                 )
                 ws.send(json.dumps({"id": 1, "method": "Runtime.evaluate",
                                     "params": {"expression": expression, "returnByValue": True}}))
@@ -205,25 +236,36 @@ def try_add_or_open(port, agent_name):
                         f"at line {details['lineNumber'] + 1}, column {details['columnNumber'] + 1}"
                     )
                 outcome = reply["result"]["result"]["value"]
-                if outcome in ("add", "open"):
+                if outcome == "home" and time.monotonic() - started >= 5:
+                    logs = Path("/tmp").glob(
+                        "vscode-userdata-*/logs/*/window*/exthost/output_logging*/*Microsoft 365 Agents Toolkit.log"
+                    )
+                    preview_url = verified_preview_url(manifest_path, logs)
+                    if not preview_url:
+                        raise RuntimeError("Copilot home: no matching Toolkit preview launch for this project")
+                elif outcome in ("add", "open", "reopen"):
                     clicked.append(outcome)
-                    if outcome == "open":
+                    if outcome == "open" and "reopen" not in clicked:
                         break
-                    # The target can offer Open only after the installation completes.
-                    deadline = time.monotonic() + 15
+                    deadline = min(started + 35, time.monotonic() + 15)
                 elif outcome in ("chat", "unavailable"):
+                    if outcome == "unavailable" and "reopen" in clicked:
+                        raise RuntimeError("Copilot chat unavailable after reopening the Toolkit preview")
                     return " -> ".join([*clicked, outcome])
                 elif isinstance(outcome, str) and outcome.startswith("waiting:"):
                     last_state = outcome
         else:
             last_state = f"pages_{len(pages)}"
         time.sleep(0.5)
+    if "reopen" in clicked:
+        raise RuntimeError(f"Copilot did not reach the expected agent after reopening the Toolkit preview ({last_state})")
     return " -> ".join(clicked) if clicked else f"not offered ({last_state})"
 
 
 if __name__ == "__main__":
-    manifest = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8-sig"))
+    manifest_path = Path(sys.argv[2])
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
     name = manifest["name"]["short"]
     if not isinstance(name, str) or not name.strip() or "{{" in name:
         raise ValueError("Expected a resolved app manifest short name")
-    print("Copilot optional Add/Open:", try_add_or_open(int(sys.argv[1]), name.strip()))
+    print("Copilot optional Add/Open:", try_add_or_open(int(sys.argv[1]), name.strip(), manifest_path))
