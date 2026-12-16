@@ -1,8 +1,6 @@
 version: 1
 
-# The Teams Collaborator Agent template ships TypeScript only and reads Azure
-# OpenAI settings directly, so the retained bundle authors one scaffold and
-# varies only the local Teams and Agents Playground launch surfaces.
+# Both TypeScript launch targets use Azure OpenAI rather than a Foundry project.
 cases:
   - id: collaborator-ts-azure-openai-local-teams
     scenarioId: SCN-CREATE-COLLABORATOR-01
@@ -39,6 +37,8 @@ steps:
           value: teams-agent-and-app-type
         - question: teamsAppType
           value: teams-collaborator-agent
+        - question: llmService
+          value: llm-service-azure-openai
         - question: azureOpenAIKey
           type: text
           value: "${{secret:AZURE_OPENAI_API_KEY}}"
