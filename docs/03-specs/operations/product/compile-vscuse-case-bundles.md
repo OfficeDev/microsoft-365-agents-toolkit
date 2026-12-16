@@ -1785,6 +1785,58 @@ to the case engine. Keep the two original work item IDs and the owning L1 covera
 | ------- | ------- | ------------- | ---- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | VCB-207 | L1      | compatibility | PR   | semantic compiler/filesystem | The legacy Bot and Tab delete-resource-group/reprovision plans are absent and explicitly mapped as Retired with work items 10744682 and 10744678 and the shared ARM error-mapping test as retained coverage. Existing generated Bot and Tab remote Provision/Deploy cases remain unchanged; retirement neither emits replacement plans nor adds cloud-deletion steps. |
 
+## Basic CEA Foundry pilot
+
+The requester approved Basic CEA as the first Foundry template family on
+2026-12-16: preserve the 23 existing Azure OpenAI/OpenAI cases, validate the
+TypeScript Playground pilot first, then reuse the proven Foundry steps for the
+remaining language/target parity cases. The approved product contracts remain
+[Foundry local debug](../../../01-product/scenarios/toolkit/local-debug-foundry-backed-agent.md)
+and [Foundry provisioning](../../../01-product/scenarios/toolkit/provision-foundry-backed-agent.md).
+The separate headless-workload proposal is still a draft; this increment does
+not change the application's Azure CLI user / deployed managed-identity contract.
+
+The requester approved the following case-engine acceptance criteria in chat on
+2026-12-16 before implementation. The pilot uses an existing project endpoint and a verified real
+chat deployment, never an APIM model key or a fabricated deployment name.
+
+| ID      | Runtime | Purpose                | Gate                 | Harness                                           | Given / When / Then                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------- | ------- | ---------------------- | -------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| VCB-242 | L1      | scenario/compatibility | PR                   | semantic compiler and generated plans             | A Basic CEA Foundry scaffold selects the explicit Foundry provider and collects environment-backed project endpoint/model settings without API-key prompts. Generated-file checks require the project SDK and modern configuration. The existing 23 Basic CEA plans remain byte-for-byte unchanged.                                                                                                                                                                                                                                                                       |
+| VCB-243 | L1      | operation-integration  | PR                   | compiler, scoped run config and script subprocess | A dedicated Azure CLI user login step runs in the app container as its VS Code OS user, before local/Playground debug. Use environment/secret references and stdin, never passwords in process arguments, files or logs. Verify the intended account and tenant, preserve the normal browser-login state, and fail closed for missing credentials, tenant mismatch, failed login or MFA. Do not substitute a service principal, assign roles or change product authentication.                                                                                            |
+| VCB-244 | L1/L3   | scenario               | PR / live validation | compiler and real vscuse-ui/CLI execution         | The independent TypeScript Foundry Playground case creates its own workspace, uses the verified tenant fixture, starts the existing Playground target and requires a real nonempty model reply rather than the application's Foundry-access error fallback. Record the pinned image and actual UI/CLI results before expanding to the remaining 12 Foundry parity cases. No generic cloud cleanup or role-write capability is added by this pilot.                                                                                                                        |
+| VCB-245 | L1/L3   | scenario/compatibility | PR / live validation | semantic compiler and generated plans             | Following the validated pilot, Basic CEA has 13 explicit Foundry cases: TypeScript and JavaScript each cover Playground, local/remote Teams and local/remote Copilot; Python covers Playground and local/remote Teams. Preserve all 23 legacy plans byte-for-byte. Local targets prepare the intended CLI user; remote targets supply the existing project ARM ID and use the normal Provision/Deploy/managed-identity flow. Every new chat check requires its current-turn reply and rejects the Foundry error fallback. Add no external resource/role setup or cleanup. |
+
+```mermaid
+flowchart TD
+  Start([Fresh Basic CEA workspace]) --> Create[Create TypeScript CEA with Foundry connection]
+  Create --> Files[Check project SDK and keyless model configuration]
+  Files --> Login[Authenticate the intended Azure CLI user inside the container]
+  Login --> Identity{Expected account and tenant verified?}
+  Identity -- No --> Stop([Fail without credential fallback or role changes])
+  Identity -- Yes --> Debug[Start Agents Playground]
+  Debug --> Chat[Send a message and require a genuine model reply]
+  Chat --> Verify[Validate the saved plan with clean vscuse CLI execution]
+  Verify --> Reuse([Reuse proven Foundry steps for the remaining parity cases])
+```
+
+For these new chat checks, `expect.currentTurn: true` requires `replied: true`
+and a completed, nonempty reply after the case's own sent message. The fixed
+startup greeting alone is insufficient. This opt-in leaves the old reply
+components and existing plans unchanged and does not require literal model
+response text.
+
+### Foundry parity expansion scope
+
+After the pilot passed real UI validation and a clean 68/68-step CLI run, the
+requester confirmed the full matrix and clarified: leave existing resource groups
+and role assignments unchanged and focus on implementing cases. VCB-245 follows
+that scope. There is no new external cloud fixture or cleanup capability.
+Remote cases retain the normal new-resource-group Provision/Deploy flow; they
+are authored and compiled here without running cloud provisioning during this
+change. Their execution still performs the shipped product's provisioning and
+managed-identity role assignment for the newly created application.
+
 ## Boundary
 
 ### Remote MCP authentication fixture extension

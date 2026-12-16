@@ -892,6 +892,199 @@ async function compileFixture(fileName, transform) {
   });
 }
 
+async function compileFoundryPilot(transform = () => {}) {
+  const bundle = require("yaml").parse(
+    await fs.readFile(
+      path.join(casesDirectory, "basic-custom-engine-agent.yml"),
+      "utf8",
+    ),
+  );
+  bundle.cases = [
+    bundle.cases.find(
+      (entry) => entry.id === "basic-cea-ts-foundry-playground",
+    ),
+  ];
+  transform(bundle);
+  return compileCaseBundle({
+    compileStep: createSemanticStepCompiler(),
+    sourcePath: "cases/basic-custom-engine-agent.yml",
+    sourceText: JSON.stringify(bundle),
+  });
+}
+
+test("VCB-242: Foundry scaffolding emits project/model prompts instead of API keys", async () => {
+  const result = await compileFoundryPilot();
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  const plan = result.value[0].plan;
+  const typed = plan.steps
+    .filter((step) => step.tool === "type_text")
+    .map((step) => step.parameters.text);
+  assert.ok(typed.includes("Microsoft Foundry (project + Microsoft Entra ID)"));
+  assert.ok(typed.includes("${{env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT}}"));
+  assert.ok(typed.includes("${{env:FOUNDRY_MODEL_DEPLOYMENT_NAME}}"));
+  assert.ok(!JSON.stringify(plan).includes("${{secret:AZURE_OPENAI_API_KEY}}"));
+});
+
+test("VCB-243: CLI-user authentication is a fixed script with no password argument", async () => {
+  const result = await compileFoundryPilot();
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  const plan = result.value[0].plan;
+  const step = plan.steps.find(
+    (entry) =>
+      entry.parameters.path ===
+      "components/authentication/azure/cli-user-login.py",
+  );
+  assert.ok(step);
+  assert.equal(step.agent, "script");
+  assert.equal(step.tool, "python");
+  assert.equal(step.parameters.show_script, true);
+  assert.ok(step.parameters.args.includes("${{env:AZURE_ACCOUNT_NAME}}"));
+  assert.ok(step.parameters.args.includes("${{env:M365_TENANT_ID}}"));
+  assert.ok(!JSON.stringify(step.parameters.args).includes("PASSWORD"));
+  assert.ok(plan.plan_metadata.tags.includes("app_auth:foundry-cli-user"));
+});
+
+test("VCB-243: CLI-user login rejects unsupported credentials and repeated authentication", async () => {
+  for (const change of [
+    (bundle) => {
+      bundle.steps["login-foundry-cli"].with.password = "literal-password";
+    },
+    (bundle) => {
+      bundle.steps["login-foundry-cli"].with.account =
+        "${{env:M365_ACCOUNT_NAME}}";
+    },
+    (bundle) => {
+      bundle.steps["login-foundry-cli"].with.tenant = "literal-tenant";
+    },
+    (bundle) => {
+      bundle.steps["login-foundry-cli"].with.command = "arbitrary-command";
+    },
+    (bundle) => {
+      bundle.cases[0].steps.splice(3, 0, "login-foundry-cli");
+    },
+  ]) {
+    const result = await compileFoundryPilot(change);
+    assert.equal(result.ok, false);
+    assert.equal(result.diagnostics[0].code, "VCB_FOUNDRY_CLI_LOGIN_INVALID");
+  }
+});
+
+test("VCB-244: Foundry Playground requires CLI-user preparation and rejects access-error replies", async () => {
+  const valid = await compileFoundryPilot();
+  assert.ok(valid.ok, JSON.stringify(valid.diagnostics));
+  assert.ok(
+    valid.value[0].plan.steps.some((step) =>
+      step.description.includes("Foundry access failed"),
+    ),
+  );
+  assert.ok(
+    valid.value[0].plan.steps.some(
+      (step) =>
+        step.description.includes("current user message") &&
+        step.description.includes(
+          "Briefly explain a Teams agent in one sentence.",
+        ) &&
+        step.description.includes("startup greeting"),
+    ),
+  );
+  const missing = await compileFoundryPilot((bundle) => {
+    bundle.cases[0].steps = bundle.cases[0].steps.filter(
+      (name) => name !== "login-foundry-cli",
+    );
+  });
+  assert.equal(missing.ok, false);
+  assert.equal(missing.diagnostics[0].code, "VCB_FOUNDRY_CLI_LOGIN_REQUIRED");
+});
+
+test("VCB-244: current-turn reply checks reject invalid or reply-free opt-ins", async () => {
+  for (const expected of [
+    { replied: true, currentTurn: false },
+    { replied: true, currentTurn: "true" },
+    { currentTurn: true },
+  ]) {
+    const result = await compileFoundryPilot((bundle) => {
+      bundle.steps["check-basic-cea-foundry-chat"].with[0].expect = expected;
+    });
+    assert.equal(result.ok, false);
+    assert.equal(result.diagnostics[0].code, "VCB_CHECK_ASSERTION_INVALID");
+  }
+});
+
+test("VCB-245: Basic CEA adds the complete Foundry parity matrix with target-specific authentication", async () => {
+  const result = await compileFixture(
+    "basic-custom-engine-agent.yml",
+    (sourceText) => sourceText,
+  );
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  const foundry = result.value.filter(({ caseId }) =>
+    caseId.includes("-foundry-"),
+  );
+  assert.equal(foundry.length, 13);
+  const expected = ["ts", "js", "py"].flatMap((language) =>
+    [
+      "playground",
+      "local-teams",
+      "remote-teams",
+      ...(language === "py" ? [] : ["local-copilot", "remote-copilot"]),
+    ].map((target) => `basic-cea-${language}-foundry-${target}`),
+  );
+  assert.deepEqual(foundry.map(({ caseId }) => caseId).sort(), expected.sort());
+  for (const { caseId, plan } of foundry) {
+    const text = JSON.stringify(plan);
+    assert.match(text, /Microsoft Foundry \(project \+ Microsoft Entra ID\)/);
+    assert.doesNotMatch(text, /\$\{\{secret:(?:AZURE_)?OPENAI_API_KEY\}\}/);
+    assert.ok(
+      plan.steps.some((step) =>
+        step.tags?.includes("action:assert-current-turn-reply"),
+      ),
+      caseId,
+    );
+    assert.match(text, /Foundry access failed/, caseId);
+    const remote = caseId.includes("-remote-");
+    assert.equal(
+      plan.plan_metadata.tags.includes("app_auth:foundry-cli-user"),
+      !remote,
+      caseId,
+    );
+    if (remote) {
+      assert.match(text, /AZURE_AI_FOUNDRY_PROJECT_RESOURCE_ID/, caseId);
+      assert.match(text, /FOUNDRY_MANAGED_IDENTITY_CLIENT_ID/, caseId);
+    }
+  }
+});
+
+test("VCB-245: Foundry expansion preserves all 23 legacy Basic CEA plan bytes", async (context) => {
+  const plansDirectory = await fs.mkdtemp(
+    path.join(os.tmpdir(), "vscuse-foundry-compat-"),
+  );
+  context.after(() => fs.rm(plansDirectory, { force: true, recursive: true }));
+  const result = await setupGeneratedPlans({
+    plansDirectory,
+    sources: [
+      {
+        sourcePath: "cases/basic-custom-engine-agent.yml",
+        sourceText: await fs.readFile(
+          path.join(casesDirectory, "basic-custom-engine-agent.yml"),
+          "utf8",
+        ),
+      },
+    ],
+    onDiff: () => {},
+  });
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  const legacy = result.value.files.filter(
+    (fileName) => !fileName.includes("-foundry-"),
+  );
+  assert.equal(legacy.length, 23);
+  for (const fileName of legacy) {
+    assert.deepEqual(
+      await fs.readFile(path.join(plansDirectory, fileName)),
+      await fs.readFile(path.join(__dirname, "../plans", fileName)),
+      fileName,
+    );
+  }
+});
+
 test("VCB-213: local no-action preview checks for Add before requiring chat and a reply", async () => {
   const result = await compileFixture("da-no-action.yml", (text) => text);
   assert.ok(result.ok, JSON.stringify(result.diagnostics));
@@ -2190,7 +2383,7 @@ test("VCB-34: semantic compiler does not read external template contracts", asyn
   }
 });
 
-test("VCB-34: default setup compiles the checked-in YAML sources into 203 plans", async (context) => {
+test("VCB-34: default setup compiles the checked-in YAML sources into 216 plans", async (context) => {
   const plansDirectory = await fs.mkdtemp(
     path.join(os.tmpdir(), "vscuse-generated-"),
   );
@@ -2203,9 +2396,9 @@ test("VCB-34: default setup compiles the checked-in YAML sources into 203 plans"
   });
 
   assert.equal(first.ok, true);
-  assert.equal(first.value.files.length, 203);
+  assert.equal(first.value.files.length, 216);
   const generatedFiles = first.value.files;
-  assert.equal(generatedFiles.length, 203);
+  assert.equal(generatedFiles.length, 216);
   assert.equal(
     generatedFiles.includes(
       "da-api-plugin-from-existing-api--da-api-plugin-from-existing-api-no-auth.json",
@@ -4614,7 +4807,7 @@ test("VCB-93: CEA, Bot, and Message Extension bundles author their supported lau
     }
     assert.equal(
       caseIds.size,
-      prefix === "basic-cea" ? 23 : languages.length * 3,
+      prefix === "basic-cea" ? 36 : languages.length * 3,
       fileName,
     );
   }
@@ -8205,7 +8398,7 @@ test("VCB-144: all Message Extension launches preserve their recorded invocation
 test("VCB-145: exactly eight retained template plans use stable semantic post-launch checks", async () => {
   const bundleDefinitions = [
     ["weather-agent.yml", 16],
-    ["basic-custom-engine-agent.yml", 23],
+    ["basic-custom-engine-agent.yml", 36],
     ["custom-copilot-rag-customize.yml", 27],
     ["custom-copilot-rag-custom-api.yml", 15],
   ];
