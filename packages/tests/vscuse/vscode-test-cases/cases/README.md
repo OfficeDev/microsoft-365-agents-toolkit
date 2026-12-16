@@ -18,9 +18,25 @@ migration inventory and coverage status.
 | `non-sso-tab.yml`                     | Teams Tab                             |     3 | page activation instead of chat, local certificate trust, and generated-file recreation      |
 | `general-teams-agent.yml`             | General Teams Agent                   |    17 | both LLM branches, three languages, Teams lifecycle matrix, Playground, and Copilot samples  |
 | `da-no-action.yml`                    | Declarative Agent                     |     1 | negative file assertions, Copilot agent discoverability                                      |
-| `da-mcp-server.yml`                   | Declarative Agent with MCP action     |     3 | conditional auth inputs, pipeline mutations, Copilot discoverability                         |
+| `da-mcp-server.yml`                   | Declarative Agent with MCP action     |     1 | no-auth Microsoft Learn MCP, dynamic discovery, Copilot preview                              |
+| `da-mcp-auth-modes.yml`               | Declarative Agent with MCP action     |     3 | static OAuth, DCR and Entra SSO with authenticated Copilot tool calls                        |
+| `da-mcp-dcr-update.yml`               | Declarative Agent with MCP action     |     1 | DCR registration updates and subsequent Copilot tool calls                                   |
 | `da-api-plugin-from-scratch.yml`      | Declarative Agent with new API action |     2 | language branches and no-auth API plugin output                                              |
 | `da-api-plugin-from-existing-api.yml` | Declarative Agent with existing API   |     4 | no auth, API key, bearer, OAuth provision, and remote preview                                |
+
+## Basic CEA Foundry coverage
+
+Basic CEA now has 36 cases: the existing 23 OpenAI/Azure OpenAI cases and 13
+Foundry project cases. TypeScript and JavaScript each add Playground, local/remote
+Teams, and local/remote Copilot; Python adds Playground and local/remote Teams.
+The Foundry steps share provider inputs, SDK/output checks, local CLI-user
+preparation, and current-turn reply assertions without rewriting legacy plans.
+
+The TypeScript Playground pilot passed live UI validation and a clean 68-step
+CLI run. The other 12 Foundry cases are compiled but still need live execution;
+[the focused tracker](https://github.com/OfficeDev/microsoft-365-agents-toolkit-test/issues/56627)
+records that remaining work. See the owning operation spec for VCB-244 through
+VCB-247 and the execution guide for the existing tenant inputs.
 
 ## Model findings
 
@@ -50,7 +66,7 @@ Authoring these fixtures exposed six gaps in the first contract draft:
    proves capability outcomes.
 
 The default setup parses, validates, and expands these sources, then resolves their semantic steps
-through the compiler-owned adapter and reusable components into ninety-three independent runnable VScUse
+through the compiler-owned adapter and reusable components into independent runnable VScUse
 plans. The case YAML is the only authored template/scenario source. Setup prints the generated-plan
 diff before transactionally updating only manifest-owned files. A custom semantic-step adapter may
 still be injected by focused compiler and writer tests.

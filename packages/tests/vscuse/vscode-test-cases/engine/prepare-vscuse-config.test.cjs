@@ -33,7 +33,7 @@ execution:
   assert.equal(configText.includes("TEAMSFX_CEA_ENABLED"), false);
 });
 
-test("VCB-243: only Foundry CLI-user plans forward the fixture and clear app model keys", () => {
+test("VCB-245: only Foundry CLI-user plans forward the fixture and clear app model keys", () => {
   const configText = `docker:
   environment:
     EXISTING: keep

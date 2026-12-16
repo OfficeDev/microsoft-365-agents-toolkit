@@ -64,7 +64,7 @@ for (const mode of [
   "malformed",
   "missing",
 ]) {
-  test(`VCB-243: CLI-user helper ${mode} preserves credential and identity boundaries`, () => {
+  test(`VCB-245: CLI-user helper ${mode} preserves credential and identity boundaries`, () => {
     const result = spawnSync("python", ["-c", harness, helper, mode], {
       encoding: "utf8",
       timeout: 10000,
