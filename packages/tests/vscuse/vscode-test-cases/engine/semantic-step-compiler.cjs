@@ -3786,6 +3786,7 @@ ${mutation}`;
         render(state, "browser/copilot/add-if-offered.json.tpl", agentCard),
       );
       if (error) return error;
+      state.agentCard = agentCard;
     }
     error = append(
       output,
@@ -4054,6 +4055,16 @@ ${mutation}`;
       if (error) return error;
     }
     const expected = assertion.expect ?? {};
+    if (expected.currentTurn === true && state.profile.host === "copilot") {
+      error = append(
+        output,
+        render(state, "browser/copilot/clear-chat-hover.json.tpl", {
+          ...state.agentCard,
+          message: assertion.send,
+        }),
+      );
+      if (error) return error;
+    }
     if (
       expected.replied === true ||
       expected.validResponse === true ||

@@ -1078,12 +1078,13 @@ steps:
           notContains: [AZURE_OPENAI_API_KEY, OPENAI_API_KEY]
 
   configure-foundry-remote:
-    type: remoteEnvironment
+    type: projectEnvironment
     with:
-      FOUNDRY_PROJECT_ENDPOINT: "${{env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT}}"
-      FOUNDRY_MODEL_DEPLOYMENT_NAME: "${{env:FOUNDRY_MODEL_DEPLOYMENT_NAME}}"
-      FOUNDRY_PROJECT_RESOURCE_ID: "${{env:AZURE_AI_FOUNDRY_PROJECT_RESOURCE_ID}}"
-      FOUNDRY_MANAGE_ROLE_ASSIGNMENTS: "true"
+      variables:
+        FOUNDRY_PROJECT_ENDPOINT: "${{env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT}}"
+        FOUNDRY_MODEL_DEPLOYMENT_NAME: "${{env:FOUNDRY_MODEL_DEPLOYMENT_NAME}}"
+        FOUNDRY_PROJECT_RESOURCE_ID: "${{env:AZURE_AI_FOUNDRY_PROJECT_RESOURCE_ID}}"
+        FOUNDRY_RBAC_MODE: automatic
 
   login-foundry-cli:
     type: login

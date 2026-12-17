@@ -1053,6 +1053,44 @@ test("VCB-247: Basic CEA adds the complete Foundry parity matrix with target-spe
   }
 });
 
+test("VCB-247: current-turn Copilot checks clear hover only after sending the owned message", async () => {
+  const compiled = await compileFixture(
+    "basic-custom-engine-agent.yml",
+    (sourceText) => sourceText,
+  );
+  assert.ok(compiled.ok, JSON.stringify(compiled.diagnostics));
+  for (const { caseId, plan } of compiled.value) {
+    const cleanup = plan.steps.filter((step) =>
+      step.tags?.includes("action:clear-chat-hover"),
+    );
+    const required =
+      caseId.includes("-foundry-") && caseId.endsWith("-copilot");
+    assert.equal(cleanup.length, required ? 1 : 0, caseId);
+    if (!required) continue;
+    const [step] = cleanup;
+    const send = plan.steps.findIndex((entry) =>
+      entry.step_id.startsWith("step_sendCopilotMessage_send_"),
+    );
+    const reply = plan.steps.findIndex((entry) =>
+      entry.tags?.includes("action:assert-current-turn-reply"),
+    );
+    assert.equal(step.agent, "script");
+    assert.equal(step.parameters.args[2], "clear-chat-hover");
+    assert.equal(
+      step.parameters.args[3],
+      "Briefly explain a Teams agent in one sentence.",
+    );
+    assert.match(
+      step.parameters.args[1],
+      caseId.includes("-remote-")
+        ? /manifest\.dev\.json$/
+        : /manifest\.local\.json$/,
+    );
+    assert.ok(send < plan.steps.indexOf(step), caseId);
+    assert.ok(plan.steps.indexOf(step) < reply, caseId);
+  }
+});
+
 test("VCB-247: Foundry expansion preserves all 23 legacy Basic CEA plan bytes", async (context) => {
   const plansDirectory = await fs.mkdtemp(
     path.join(os.tmpdir(), "vscuse-foundry-compat-"),

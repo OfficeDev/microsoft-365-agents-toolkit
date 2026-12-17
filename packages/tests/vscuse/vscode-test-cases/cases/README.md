@@ -32,11 +32,21 @@ Teams, and local/remote Copilot; Python adds Playground and local/remote Teams.
 The Foundry steps share provider inputs, SDK/output checks, local CLI-user
 preparation, and current-turn reply assertions without rewriting legacy plans.
 
-The TypeScript Playground pilot passed live UI validation and a clean 68-step
-CLI run. The other 12 Foundry cases are compiled but still need live execution;
-[the focused tracker](https://github.com/OfficeDev/microsoft-365-agents-toolkit-test/issues/56627)
-records that remaining work. See the owning operation spec for VCB-244 through
-VCB-247 and the execution guide for the existing tenant inputs.
+Remote Foundry lifecycle inputs use `projectEnvironment` to update the existing
+`env/.env.dev` entries. Do not use `remoteEnvironment`: that operation adds App
+Service settings to Bicep and must not overwrite the template's parameterized
+model settings. Set `FOUNDRY_RBAC_MODE`; the lifecycle computes
+`FOUNDRY_MANAGE_ROLE_ASSIGNMENTS`.
+
+Current-turn Copilot checks move the pointer to the measured composer after the
+owned message is sent so response hover popups cannot cover the answer. This
+does not click, navigate or edit the conversation, and it does not weaken the
+current-turn reply assertion.
+
+[The focused tracker](https://github.com/OfficeDev/microsoft-365-agents-toolkit-test/issues/56627)
+records live validation results and outstanding work. See the owning operation
+spec for VCB-244 through VCB-247 and the execution guide for the existing tenant
+inputs.
 
 ## Model findings
 

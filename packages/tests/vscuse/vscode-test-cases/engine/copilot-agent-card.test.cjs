@@ -195,6 +195,56 @@ test("VCB-216: only activate an unambiguous card for the current agent", async (
     `<div role="dialog"><h2>${title}</h2>${body}</div>`;
   const open = '<button id="open">Open</button>';
   await t.test(
+    "VCB-247: an owned sent turn supplies a safe composer hover target without editing the chat",
+    async () => {
+      const message = "Briefly explain a Teams agent in one sentence.";
+      const inspectHover = (sent = message) =>
+        page.evaluate(
+          `(${check})(${JSON.stringify(name)}, [], false, null, ${JSON.stringify(sent)})`,
+        );
+      await fixture(
+        `<style>#hover-popup{display:none}#hover-trigger:hover + #hover-popup{display:block}</style>
+       <button id="hover-trigger" style="position:fixed;top:0;left:0">Create page</button>
+       <div id="hover-popup" role="dialog" aria-modal="false">Turn your content into a shareable page</div>
+       <main><h1>${name}</h1><p>${message}</p><p>A Teams agent helps people inside Teams.</p>
+       <div role="textbox" aria-label="Message Copilot" contenteditable="true"
+            style="display:block;width:300px;height:60px">draft</div></main>`,
+      );
+      await page.locator("#hover-trigger").hover();
+      assert.equal(await page.locator("#hover-popup").isVisible(), true);
+      const point = await inspectHover();
+      assert.equal(typeof point, "object");
+      const bounds = await page.getByRole("textbox").boundingBox();
+      assert.ok(point.x > bounds.x && point.x < bounds.x + bounds.width);
+      assert.ok(point.y > bounds.y && point.y < bounds.y + bounds.height);
+      await page.mouse.move(point.x, point.y);
+      assert.equal(await page.locator("#hover-popup").isVisible(), false);
+      assert.equal(await page.getByRole("textbox").innerText(), "draft");
+      assert.deepEqual(await clicks(), []);
+      assert.equal(await inspectHover("message not sent"), "waiting");
+      await page.evaluate(() => {
+        const dialog = document.createElement("div");
+        dialog.setAttribute("role", "dialog");
+        dialog.setAttribute("aria-modal", "true");
+        dialog.textContent = "Sign in";
+        document.body.append(dialog);
+      });
+      assert.equal(await inspectHover(), "waiting");
+      await fixture(
+        `<main><h1>${name}</h1><div role="textbox" aria-label="Message Copilot"
+          contenteditable="true" style="height:40px">${message}</div></main>`,
+      );
+      assert.equal(await inspectHover(), "waiting");
+      await fixture(
+        "<main><h1>Another agent</h1><p>" +
+          message +
+          '</p><div role="textbox" aria-label="Message Copilot" contenteditable="true" style="height:40px"></div></main>',
+      );
+      assert.equal(await inspectHover(), "waiting");
+      assert.deepEqual(await clicks(), []);
+    },
+  );
+  await t.test(
     "VCB-241: only idle Copilot home is eligible to reopen a preview",
     async () => {
       const home = `<main><h1>Welcome</h1><span role="textbox" contenteditable="true" style="display:block;height:30px"></span>

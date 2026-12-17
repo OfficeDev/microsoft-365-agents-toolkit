@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 171,
+    "total_steps": 172,
     "name": "basic-cea-ts-foundry-remote-copilot",
     "description": {
       "owner": "",
@@ -69,10 +69,10 @@
       "step_checkWorkspaceFiles_verify_c48cf31ab_2_2",
       "step_checkWorkspaceFiles_verify_c48cf31ab_2_3",
       "step_checkWorkspaceFiles_verify_c48cf31ab_3_1",
-      "step_setRemoteEnvironmentVariable_c48cf31ab_4_1",
-      "step_setRemoteEnvironmentVariable_c48cf31ab_4_2",
-      "step_setRemoteEnvironmentVariable_c48cf31ab_4_3",
-      "step_setRemoteEnvironmentVariable_c48cf31ab_4_4",
+      "step_setProjectEnvironmentVariable_assertUpdated_c48cf31ab_4_1",
+      "step_setProjectEnvironmentVariable_assertUpdated_c48cf31ab_4_2",
+      "step_setProjectEnvironmentVariable_assertUpdated_c48cf31ab_4_3",
+      "step_setProjectEnvironmentVariable_assertUpdated_c48cf31ab_4_4",
       "step_executeCommand_open_c48cf31ab_5_1",
       "step_executeCommand_assertPalette_c48cf31ab_5_1",
       "step_executeCommand_filter_c48cf31ab_5_1",
@@ -185,8 +185,9 @@
       "step_sendCopilotMessage_focusInput_c48cf31ab_11_1",
       "step_sendCopilotMessage_type_c48cf31ab_11_1",
       "step_sendCopilotMessage_send_c48cf31ab_11_1",
-      "step_assertCurrentTurnReply_assert_c48cf31ab_11_2",
-      "step_assertChatNotContains_assert_c48cf31ab_11_3"
+      "step_clearCopilotChatHover_c48cf31ab_11_2",
+      "step_assertCurrentTurnReply_assert_c48cf31ab_11_3",
+      "step_assertChatNotContains_assert_c48cf31ab_11_4"
     ],
     "tags": [
       "case_id:basic-cea-ts-foundry-remote-copilot",
@@ -1416,20 +1417,19 @@
       ]
     },
     {
-      "step_id": "step_setRemoteEnvironmentVariable_c48cf31ab_4_1",
+      "step_id": "step_setProjectEnvironmentVariable_assertUpdated_c48cf31ab_4_1",
       "agent": "script",
       "tool": "python",
       "parameters": {
-        "path": "components/workspace/update-workspace-config.py",
+        "path": "components/workspace/set-project-environment.py",
         "args": [
-          "remote-env",
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
-          "FOUNDRY_MANAGE_ROLE_ASSIGNMENTS",
-          "true"
+          "FOUNDRY_MODEL_DEPLOYMENT_NAME",
+          "${{env:FOUNDRY_MODEL_DEPLOYMENT_NAME}}"
         ],
         "show_script": true
       },
-      "description": "Add FOUNDRY_MANAGE_ROLE_ASSIGNMENTS to the generated App Service appSettings in infra/azure.bicep and verify the saved entry.",
+      "description": "Set FOUNDRY_MODEL_DEPLOYMENT_NAME in the dev project environment and verify the saved entry.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -1441,98 +1441,91 @@
       "postconditions": [],
       "tags": [
         "component:workspace",
-        "operation:remote-environment",
-        "step_retry_timeout: 120"
+        "operation:project-environment"
       ]
     },
     {
-      "step_id": "step_setRemoteEnvironmentVariable_c48cf31ab_4_2",
+      "step_id": "step_setProjectEnvironmentVariable_assertUpdated_c48cf31ab_4_2",
       "agent": "script",
       "tool": "python",
       "parameters": {
-        "path": "components/workspace/update-workspace-config.py",
+        "path": "components/workspace/set-project-environment.py",
         "args": [
-          "remote-env",
-          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
-          "FOUNDRY_MODEL_DEPLOYMENT_NAME",
-          "${{env:FOUNDRY_MODEL_DEPLOYMENT_NAME}}"
-        ],
-        "show_script": true
-      },
-      "description": "Add FOUNDRY_MODEL_DEPLOYMENT_NAME to the generated App Service appSettings in infra/azure.bicep and verify the saved entry.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_setRemoteEnvironmentVariable_c48cf31ab_4_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:workspace",
-        "operation:remote-environment",
-        "step_retry_timeout: 120"
-      ]
-    },
-    {
-      "step_id": "step_setRemoteEnvironmentVariable_c48cf31ab_4_3",
-      "agent": "script",
-      "tool": "python",
-      "parameters": {
-        "path": "components/workspace/update-workspace-config.py",
-        "args": [
-          "remote-env",
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "FOUNDRY_PROJECT_ENDPOINT",
           "${{env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT}}"
         ],
         "show_script": true
       },
-      "description": "Add FOUNDRY_PROJECT_ENDPOINT to the generated App Service appSettings in infra/azure.bicep and verify the saved entry.",
+      "description": "Set FOUNDRY_PROJECT_ENDPOINT in the dev project environment and verify the saved entry.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_setRemoteEnvironmentVariable_c48cf31ab_4_2"
+        "step_setProjectEnvironmentVariable_assertUpdated_c48cf31ab_4_1"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
         "component:workspace",
-        "operation:remote-environment",
-        "step_retry_timeout: 120"
+        "operation:project-environment"
       ]
     },
     {
-      "step_id": "step_setRemoteEnvironmentVariable_c48cf31ab_4_4",
+      "step_id": "step_setProjectEnvironmentVariable_assertUpdated_c48cf31ab_4_3",
       "agent": "script",
       "tool": "python",
       "parameters": {
-        "path": "components/workspace/update-workspace-config.py",
+        "path": "components/workspace/set-project-environment.py",
         "args": [
-          "remote-env",
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "FOUNDRY_PROJECT_RESOURCE_ID",
           "${{env:AZURE_AI_FOUNDRY_PROJECT_RESOURCE_ID}}"
         ],
         "show_script": true
       },
-      "description": "Add FOUNDRY_PROJECT_RESOURCE_ID to the generated App Service appSettings in infra/azure.bicep and verify the saved entry.",
+      "description": "Set FOUNDRY_PROJECT_RESOURCE_ID in the dev project environment and verify the saved entry.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_setRemoteEnvironmentVariable_c48cf31ab_4_3"
+        "step_setProjectEnvironmentVariable_assertUpdated_c48cf31ab_4_2"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
         "component:workspace",
-        "operation:remote-environment",
-        "step_retry_timeout: 120"
+        "operation:project-environment"
+      ]
+    },
+    {
+      "step_id": "step_setProjectEnvironmentVariable_assertUpdated_c48cf31ab_4_4",
+      "agent": "script",
+      "tool": "python",
+      "parameters": {
+        "path": "components/workspace/set-project-environment.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "FOUNDRY_RBAC_MODE",
+          "automatic"
+        ],
+        "show_script": true
+      },
+      "description": "Set FOUNDRY_RBAC_MODE in the dev project environment and verify the saved entry.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setProjectEnvironmentVariable_assertUpdated_c48cf31ab_4_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:workspace",
+        "operation:project-environment"
       ]
     },
     {
@@ -1548,7 +1541,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_setRemoteEnvironmentVariable_c48cf31ab_4_4"
+        "step_setProjectEnvironmentVariable_assertUpdated_c48cf31ab_4_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -4056,11 +4049,20 @@
       ]
     },
     {
-      "step_id": "step_assertCurrentTurnReply_assert_c48cf31ab_11_2",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the active agent conversation shows the current user message \"Briefly explain a Teams agent in one sentence.\", followed by a newer, completed, non-empty assistant response associated with that same message. The fixed startup greeting alone is not sufficient. The message composer is ready for the next turn and no response-generation indicator is visible.",
+      "step_id": "step_clearCopilotChatHover_c48cf31ab_11_2",
+      "agent": "script",
+      "tool": "python",
+      "parameters": {
+        "path": "components/browser/copilot/add-if-offered.py",
+        "args": [
+          "9223",
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}/appPackage/build/manifest.dev.json",
+          "clear-chat-hover",
+          "Briefly explain a Teams agent in one sentence."
+        ],
+        "show_script": true
+      },
+      "description": "Move the pointer to the measured visible composer in the owned Copilot chat after the current message is sent, dismissing hover popups without clicking, navigating or editing messages.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -4072,13 +4074,35 @@
       "postconditions": [],
       "tags": [
         "component:browser",
+        "host_surface:copilot",
+        "action:clear-chat-hover",
+        "step_retry_timeout:30"
+      ]
+    },
+    {
+      "step_id": "step_assertCurrentTurnReply_assert_c48cf31ab_11_3",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the active agent conversation shows the current user message \"Briefly explain a Teams agent in one sentence.\", followed by a newer, completed, non-empty assistant response associated with that same message. The fixed startup greeting alone is not sufficient. The message composer is ready for the next turn and no response-generation indicator is visible.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_clearCopilotChatHover_c48cf31ab_11_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
         "action:assert-current-turn-reply",
         "entry_state:reply-complete",
         "step_retry_timeout:120"
       ]
     },
     {
-      "step_id": "step_assertChatNotContains_assert_c48cf31ab_11_3",
+      "step_id": "step_assertChatNotContains_assert_c48cf31ab_11_4",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -4088,7 +4112,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertCurrentTurnReply_assert_c48cf31ab_11_2"
+        "step_assertCurrentTurnReply_assert_c48cf31ab_11_3"
       ],
       "preconditions": [],
       "postconditions": [],

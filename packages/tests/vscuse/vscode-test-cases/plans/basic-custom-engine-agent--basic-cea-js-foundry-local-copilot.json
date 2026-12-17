@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 102,
+    "total_steps": 103,
     "name": "basic-cea-js-foundry-local-copilot",
     "description": {
       "owner": "",
@@ -116,8 +116,9 @@
       "step_sendCopilotMessage_focusInput_c48e1f038_7_1",
       "step_sendCopilotMessage_type_c48e1f038_7_1",
       "step_sendCopilotMessage_send_c48e1f038_7_1",
-      "step_assertCurrentTurnReply_assert_c48e1f038_7_2",
-      "step_assertChatNotContains_assert_c48e1f038_7_3"
+      "step_clearCopilotChatHover_c48e1f038_7_2",
+      "step_assertCurrentTurnReply_assert_c48e1f038_7_3",
+      "step_assertChatNotContains_assert_c48e1f038_7_4"
     ],
     "tags": [
       "case_id:basic-cea-js-foundry-local-copilot",
@@ -2402,11 +2403,20 @@
       ]
     },
     {
-      "step_id": "step_assertCurrentTurnReply_assert_c48e1f038_7_2",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the active agent conversation shows the current user message \"Briefly explain a Teams agent in one sentence.\", followed by a newer, completed, non-empty assistant response associated with that same message. The fixed startup greeting alone is not sufficient. The message composer is ready for the next turn and no response-generation indicator is visible.",
+      "step_id": "step_clearCopilotChatHover_c48e1f038_7_2",
+      "agent": "script",
+      "tool": "python",
+      "parameters": {
+        "path": "components/browser/copilot/add-if-offered.py",
+        "args": [
+          "9223",
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}/appPackage/build/manifest.local.json",
+          "clear-chat-hover",
+          "Briefly explain a Teams agent in one sentence."
+        ],
+        "show_script": true
+      },
+      "description": "Move the pointer to the measured visible composer in the owned Copilot chat after the current message is sent, dismissing hover popups without clicking, navigating or editing messages.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -2418,13 +2428,35 @@
       "postconditions": [],
       "tags": [
         "component:browser",
+        "host_surface:copilot",
+        "action:clear-chat-hover",
+        "step_retry_timeout:30"
+      ]
+    },
+    {
+      "step_id": "step_assertCurrentTurnReply_assert_c48e1f038_7_3",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the active agent conversation shows the current user message \"Briefly explain a Teams agent in one sentence.\", followed by a newer, completed, non-empty assistant response associated with that same message. The fixed startup greeting alone is not sufficient. The message composer is ready for the next turn and no response-generation indicator is visible.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_clearCopilotChatHover_c48e1f038_7_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
         "action:assert-current-turn-reply",
         "entry_state:reply-complete",
         "step_retry_timeout:120"
       ]
     },
     {
-      "step_id": "step_assertChatNotContains_assert_c48e1f038_7_3",
+      "step_id": "step_assertChatNotContains_assert_c48e1f038_7_4",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2434,7 +2466,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertCurrentTurnReply_assert_c48e1f038_7_2"
+        "step_assertCurrentTurnReply_assert_c48e1f038_7_3"
       ],
       "preconditions": [],
       "postconditions": [],
