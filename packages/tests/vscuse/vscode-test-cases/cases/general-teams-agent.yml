@@ -336,6 +336,245 @@ cases:
         open-app,
         check-general-chat-openai,
       ]
+  - id: general-teams-ts-foundry-remote-teams
+    scenarioId: SCN-TOOLKIT-PROVISION-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-general-ts-foundry,
+        check-general-ts-foundry,
+        check-foundry-hosting,
+        configure-foundry-remote,
+        login-azure,
+        login-m365,
+        provision-arm,
+        deploy,
+        f5-teams-remote-node,
+        open-app,
+        check-foundry-thread-chat,
+      ]
+  - id: general-teams-ts-foundry-local-teams
+    scenarioId: SCN-TOOLKIT-LOCAL-DEBUG-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-general-ts-foundry,
+        check-general-ts-foundry,
+        login-foundry-cli,
+        login-m365,
+        f5-teams-local,
+        open-app,
+        check-foundry-thread-chat,
+      ]
+  - id: general-teams-ts-foundry-playground
+    scenarioId: SCN-TOOLKIT-LOCAL-DEBUG-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-general-ts-foundry,
+        check-general-ts-foundry,
+        login-foundry-cli,
+        f5-playground,
+        open-app,
+        check-foundry-chat,
+      ]
+  - id: general-teams-ts-foundry-remote-copilot
+    scenarioId: SCN-TOOLKIT-PROVISION-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    featureFlags:
+      - TEAMSFX_CEA_ENABLED=true
+    steps:
+      [
+        scaffold-general-ts-foundry,
+        check-general-ts-foundry,
+        check-foundry-remote-copilot-launch,
+        check-foundry-hosting,
+        configure-foundry-remote,
+        login-azure,
+        login-m365,
+        provision-arm,
+        deploy,
+        f5-copilot-remote,
+        open-agent,
+        check-foundry-chat,
+      ]
+  - id: general-teams-ts-foundry-local-copilot
+    scenarioId: SCN-TOOLKIT-LOCAL-DEBUG-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    featureFlags:
+      - TEAMSFX_CEA_ENABLED=true
+    steps:
+      [
+        scaffold-general-ts-foundry,
+        check-general-ts-foundry,
+        check-foundry-local-copilot-launch,
+        login-foundry-cli,
+        login-m365,
+        f5-copilot-local,
+        open-agent,
+        check-foundry-chat,
+      ]
+  - id: general-teams-js-foundry-remote-teams
+    scenarioId: SCN-TOOLKIT-PROVISION-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-general-js-foundry,
+        check-general-js-foundry,
+        check-foundry-hosting,
+        configure-foundry-remote,
+        login-azure,
+        login-m365,
+        provision-arm,
+        deploy,
+        f5-teams-remote-node,
+        open-app,
+        check-foundry-thread-chat,
+      ]
+  - id: general-teams-js-foundry-local-teams
+    scenarioId: SCN-TOOLKIT-LOCAL-DEBUG-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-general-js-foundry,
+        check-general-js-foundry,
+        login-foundry-cli,
+        login-m365,
+        f5-teams-local,
+        open-app,
+        check-foundry-thread-chat,
+      ]
+  - id: general-teams-js-foundry-playground
+    scenarioId: SCN-TOOLKIT-LOCAL-DEBUG-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-general-js-foundry,
+        check-general-js-foundry,
+        login-foundry-cli,
+        f5-playground,
+        open-app,
+        check-foundry-chat,
+      ]
+  - id: general-teams-js-foundry-remote-copilot
+    scenarioId: SCN-TOOLKIT-PROVISION-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    featureFlags:
+      - TEAMSFX_CEA_ENABLED=true
+    steps:
+      [
+        scaffold-general-js-foundry,
+        check-general-js-foundry,
+        check-foundry-remote-copilot-launch,
+        check-foundry-hosting,
+        configure-foundry-remote,
+        login-azure,
+        login-m365,
+        provision-arm,
+        deploy,
+        f5-copilot-remote,
+        open-agent,
+        check-foundry-chat,
+      ]
+  - id: general-teams-js-foundry-local-copilot
+    scenarioId: SCN-TOOLKIT-LOCAL-DEBUG-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    featureFlags:
+      - TEAMSFX_CEA_ENABLED=true
+    steps:
+      [
+        scaffold-general-js-foundry,
+        check-general-js-foundry,
+        check-foundry-local-copilot-launch,
+        login-foundry-cli,
+        login-m365,
+        f5-copilot-local,
+        open-agent,
+        check-foundry-chat,
+      ]
+  - id: general-teams-py-foundry-remote-teams
+    scenarioId: SCN-TOOLKIT-PROVISION-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-general-py-foundry,
+        check-general-py-foundry,
+        create-python-environment,
+        check-foundry-hosting,
+        configure-foundry-remote,
+        login-azure,
+        login-m365,
+        provision-arm,
+        deploy,
+        f5-teams-remote-python,
+        open-app,
+        check-foundry-thread-chat,
+      ]
+  - id: general-teams-py-foundry-local-teams
+    scenarioId: SCN-TOOLKIT-LOCAL-DEBUG-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-general-py-foundry,
+        check-general-py-foundry,
+        create-python-environment,
+        login-foundry-cli,
+        login-m365,
+        f5-teams-local,
+        open-app,
+        check-foundry-thread-chat,
+      ]
+  - id: general-teams-py-foundry-playground
+    scenarioId: SCN-TOOLKIT-LOCAL-DEBUG-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-general-py-foundry,
+        check-general-py-foundry,
+        create-python-environment,
+        login-foundry-cli,
+        f5-playground,
+        open-app,
+        check-foundry-chat,
+      ]
+  - id: general-teams-py-foundry-remote-copilot
+    scenarioId: SCN-TOOLKIT-PROVISION-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    featureFlags:
+      - TEAMSFX_CEA_ENABLED=true
+    steps:
+      [
+        scaffold-general-py-foundry,
+        check-general-py-foundry,
+        create-python-environment,
+        check-foundry-remote-copilot-launch,
+        check-foundry-hosting,
+        configure-foundry-remote,
+        login-azure,
+        login-m365,
+        provision-arm,
+        deploy,
+        f5-copilot-remote,
+        open-agent,
+        check-foundry-chat,
+      ]
+  - id: general-teams-py-foundry-local-copilot
+    scenarioId: SCN-TOOLKIT-LOCAL-DEBUG-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    featureFlags:
+      - TEAMSFX_CEA_ENABLED=true
+    steps:
+      [
+        scaffold-general-py-foundry,
+        check-general-py-foundry,
+        create-python-environment,
+        check-foundry-local-copilot-launch,
+        login-foundry-cli,
+        login-m365,
+        f5-copilot-local,
+        open-agent,
+        check-foundry-chat,
+      ]
 
 steps:
   scaffold-general-ts-azure-openai:
@@ -869,3 +1108,302 @@ steps:
         expect:
           replied: true
           notContains: ["error"]
+  login-foundry-cli:
+    type: login
+    with:
+      type: azureCli
+      account: ${{env:AZURE_ACCOUNT_NAME}}
+      password: ${{secret:AZURE_ACCOUNT_PASSWORD}}
+      tenant: ${{env:M365_TENANT_ID}}
+  scaffold-general-ts-foundry:
+    type: scaffold
+    with:
+      template: custom-copilot-basic
+      answers:
+        - question: projectType
+          value: teams-agent-and-app-type
+        - question: teamsAppType
+          value: custom-copilot-basic
+        - question: llmService
+          value: llm-service-foundry
+        - question: foundryProjectEndpoint
+          type: text
+          value: ${{env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT}}
+        - question: foundryModelDeploymentName
+          type: text
+          value: ${{env:FOUNDRY_MODEL_DEPLOYMENT_NAME}}
+        - question: language
+          value: typescript
+        - question: workspaceFolder
+          value: default
+        - question: appName
+          type: text
+          value: ${{var:app_name:vscuse_app_#####}}
+  check-general-ts-foundry:
+    type: checks
+    with:
+      - type: file
+        path: package.json
+        expect:
+          contains:
+            - "@azure/ai-projects"
+      - type: file
+        path: src/config.ts
+        expect:
+          contains:
+            - AzureCliCredential
+            - ManagedIdentityCredential
+            - AIProjectClient
+            - FOUNDRY_PROJECT_ENDPOINT
+            - FOUNDRY_MODEL_DEPLOYMENT_NAME
+          notContains:
+            - AZURE_OPENAI_API_KEY
+            - OPENAI_API_KEY
+            - AOAI_API_KEY
+      - type: file
+        path: m365agents.yml
+        expect:
+          contains:
+            - "version: v1.14"
+            - foundry/prepare
+            - "provision:"
+            - "deploy:"
+      - type: file
+        path: m365agents.playground.yml
+        expect:
+          contains:
+            - "version: v1.14"
+            - foundry/prepare
+      - type: file
+        path: src/index.ts
+        expect:
+          exists: true
+      - type: file
+        path: src/app/app.ts
+        expect:
+          exists: true
+      - type: file
+        path: .vscode/launch.json
+        expect:
+          contains:
+            - Launch Remote in Teams (Chrome)
+            - Debug in Teams (Chrome)
+            - Debug in Microsoft 365 Agents Playground
+      - type: file
+        path: appPackage/manifest.json
+        expect:
+          contains:
+            - '"manifestVersion": "1.31"'
+  configure-foundry-remote:
+    type: projectEnvironment
+    with:
+      variables:
+        FOUNDRY_PROJECT_ENDPOINT: ${{env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT}}
+        FOUNDRY_MODEL_DEPLOYMENT_NAME: ${{env:FOUNDRY_MODEL_DEPLOYMENT_NAME}}
+        FOUNDRY_PROJECT_RESOURCE_ID: ${{env:AZURE_AI_FOUNDRY_PROJECT_RESOURCE_ID}}
+        FOUNDRY_RBAC_MODE: automatic
+  check-foundry-hosting:
+    type: checks
+    with:
+      - type: file
+        path: infra/azure.bicep
+        expect:
+          contains:
+            - ManagedIdentity/userAssignedIdentities
+            - FOUNDRY_MANAGED_IDENTITY_CLIENT_ID
+            - RUNNING_ON_AZURE
+            - foundry-access.bicep
+  check-foundry-thread-chat:
+    type: checks
+    with:
+      - type: chat
+        send: How to develop agent for Teams?
+        expect:
+          replied: true
+          currentTurn: true
+          notContains:
+            - Foundry access failed
+            - error
+  check-foundry-chat:
+    type: checks
+    with:
+      - type: chat
+        send: Briefly explain a Teams agent in one sentence.
+        expect:
+          replied: true
+          currentTurn: true
+          notContains:
+            - Foundry access failed
+            - error
+  check-foundry-remote-copilot-launch:
+    type: checks
+    with:
+      - type: file
+        path: m365agents.yml
+        expect:
+          contains: ["teamsApp/extendToM365"]
+      - type: file
+        path: .vscode/launch.json
+        expect:
+          contains:
+            - Launch Remote in Copilot (Chrome)
+  check-foundry-local-copilot-launch:
+    type: checks
+    with:
+      - type: file
+        path: m365agents.yml
+        expect:
+          contains: ["teamsApp/extendToM365"]
+      - type: file
+        path: .vscode/launch.json
+        expect:
+          contains:
+            - Debug in Copilot (Chrome)
+  scaffold-general-js-foundry:
+    type: scaffold
+    with:
+      template: custom-copilot-basic
+      answers:
+        - question: projectType
+          value: teams-agent-and-app-type
+        - question: teamsAppType
+          value: custom-copilot-basic
+        - question: llmService
+          value: llm-service-foundry
+        - question: foundryProjectEndpoint
+          type: text
+          value: ${{env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT}}
+        - question: foundryModelDeploymentName
+          type: text
+          value: ${{env:FOUNDRY_MODEL_DEPLOYMENT_NAME}}
+        - question: language
+          value: javascript
+        - question: workspaceFolder
+          value: default
+        - question: appName
+          type: text
+          value: ${{var:app_name:vscuse_app_#####}}
+  check-general-js-foundry:
+    type: checks
+    with:
+      - type: file
+        path: package.json
+        expect:
+          contains:
+            - "@azure/ai-projects"
+      - type: file
+        path: src/config.js
+        expect:
+          contains:
+            - AzureCliCredential
+            - ManagedIdentityCredential
+            - AIProjectClient
+            - FOUNDRY_PROJECT_ENDPOINT
+            - FOUNDRY_MODEL_DEPLOYMENT_NAME
+          notContains:
+            - AZURE_OPENAI_API_KEY
+            - OPENAI_API_KEY
+            - AOAI_API_KEY
+      - type: file
+        path: m365agents.yml
+        expect:
+          contains:
+            - "version: v1.14"
+            - foundry/prepare
+            - "provision:"
+            - "deploy:"
+      - type: file
+        path: m365agents.playground.yml
+        expect:
+          contains:
+            - "version: v1.14"
+            - foundry/prepare
+      - type: file
+        path: src/index.js
+        expect:
+          exists: true
+      - type: file
+        path: src/app/app.js
+        expect:
+          exists: true
+      - type: file
+        path: .vscode/launch.json
+        expect:
+          contains:
+            - Launch Remote in Teams (Chrome)
+            - Debug in Teams (Chrome)
+            - Debug in Microsoft 365 Agents Playground
+      - type: file
+        path: src/index.js
+        expect:
+          exists: false
+  scaffold-general-py-foundry:
+    type: scaffold
+    with:
+      template: custom-copilot-basic
+      answers:
+        - question: projectType
+          value: teams-agent-and-app-type
+        - question: teamsAppType
+          value: custom-copilot-basic
+        - question: llmService
+          value: llm-service-foundry
+        - question: foundryProjectEndpoint
+          type: text
+          value: ${{env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT}}
+        - question: foundryModelDeploymentName
+          type: text
+          value: ${{env:FOUNDRY_MODEL_DEPLOYMENT_NAME}}
+        - question: language
+          value: python
+        - question: workspaceFolder
+          value: default
+        - question: appName
+          type: text
+          value: ${{var:app_name:vscuse_app_#####}}
+  check-general-py-foundry:
+    type: checks
+    with:
+      - type: file
+        path: src/requirements.txt
+        expect:
+          contains:
+            - azure-ai-projects
+      - type: file
+        path: src/config.py
+        expect:
+          contains:
+            - AzureCliCredential
+            - ManagedIdentityCredential
+            - AIProjectClient
+            - FOUNDRY_PROJECT_ENDPOINT
+            - FOUNDRY_MODEL_DEPLOYMENT_NAME
+          notContains:
+            - AZURE_OPENAI_API_KEY
+            - OPENAI_API_KEY
+            - AOAI_API_KEY
+      - type: file
+        path: m365agents.yml
+        expect:
+          contains:
+            - "version: v1.14"
+            - foundry/prepare
+            - "provision:"
+            - "deploy:"
+      - type: file
+        path: m365agents.playground.yml
+        expect:
+          contains:
+            - "version: v1.14"
+            - foundry/prepare
+      - type: file
+        path: src/app.py
+        expect:
+          exists: true
+      - type: file
+        path: .vscode/launch.json
+        expect:
+          contains:
+            - Launch Remote (Chrome)
+            - Debug in Teams (Chrome)
+            - Debug in Microsoft 365 Agents Playground

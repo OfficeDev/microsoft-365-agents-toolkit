@@ -48,6 +48,36 @@ records live validation results and outstanding work. See the owning operation
 spec for VCB-244 through VCB-247 and the execution guide for the existing tenant
 inputs.
 
+## Remaining Foundry template coverage
+
+The other six advertised families add 60 Foundry cases alongside the Basic CEA
+coverage:
+
+| Family              | Additional Foundry cases |
+| ------------------- | -----------------------: |
+| Weather             |                       10 |
+| General Teams Agent |                       15 |
+| RAG Customize       |                       15 |
+| Azure AI Search     |                        9 |
+| Custom API          |                        9 |
+| Collaborator        |                        2 |
+
+Each case covers an existing language/target cell, not a duplicate for each legacy
+provider. Applicable Copilot flags and Python preparation are retained. The four
+legacy missing/invalid-model-key feature cases are not cloned into the keyless
+provider.
+
+Search cases additionally require `FOUNDRY_EMBEDDING_DEPLOYMENT_NAME` and an
+existing compatible Search fixture. Search API-key authentication stays separate
+from keyless Foundry chat/embeddings. Do not run indexer setup or change a shared
+index merely to make a case pass.
+
+The model file is template-specific: Weather uses `src/agent.*`, Collaborator
+uses `src/utils/config.ts`, and the other families use `src/config.*`. Python
+Custom API dependencies are in root `requirements.txt`; the other Python
+families use `src/requirements.txt`. General Teams checks retain the recorded
+reply-thread navigation rather than replacing it with a personal-chat assertion.
+
 ## Model findings
 
 Authoring these fixtures exposed six gaps in the first contract draft:
