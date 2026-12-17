@@ -11,6 +11,7 @@
 | SCN-CREATE-MESSAGE-EXTENSION-03 | L1 | scenario | per-PR | InMemoryRuntime | Scaffold the Python message extension template. | The scaffold selects the Python subtree and omits TypeScript-only package files. |
 | SCN-CREATE-MESSAGE-EXTENSION-04 | L1 | scenario | per-PR | InMemoryRuntime | Run the scaffold pipeline. | The only pipeline step is `require-empty-target`. |
 | SCN-CREATE-MESSAGE-EXTENSION-05 | L1 | scenario | per-PR | InMemoryRuntime | Scaffold into a target that already contains a file. | The scaffold fails with `REQUIRE_EMPTY_TARGET` before writing files. |
+| SCN-CREATE-MESSAGE-EXTENSION-06 | L1 | scenario | per-PR | InMemoryRuntime | Render the TypeScript or Python message extension manifest. | `validDomains` retains the bot domain and the link preview domain without granting access to all of `*.com`. |
 
 ## Flow
 

@@ -15,7 +15,7 @@ import { AzureScopes, environmentNameManager } from "@microsoft/teamsfx-core";
 import { assert } from "chai";
 import fs from "fs-extra";
 import { CliHelper } from "../../commonlib/cliHelper";
-import { EnvConstants } from "../../commonlib/constants";
+import { EnvConstants, localBotEnvironment } from "../../commonlib/constants";
 import {
   getResourceGroupNameFromResourceId,
   getSiteNameFromResourceId,
@@ -91,7 +91,7 @@ describe("Teams Collaborator Agent for csharp version", function () {
         testFolder,
         Capability.TeamsCollaboratorAgent,
         env,
-        options
+        options,
       );
 
       // Validate Scaffold
@@ -103,8 +103,7 @@ describe("Teams Collaborator Agent for csharp version", function () {
       // Local Debug (Provision)
       await CliHelper.provisionProject(projectPath, "", "local", {
         ...process.env,
-        BOT_DOMAIN: "test.ngrok.io",
-        BOT_ENDPOINT: "https://test.ngrok.io",
+        ...localBotEnvironment,
       });
       console.log(`[Successfully] provision for ${projectPath}`);
 
@@ -129,14 +128,14 @@ describe("Teams Collaborator Agent for csharp version", function () {
       assert.equal(bot?.botId, context.BOT_ID);
       assert.equal(
         bot?.messagingEndpoint,
-        "https://test.ngrok.io/api/messages"
+        `${localBotEnvironment.BOT_ENDPOINT}/api/messages`,
       );
 
       // Remote Provision
       const result = await createResourceGroup(resourceGroupName, "westus");
       assert.isTrue(
         result,
-        `failed to create resource group: ${resourceGroupName}`
+        `failed to create resource group: ${resourceGroupName}`,
       );
 
       await CliHelper.provisionProject(projectPath, "", "dev", {
@@ -156,7 +155,7 @@ describe("Teams Collaborator Agent for csharp version", function () {
         context[EnvConstants.BOT_AZURE_APP_SERVICE_RESOURCE_ID];
       assert.exists(
         appServiceResourceId,
-        "Azure App Service resource ID should exist"
+        "Azure App Service resource ID should exist",
       );
 
       const tokenProvider = MockAzureAccountProvider;
@@ -168,18 +167,18 @@ describe("Teams Collaborator Agent for csharp version", function () {
         subscription,
         getResourceGroupNameFromResourceId(appServiceResourceId),
         getSiteNameFromResourceId(appServiceResourceId),
-        token as string
+        token as string,
       );
       assert.exists(response, "Web app settings should exist");
       assert.equal(
         response["WEBSITE_RUN_FROM_PACKAGE"],
         "1",
-        "Run from package should be 1"
+        "Run from package should be 1",
       );
       assert.equal(
         response["RUNNING_ON_AZURE"],
         "1",
-        "Running on azure should be 1"
+        "Running on azure should be 1",
       );
 
       // Remote Deploy
@@ -188,6 +187,6 @@ describe("Teams Collaborator Agent for csharp version", function () {
       // Validate Deploy
       context = await readContextMultiEnvV3(projectPath, envName);
       assert.exists(context, "env file should exist");
-    }
+    },
   );
 });

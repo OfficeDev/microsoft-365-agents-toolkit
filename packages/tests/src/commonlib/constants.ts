@@ -33,6 +33,13 @@ export class PluginId {
 
 export const globalResourceGroupLocation = "westus";
 
+// These provision-only fixtures verify the registered URL without running a tunnel.
+const localBotDomain = "bot.example.com";
+export const localBotEnvironment = {
+  BOT_DOMAIN: localBotDomain,
+  BOT_ENDPOINT: `https://${localBotDomain}`,
+};
+
 export const fileEncoding = "utf8";
 
 export type CliCapabilities =

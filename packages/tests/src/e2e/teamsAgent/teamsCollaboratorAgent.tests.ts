@@ -15,7 +15,7 @@ import { AzureScopes, environmentNameManager } from "@microsoft/teamsfx-core";
 import { assert } from "chai";
 import fs from "fs-extra";
 import { CliHelper } from "../../commonlib/cliHelper";
-import { EnvConstants } from "../../commonlib/constants";
+import { EnvConstants, localBotEnvironment } from "../../commonlib/constants";
 import {
   getResourceGroupNameFromResourceId,
   getSiteNameFromResourceId,
@@ -100,8 +100,7 @@ describe("Teams Collaborator Agent", function () {
       // Local Debug (Provision)
       await CliHelper.provisionProject(projectPath, "", "local", {
         ...process.env,
-        BOT_DOMAIN: "test.ngrok.io",
-        BOT_ENDPOINT: "https://test.ngrok.io",
+        ...localBotEnvironment,
       });
       console.log(`[Successfully] provision for ${projectPath}`);
 
@@ -126,7 +125,7 @@ describe("Teams Collaborator Agent", function () {
       assert.equal(bot?.botId, context.BOT_ID);
       assert.equal(
         bot?.messagingEndpoint,
-        "https://test.ngrok.io/api/messages",
+        `${localBotEnvironment.BOT_ENDPOINT}/api/messages`,
       );
 
       // Local Debug (Deploy)
