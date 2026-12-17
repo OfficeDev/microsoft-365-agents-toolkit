@@ -1,6 +1,6 @@
 version: 1
 
-# Both TypeScript launch targets use Azure OpenAI rather than a Foundry project.
+# Both TypeScript launch targets cover Azure OpenAI and the Foundry project option.
 cases:
   - id: collaborator-ts-azure-openai-local-teams
     scenarioId: SCN-CREATE-COLLABORATOR-01
@@ -25,6 +25,31 @@ cases:
         f5-playground,
         open-app,
         check-collaborator-playground-chat,
+      ]
+  - id: collaborator-ts-foundry-local-teams
+    scenarioId: SCN-TOOLKIT-LOCAL-DEBUG-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-collaborator-ts-foundry,
+        check-collaborator-ts-foundry,
+        login-foundry-cli,
+        login-m365,
+        f5-teams-local,
+        open-app,
+        check-foundry-chat,
+      ]
+  - id: collaborator-ts-foundry-playground
+    scenarioId: SCN-TOOLKIT-LOCAL-DEBUG-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-collaborator-ts-foundry,
+        check-collaborator-ts-foundry,
+        login-foundry-cli,
+        f5-playground,
+        open-app,
+        check-foundry-playground-chat,
       ]
 
 steps:
@@ -149,3 +174,125 @@ steps:
         send: "@Collaborator create a task to review the proposal by Friday"
         expect:
           replied: true
+  login-foundry-cli:
+    type: login
+    with:
+      type: azureCli
+      account: ${{env:AZURE_ACCOUNT_NAME}}
+      password: ${{secret:AZURE_ACCOUNT_PASSWORD}}
+      tenant: ${{env:M365_TENANT_ID}}
+  scaffold-collaborator-ts-foundry:
+    type: scaffold
+    with:
+      template: teams-collaborator-agent
+      answers:
+        - question: projectType
+          value: teams-agent-and-app-type
+        - question: teamsAppType
+          value: teams-collaborator-agent
+        - question: llmService
+          value: llm-service-foundry
+        - question: foundryProjectEndpoint
+          type: text
+          value: ${{env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT}}
+        - question: foundryModelDeploymentName
+          type: text
+          value: ${{env:FOUNDRY_MODEL_DEPLOYMENT_NAME}}
+        - question: workspaceFolder
+          value: default
+        - question: appName
+          type: text
+          value: ${{var:app_name:vscuse_app_#####}}
+  check-collaborator-ts-foundry:
+    type: checks
+    with:
+      - type: file
+        path: package.json
+        expect:
+          contains:
+            - "@azure/ai-projects"
+      - type: file
+        path: src/utils/config.ts
+        expect:
+          contains:
+            - AzureCliCredential
+            - ManagedIdentityCredential
+            - AIProjectClient
+            - FOUNDRY_PROJECT_ENDPOINT
+            - FOUNDRY_MODEL_DEPLOYMENT_NAME
+          notContains:
+            - AZURE_OPENAI_API_KEY
+            - OPENAI_API_KEY
+            - AOAI_API_KEY
+      - type: file
+        path: m365agents.yml
+        expect:
+          contains:
+            - "version: v1.14"
+            - foundry/prepare
+            - "provision:"
+            - "deploy:"
+      - type: file
+        path: m365agents.playground.yml
+        expect:
+          contains:
+            - "version: v1.14"
+            - foundry/prepare
+      - type: file
+        path: src/index.ts
+        expect:
+          exists: true
+      - type: file
+        path: src/agent/manager.ts
+        expect:
+          exists: true
+      - type: file
+        path: src/capabilities/registry.ts
+        expect:
+          contains:
+            - SUMMARIZER_CAPABILITY_DEFINITION
+            - ACTION_ITEMS_CAPABILITY_DEFINITION
+            - SEARCH_CAPABILITY_DEFINITION
+      - type: file
+        path: infra/azure.bicep
+        expect:
+          contains:
+            - Microsoft.Sql/servers
+            - SQL_CONNECTION_STRING
+      - type: file
+        path: .vscode/launch.json
+        expect:
+          contains:
+            - Launch Remote (Chrome)
+            - Debug in Teams (Chrome)
+            - Debug in Microsoft 365 Agents Playground
+          notContains:
+            - Launch Remote in Teams (Chrome)
+            - Debug in Copilot (Chrome)
+      - type: file
+        path: appPackage/manifest.json
+        expect:
+          contains:
+            - '"manifestVersion": "1.31"'
+  check-foundry-chat:
+    type: checks
+    with:
+      - type: chat
+        send: Create a task to review the proposal by Friday
+        expect:
+          replied: true
+          currentTurn: true
+          notContains:
+            - Foundry access failed
+            - error
+  check-foundry-playground-chat:
+    type: checks
+    with:
+      - type: chat
+        send: "@Collaborator Create a task to review the proposal by Friday"
+        expect:
+          replied: true
+          currentTurn: true
+          notContains:
+            - Foundry access failed
+            - error

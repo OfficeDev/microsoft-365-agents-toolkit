@@ -1091,6 +1091,292 @@ test("VCB-247: current-turn Copilot checks clear hover only after sending the ow
   }
 });
 
+const remainingFoundryMatrices = [
+  ["weather-agent.yml", "weather", ["ts", "js"], 5],
+  ["general-teams-agent.yml", "general-teams", ["ts", "js", "py"], 5],
+  ["custom-copilot-rag-customize.yml", "rag-customize", ["ts", "js", "py"], 5],
+  [
+    "custom-copilot-rag-azure-ai-search.yml",
+    "rag-azure-ai-search",
+    ["ts", "js", "py"],
+    3,
+  ],
+  [
+    "custom-copilot-rag-custom-api.yml",
+    "rag-custom-api",
+    ["ts", "js", "py"],
+    3,
+  ],
+  ["teams-collaborator-agent.yml", "collaborator", ["ts"], 2],
+];
+
+test("VCB-248: all remaining advertised families have one Foundry case per supported language and target", async () => {
+  let total = 0;
+  for (const [
+    fileName,
+    prefix,
+    languages,
+    targetCount,
+  ] of remainingFoundryMatrices) {
+    const compiled = await compileFixture(fileName, (text) => text);
+    assert.ok(compiled.ok, JSON.stringify(compiled.diagnostics));
+    const foundry = compiled.value.filter(({ caseId }) =>
+      caseId.includes("-foundry-"),
+    );
+    const targets = [
+      "playground",
+      "local-teams",
+      ...(targetCount >= 3 ? ["remote-teams"] : []),
+      ...(targetCount === 5 ? ["local-copilot", "remote-copilot"] : []),
+    ];
+    assert.deepEqual(
+      foundry.map(({ caseId }) => caseId).sort(),
+      languages
+        .flatMap((language) =>
+          targets.map((target) => `${prefix}-${language}-foundry-${target}`),
+        )
+        .sort(),
+      fileName,
+    );
+    const bundle = require("yaml").parse(
+      await fs.readFile(path.join(casesDirectory, fileName), "utf8"),
+    );
+    for (const { caseId, plan } of foundry) {
+      const authored = bundle.cases.find((entry) => entry.id === caseId);
+      const legacy = bundle.cases.find(
+        (entry) => entry.id === caseId.replace("-foundry-", "-azure-openai-"),
+      );
+      assert.deepEqual(authored.featureFlags, legacy.featureFlags, caseId);
+      const text = JSON.stringify(plan);
+      assert.match(
+        text,
+        /Microsoft Foundry \(project \+ Microsoft Entra ID\)/,
+        caseId,
+      );
+      assert.doesNotMatch(
+        text,
+        /\$\{\{secret:(?:AZURE_)?OPENAI_API_KEY\}\}/,
+        caseId,
+      );
+      assert.equal(
+        plan.plan_metadata.tags.includes("app_auth:foundry-cli-user"),
+        !caseId.includes("-remote-"),
+        caseId,
+      );
+      if (caseId.includes("-remote-")) {
+        const setup = plan.steps.filter((step) =>
+          step.tags?.includes("operation:project-environment"),
+        );
+        assert.ok(
+          setup.some(
+            (step) =>
+              step.parameters.args[1] === "FOUNDRY_RBAC_MODE" &&
+              step.parameters.args[2] === "automatic",
+          ),
+          caseId,
+        );
+        assert.ok(
+          setup.some(
+            (step) => step.parameters.args[1] === "FOUNDRY_PROJECT_RESOURCE_ID",
+          ),
+          caseId,
+        );
+      }
+      if (caseId.includes("-py-")) {
+        assert.ok(
+          authored.steps.some(
+            (name) => bundle.steps[name].type === "pythonEnvironment",
+          ),
+          caseId,
+        );
+      }
+    }
+    total += foundry.length;
+  }
+  assert.equal(total, 60);
+});
+
+test("VCB-248: remaining Foundry coverage preserves every existing generated plan byte", async (context) => {
+  const plansDirectory = await fs.mkdtemp(
+    path.join(os.tmpdir(), "vscuse-foundry-all-compat-"),
+  );
+  context.after(() => fs.rm(plansDirectory, { recursive: true, force: true }));
+  const compiled = await setupGeneratedPlans({
+    plansDirectory,
+    onDiff: () => {},
+  });
+  assert.ok(compiled.ok, JSON.stringify(compiled.diagnostics));
+  const added = compiled.value.files.filter((name) =>
+    remainingFoundryMatrices.some(
+      ([_fileName, prefix]) =>
+        name.includes(`--${prefix}-`) && name.includes("-foundry-"),
+    ),
+  );
+  assert.equal(added.length, 60);
+  const existing = compiled.value.files.filter((name) => !added.includes(name));
+  assert.equal(existing.length, 214);
+  for (const name of existing) {
+    assert.deepEqual(
+      await fs.readFile(path.join(plansDirectory, name)),
+      await fs.readFile(path.join(__dirname, "../plans", name)),
+      name,
+    );
+  }
+});
+
+test("VCB-249: Foundry Search cases collect embeddings without borrowing legacy model credentials", async () => {
+  const compiled = await compileFixture(
+    "custom-copilot-rag-azure-ai-search.yml",
+    (text) => text,
+  );
+  assert.ok(compiled.ok, JSON.stringify(compiled.diagnostics));
+  const foundry = compiled.value.filter(({ caseId }) =>
+    caseId.includes("-foundry-"),
+  );
+  assert.equal(foundry.length, 9);
+  for (const { caseId, plan } of foundry) {
+    const typed = plan.steps
+      .filter((step) => step.tool === "type_text")
+      .map((step) => step.parameters.text);
+    assert.ok(
+      typed.includes("${{env:FOUNDRY_EMBEDDING_DEPLOYMENT_NAME}}"),
+      caseId,
+    );
+    assert.ok(
+      plan.steps.some((step) =>
+        step.description.includes("Embedding deployment name"),
+      ),
+      caseId,
+    );
+    const text = JSON.stringify(plan);
+    assert.match(text, /\$\{\{secret:AZURE_SEARCH_KEY\}\}/, caseId);
+    assert.match(text, /\$\{\{env:AZURE_SEARCH_ENDPOINT\}\}/, caseId);
+    assert.doesNotMatch(
+      text,
+      /\$\{\{env:AZURE_OPENAI_(?:ENDPOINT|EMBEDDING_DEPLOYMENT_NAME)\}\}/,
+      caseId,
+    );
+  }
+});
+
+test("VCB-250: Foundry parity keeps template-specific model paths, capabilities and fresh reply navigation", async () => {
+  for (const [
+    fileName,
+    prefix,
+    languages,
+    targetCount,
+  ] of remainingFoundryMatrices) {
+    const compiled = await compileFixture(fileName, (text) => text);
+    assert.ok(compiled.ok, JSON.stringify(compiled.diagnostics));
+    const foundry = compiled.value.filter(({ caseId }) =>
+      caseId.includes("-foundry-"),
+    );
+    assert.equal(foundry.length, languages.length * targetCount, fileName);
+    for (const { caseId, plan } of foundry) {
+      const language = /-(ts|js|py)-foundry-/.exec(caseId)[1];
+      const extension = language === "py" ? "py" : language;
+      const checks = plan.steps.filter(
+        (step) =>
+          step.parameters.path ===
+          "components/checks/verify-workspace-files.py",
+      );
+      const paths = checks.map((step) => step.parameters.args[2]);
+      const model =
+        prefix === "weather"
+          ? `src/agent.${extension}`
+          : prefix === "collaborator"
+            ? "src/utils/config.ts"
+            : `src/config.${extension}`;
+      const dependency =
+        language !== "py"
+          ? "package.json"
+          : prefix === "rag-custom-api"
+            ? "requirements.txt"
+            : "src/requirements.txt";
+      assert.ok(paths.includes(model), caseId);
+      assert.ok(paths.includes(dependency), caseId);
+      if (language === "js") {
+        assert.ok(
+          paths.every((name) => !name.endsWith(".ts")),
+          caseId,
+        );
+      }
+      assert.ok(
+        checks.some((step) => step.parameters.args.includes("AIProjectClient")),
+        caseId,
+      );
+      assert.match(JSON.stringify(plan), /Foundry access failed/, caseId);
+      if (prefix === "weather") {
+        assert.ok(
+          plan.steps.some((step) =>
+            step.tags?.includes("expectation:weather-forecast"),
+          ),
+          caseId,
+        );
+        assert.ok(
+          plan.steps.some(
+            (step) =>
+              step.tool === "type_text" &&
+              step.parameters.text === "What is the weather in Seattle today?",
+          ),
+          caseId,
+        );
+      }
+      if (prefix === "general-teams" && caseId.endsWith("-teams")) {
+        assert.ok(
+          plan.steps.some((step) =>
+            step.tags?.includes("action:open-reply-thread"),
+          ),
+          caseId,
+        );
+        assert.ok(
+          plan.steps.some((step) =>
+            step.description.includes("current assistant turn is complete"),
+          ),
+          caseId,
+        );
+      } else {
+        assert.ok(
+          plan.steps.some((step) =>
+            step.tags?.includes("action:assert-current-turn-reply"),
+          ),
+          caseId,
+        );
+      }
+      if (caseId.endsWith("-copilot")) {
+        assert.ok(
+          plan.steps.some((step) =>
+            step.tags?.includes("action:clear-chat-hover"),
+          ),
+          caseId,
+        );
+      }
+      if (prefix === "rag-custom-api")
+        assert.ok(
+          paths.includes("appPackage/apiSpecificationFile/openapi.yaml"),
+          caseId,
+        );
+      if (prefix === "collaborator")
+        assert.ok(paths.includes("src/capabilities/registry.ts"), caseId);
+      if (prefix === "rag-customize")
+        assert.ok(
+          paths.some((name) => name.startsWith("src/data/")),
+          caseId,
+        );
+    }
+  }
+});
+
+test("VCB-250: forecast expectations reject invalid opt-in values", async () => {
+  for (const value of ["false", '"true"']) {
+    const compiled = await compileFixture("weather-agent.yml", (text) =>
+      text.replace("weatherForecast: true", `weatherForecast: ${value}`),
+    );
+    assert.equal(compiled.ok, false);
+    assert.equal(compiled.diagnostics[0].code, "VCB_CHECK_ASSERTION_INVALID");
+  }
+});
+
 test("VCB-247: Foundry expansion preserves all 23 legacy Basic CEA plan bytes", async (context) => {
   const plansDirectory = await fs.mkdtemp(
     path.join(os.tmpdir(), "vscuse-foundry-compat-"),
@@ -1239,15 +1525,18 @@ test("VCB-216 / VCB-220 / VCB-221 / VCB-222 / VCB-223: every Copilot Chrome targ
   assert.equal(teams.diagnostics[0].code, "VCB_TARGET_INPUT_INVALID");
 });
 
-test("VCB-217: only two fresh local Teams apps use the recorded confirmation before chat", async () => {
+test("VCB-217: only declared fresh local Teams apps use the recorded confirmation before chat", async () => {
   const cases = [
     [
       "custom-copilot-rag-azure-ai-search.yml",
-      "rag-azure-ai-search-py-azure-openai-local-teams",
+      [
+        "rag-azure-ai-search-py-azure-openai-local-teams",
+        "rag-azure-ai-search-py-foundry-local-teams",
+      ],
     ],
     [
       "custom-copilot-rag-custom-api.yml",
-      "rag-custom-api-py-openai-local-teams",
+      ["rag-custom-api-py-openai-local-teams"],
     ],
   ];
   const recording = JSON.parse(
@@ -1262,7 +1551,9 @@ test("VCB-217: only two fresh local Teams apps use the recorded confirmation bef
   for (const [file, selected] of cases) {
     const result = await compileFixture(file, (source) => source);
     assert.ok(result.ok, JSON.stringify(result.diagnostics));
-    assert.ok(result.value.some((r) => r.caseId === selected));
+    assert.ok(
+      selected.every((id) => result.value.some((r) => r.caseId === id)),
+    );
     for (const {
       caseId,
       plan: { steps },
@@ -1270,7 +1561,7 @@ test("VCB-217: only two fresh local Teams apps use the recorded confirmation bef
       const fresh = steps.filter((s) =>
         s.step_id.startsWith("step_openFreshLocalApp_"),
       );
-      if (caseId !== selected) {
+      if (!selected.includes(caseId)) {
         assert.equal(fresh.length, 0, caseId);
         continue;
       }
@@ -1303,7 +1594,13 @@ test("VCB-217: only two fresh local Teams apps use the recorded confirmation bef
       assert.ok(
         steps
           .slice(steps.indexOf(ready) + 1)
-          .some((s) => s.tags.includes("expectation:replied")),
+          .some((s) =>
+            s.tags.includes(
+              caseId.includes("-foundry-")
+                ? "action:assert-current-turn-reply"
+                : "expectation:replied",
+            ),
+          ),
       );
     }
   }
@@ -2421,7 +2718,7 @@ test("VCB-34: semantic compiler does not read external template contracts", asyn
   }
 });
 
-test("VCB-34: default setup compiles the checked-in YAML sources into 214 plans", async (context) => {
+test("VCB-34: default setup compiles the checked-in YAML sources into 274 plans", async (context) => {
   const plansDirectory = await fs.mkdtemp(
     path.join(os.tmpdir(), "vscuse-generated-"),
   );
@@ -2435,7 +2732,7 @@ test("VCB-34: default setup compiles the checked-in YAML sources into 214 plans"
 
   assert.equal(first.ok, true);
   const generatedFiles = first.value.files;
-  assert.equal(generatedFiles.length, 214);
+  assert.equal(generatedFiles.length, 274);
   assert.equal(
     generatedFiles.includes(
       "da-api-plugin-from-existing-api--da-api-plugin-from-existing-api-no-auth.json",
@@ -5035,6 +5332,15 @@ test("VCB-95: the General Teams Agent bundle authors its explicit behavior matri
       `general-teams-${language}-azure-openai-remote-copilot`,
     );
     expectedCaseIds.add(`general-teams-${language}-azure-openai-local-copilot`);
+    for (const launch of [
+      "local-teams",
+      "remote-teams",
+      "playground",
+      "local-copilot",
+      "remote-copilot",
+    ]) {
+      expectedCaseIds.add(`general-teams-${language}-foundry-${launch}`);
+    }
   }
 
   assert.deepEqual(caseIds, expectedCaseIds);
@@ -5225,7 +5531,10 @@ test("VCB-234: scaffold checks match the target's CEA setting", async () => {
     for (const { caseId, plan } of result.value) {
       const copilot = caseId.endsWith("-copilot");
       const checks = readFileAssertions(plan);
-      const workflow = checks.find((item) => item.path === "m365agents.yml");
+      const workflows = checks.filter((item) => item.path === "m365agents.yml");
+      const workflow = workflows.length
+        ? { contains: workflows.flatMap((item) => item.contains) }
+        : undefined;
       if (file === "general-teams-agent.yml") {
         assert.ok(workflow, caseId);
       }
@@ -5263,7 +5572,7 @@ test("VCB-98: only General Teams Agent Copilot cases inject the launch flag befo
     (sourceText) => sourceText,
   );
   assert.equal(result.ok, true, result.diagnostics?.[0]?.code);
-  assert.equal(result.value.length, 21);
+  assert.equal(result.value.length, 36);
 
   for (const entry of result.value) {
     const hasSettingOrReload = entry.plan.steps.some(
@@ -6846,35 +7155,41 @@ test("VCB-111: the Teams Agent with Data bundles cover their launch matrix and s
     (sourceText) => sourceText,
   );
   assert.equal(customize.ok, true, customize.diagnostics?.[0]?.code);
-  assert.deepEqual(customize.value.map((entry) => entry.caseId).sort(), [
-    "rag-customize-js-azure-openai-local-copilot",
-    "rag-customize-js-azure-openai-local-teams",
-    "rag-customize-js-azure-openai-playground",
-    "rag-customize-js-azure-openai-remote-copilot",
-    "rag-customize-js-azure-openai-remote-teams",
-    "rag-customize-js-openai-local-copilot",
-    "rag-customize-js-openai-local-teams",
-    "rag-customize-js-openai-remote-copilot",
-    "rag-customize-js-openai-remote-teams",
-    "rag-customize-py-azure-openai-local-copilot",
-    "rag-customize-py-azure-openai-local-teams",
-    "rag-customize-py-azure-openai-playground",
-    "rag-customize-py-azure-openai-remote-copilot",
-    "rag-customize-py-azure-openai-remote-teams",
-    "rag-customize-py-openai-local-copilot",
-    "rag-customize-py-openai-local-teams",
-    "rag-customize-py-openai-remote-copilot",
-    "rag-customize-py-openai-remote-teams",
-    "rag-customize-ts-azure-openai-local-copilot",
-    "rag-customize-ts-azure-openai-local-teams",
-    "rag-customize-ts-azure-openai-playground",
-    "rag-customize-ts-azure-openai-remote-copilot",
-    "rag-customize-ts-azure-openai-remote-teams",
-    "rag-customize-ts-openai-local-copilot",
-    "rag-customize-ts-openai-local-teams",
-    "rag-customize-ts-openai-remote-copilot",
-    "rag-customize-ts-openai-remote-teams",
-  ]);
+  assert.deepEqual(
+    customize.value
+      .filter((entry) => !entry.caseId.includes("-foundry-"))
+      .map((entry) => entry.caseId)
+      .sort(),
+    [
+      "rag-customize-js-azure-openai-local-copilot",
+      "rag-customize-js-azure-openai-local-teams",
+      "rag-customize-js-azure-openai-playground",
+      "rag-customize-js-azure-openai-remote-copilot",
+      "rag-customize-js-azure-openai-remote-teams",
+      "rag-customize-js-openai-local-copilot",
+      "rag-customize-js-openai-local-teams",
+      "rag-customize-js-openai-remote-copilot",
+      "rag-customize-js-openai-remote-teams",
+      "rag-customize-py-azure-openai-local-copilot",
+      "rag-customize-py-azure-openai-local-teams",
+      "rag-customize-py-azure-openai-playground",
+      "rag-customize-py-azure-openai-remote-copilot",
+      "rag-customize-py-azure-openai-remote-teams",
+      "rag-customize-py-openai-local-copilot",
+      "rag-customize-py-openai-local-teams",
+      "rag-customize-py-openai-remote-copilot",
+      "rag-customize-py-openai-remote-teams",
+      "rag-customize-ts-azure-openai-local-copilot",
+      "rag-customize-ts-azure-openai-local-teams",
+      "rag-customize-ts-azure-openai-playground",
+      "rag-customize-ts-azure-openai-remote-copilot",
+      "rag-customize-ts-azure-openai-remote-teams",
+      "rag-customize-ts-openai-local-copilot",
+      "rag-customize-ts-openai-local-teams",
+      "rag-customize-ts-openai-remote-copilot",
+      "rag-customize-ts-openai-remote-teams",
+    ],
+  );
   for (const generated of customize.value) {
     assert.equal(
       generated.plan.plan_metadata.tags.includes(
@@ -6890,23 +7205,29 @@ test("VCB-111: the Teams Agent with Data bundles cover their launch matrix and s
     (sourceText) => sourceText,
   );
   assert.equal(search.ok, true, search.diagnostics?.[0]?.code);
-  assert.deepEqual(search.value.map((entry) => entry.caseId).sort(), [
-    "rag-azure-ai-search-js-azure-openai-local-teams",
-    "rag-azure-ai-search-js-azure-openai-playground",
-    "rag-azure-ai-search-js-azure-openai-remote-teams",
-    "rag-azure-ai-search-js-openai-local-teams",
-    "rag-azure-ai-search-js-openai-remote-teams",
-    "rag-azure-ai-search-py-azure-openai-local-teams",
-    "rag-azure-ai-search-py-azure-openai-playground",
-    "rag-azure-ai-search-py-azure-openai-remote-teams",
-    "rag-azure-ai-search-py-openai-local-teams",
-    "rag-azure-ai-search-py-openai-remote-teams",
-    "rag-azure-ai-search-ts-azure-openai-local-teams",
-    "rag-azure-ai-search-ts-azure-openai-playground",
-    "rag-azure-ai-search-ts-azure-openai-remote-teams",
-    "rag-azure-ai-search-ts-openai-local-teams",
-    "rag-azure-ai-search-ts-openai-remote-teams",
-  ]);
+  assert.deepEqual(
+    search.value
+      .filter((entry) => !entry.caseId.includes("-foundry-"))
+      .map((entry) => entry.caseId)
+      .sort(),
+    [
+      "rag-azure-ai-search-js-azure-openai-local-teams",
+      "rag-azure-ai-search-js-azure-openai-playground",
+      "rag-azure-ai-search-js-azure-openai-remote-teams",
+      "rag-azure-ai-search-js-openai-local-teams",
+      "rag-azure-ai-search-js-openai-remote-teams",
+      "rag-azure-ai-search-py-azure-openai-local-teams",
+      "rag-azure-ai-search-py-azure-openai-playground",
+      "rag-azure-ai-search-py-azure-openai-remote-teams",
+      "rag-azure-ai-search-py-openai-local-teams",
+      "rag-azure-ai-search-py-openai-remote-teams",
+      "rag-azure-ai-search-ts-azure-openai-local-teams",
+      "rag-azure-ai-search-ts-azure-openai-playground",
+      "rag-azure-ai-search-ts-azure-openai-remote-teams",
+      "rag-azure-ai-search-ts-openai-local-teams",
+      "rag-azure-ai-search-ts-openai-remote-teams",
+    ],
+  );
   for (const generated of search.value) {
     const usesLocalEnvironment = generated.caseId.includes("-local-teams");
     const credentialNames = generated.plan.steps.flatMap((step) => {
@@ -6954,23 +7275,29 @@ test("VCB-111: the Teams Agent with Data bundles cover their launch matrix and s
     (sourceText) => sourceText,
   );
   assert.equal(customApi.ok, true, customApi.diagnostics?.[0]?.code);
-  assert.deepEqual(customApi.value.map((entry) => entry.caseId).sort(), [
-    "rag-custom-api-js-azure-openai-local-teams",
-    "rag-custom-api-js-azure-openai-playground",
-    "rag-custom-api-js-azure-openai-remote-teams",
-    "rag-custom-api-js-openai-local-teams",
-    "rag-custom-api-js-openai-remote-teams",
-    "rag-custom-api-py-azure-openai-local-teams",
-    "rag-custom-api-py-azure-openai-playground",
-    "rag-custom-api-py-azure-openai-remote-teams",
-    "rag-custom-api-py-openai-local-teams",
-    "rag-custom-api-py-openai-remote-teams",
-    "rag-custom-api-ts-azure-openai-local-teams",
-    "rag-custom-api-ts-azure-openai-playground",
-    "rag-custom-api-ts-azure-openai-remote-teams",
-    "rag-custom-api-ts-openai-local-teams",
-    "rag-custom-api-ts-openai-remote-teams",
-  ]);
+  assert.deepEqual(
+    customApi.value
+      .filter((entry) => !entry.caseId.includes("-foundry-"))
+      .map((entry) => entry.caseId)
+      .sort(),
+    [
+      "rag-custom-api-js-azure-openai-local-teams",
+      "rag-custom-api-js-azure-openai-playground",
+      "rag-custom-api-js-azure-openai-remote-teams",
+      "rag-custom-api-js-openai-local-teams",
+      "rag-custom-api-js-openai-remote-teams",
+      "rag-custom-api-py-azure-openai-local-teams",
+      "rag-custom-api-py-azure-openai-playground",
+      "rag-custom-api-py-azure-openai-remote-teams",
+      "rag-custom-api-py-openai-local-teams",
+      "rag-custom-api-py-openai-remote-teams",
+      "rag-custom-api-ts-azure-openai-local-teams",
+      "rag-custom-api-ts-azure-openai-playground",
+      "rag-custom-api-ts-azure-openai-remote-teams",
+      "rag-custom-api-ts-openai-local-teams",
+      "rag-custom-api-ts-openai-remote-teams",
+    ],
+  );
 });
 
 test("VCB-133: retained RAG Customize local Copilot plans have semantic replacements", async () => {
@@ -7587,7 +7914,11 @@ test("VCB-156: retained Azure AI Search remote and Playground plans have exact s
     },
   ];
   const migrated = result.value
-    .filter((entry) => !entry.caseId.includes("-local-teams"))
+    .filter(
+      (entry) =>
+        !entry.caseId.includes("-local-teams") &&
+        !entry.caseId.includes("-foundry-"),
+    )
     .sort((left, right) => left.caseId.localeCompare(right.caseId));
   assert.deepEqual(
     migrated.map(({ caseId, fileName }) => [caseId, fileName]),
@@ -7802,7 +8133,15 @@ test("VCB-113: local Teams Agent with Data cases assert error-free replies", asy
         generated.plan.steps.some((candidate) =>
           candidate.step_id.startsWith(prefix),
         );
-      assert.equal(hasStep("step_assertChatReplied_"), true, generated.caseId);
+      assert.equal(
+        hasStep(
+          generated.caseId.includes("-foundry-")
+            ? "step_assertCurrentTurnReply_"
+            : "step_assertChatReplied_",
+        ),
+        true,
+        generated.caseId,
+      );
       assert.equal(
         hasStep("step_assertChatNotContains_"),
         true,
@@ -8075,7 +8414,9 @@ test("VCB-121 / VCB-243: both Collaborator hosts confirm Azure OpenAI before key
   );
 
   assert.equal(result.ok, true, JSON.stringify(result.diagnostics?.[0]));
-  for (const { caseId, plan } of result.value) {
+  for (const { caseId, plan } of result.value.filter(
+    ({ caseId }) => !caseId.includes("-foundry-"),
+  )) {
     const typedValues = plan.steps
       .filter((step) => step.tool === "type_text")
       .map((step) => step.parameters.text);
@@ -8136,6 +8477,8 @@ test("VCB-122: the Teams Collaborator Agent bundle chats locally", async () => {
     [
       "collaborator-ts-azure-openai-local-teams",
       "collaborator-ts-azure-openai-playground",
+      "collaborator-ts-foundry-local-teams",
+      "collaborator-ts-foundry-playground",
     ],
   );
 
@@ -8460,10 +8803,10 @@ test("VCB-144: all Message Extension launches preserve their recorded invocation
 
 test("VCB-145: exactly eight retained template plans use stable semantic post-launch checks", async () => {
   const bundleDefinitions = [
-    ["weather-agent.yml", 16],
+    ["weather-agent.yml", 26],
     ["basic-custom-engine-agent.yml", 36],
-    ["custom-copilot-rag-customize.yml", 27],
-    ["custom-copilot-rag-custom-api.yml", 15],
+    ["custom-copilot-rag-customize.yml", 42],
+    ["custom-copilot-rag-custom-api.yml", 26],
   ];
   const bundles = new Map();
   for (const [fileName, expectedCaseCount] of bundleDefinitions) {
