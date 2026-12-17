@@ -125,7 +125,6 @@
     ],
     "validDomains": [
         "${{BOT_DOMAIN}}",
-        "*.botframework.com",
-        "*.com"
+        "*.botframework.com"
     ]
 }
