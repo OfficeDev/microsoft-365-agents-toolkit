@@ -364,6 +364,14 @@ const scaffoldQuestionAdapters = {
   },
   azureOpenAIEndpoint: { title: "Azure OpenAI Endpoint", type: "text" },
   azureOpenAIKey: { secret: true, title: "Azure OpenAI Key", type: "text" },
+  foundryProjectEndpoint: {
+    title: "Foundry project endpoint (New Foundry)",
+    type: "text",
+  },
+  foundryModelDeploymentName: {
+    title: "Model deployment name",
+    type: "text",
+  },
   customCopilotRag: {
     options: {
       "custom-copilot-rag-azure-ai-search": "Azure AI Search",
@@ -403,6 +411,7 @@ const scaffoldQuestionAdapters = {
     options: {
       "llm-service-azure-openai": "Azure OpenAI",
       "llm-service-openai": "OpenAI",
+      "llm-service-foundry": "Microsoft Foundry (project + Microsoft Entra ID)",
     },
     title: "Service for Large Language Model (LLM)",
     type: "singleSelect",
@@ -1158,6 +1167,7 @@ function createSemanticStepCompiler() {
     if (error) return error;
     state.template = definition.with.template;
     state.language = answerState.language;
+    state.llmService = answerState.llmService;
     state.mcpAuthType = answerState.authType;
     state.apiSpecLocation = answerState.apiSpecLocation;
     state.apiOperations = answerState.apiOperations;
@@ -1171,6 +1181,38 @@ function createSemanticStepCompiler() {
   }
 
   function compileLogin(state, definition) {
+    if (definition.with?.type === "azureCli") {
+      const inputs = definition.with;
+      if (
+        state.llmService !== "llm-service-foundry" ||
+        state.requiresInitialFileCheck ||
+        state.completed.has("login:azureCli") ||
+        state.completed.has("target") ||
+        !hasOnlyFields(
+          inputs,
+          new Set(["type", "account", "password", "tenant"]),
+        ) ||
+        inputs.account !== "${{env:AZURE_ACCOUNT_NAME}}" ||
+        inputs.password !== "${{secret:AZURE_ACCOUNT_PASSWORD}}" ||
+        inputs.tenant !== "${{env:M365_TENANT_ID}}"
+      ) {
+        return failure(
+          "VCB_FOUNDRY_CLI_LOGIN_INVALID",
+          "Foundry CLI-user login requires a checked Foundry scaffold, supported credential references, and one pre-debug preparation.",
+        );
+      }
+      const output = [];
+      const error = append(
+        output,
+        render(state, "authentication/azure/cli-user-login.json.tpl", {
+          accountName: inputs.account,
+          tenantId: inputs.tenant,
+        }),
+      );
+      if (error) return error;
+      state.completed.add("login:azureCli");
+      return { ok: true, value: output };
+    }
     const noSubscriptions = definition.with?.subscriptions !== undefined;
     if (
       noSubscriptions &&
@@ -3521,6 +3563,16 @@ ${mutation}`;
       );
     }
     if (
+      state.llmService === "llm-service-foundry" &&
+      !profile.requires.includes("deploy") &&
+      !state.completed.has("login:azureCli")
+    ) {
+      return failure(
+        "VCB_FOUNDRY_CLI_LOGIN_REQUIRED",
+        "Local Foundry debug requires the intended Azure CLI user to be prepared in the app container.",
+      );
+    }
+    if (
       inputs.openAgentCardIfOffered !== undefined &&
       (inputs.openAgentCardIfOffered !== true || !profile.agentCard)
     ) {
@@ -3734,6 +3786,7 @@ ${mutation}`;
         render(state, "browser/copilot/add-if-offered.json.tpl", agentCard),
       );
       if (error) return error;
+      state.agentCard = agentCard;
     }
     error = append(
       output,
@@ -4002,6 +4055,16 @@ ${mutation}`;
       if (error) return error;
     }
     const expected = assertion.expect ?? {};
+    if (expected.currentTurn === true && state.profile.host === "copilot") {
+      error = append(
+        output,
+        render(state, "browser/copilot/clear-chat-hover.json.tpl", {
+          ...state.agentCard,
+          message: assertion.send,
+        }),
+      );
+      if (error) return error;
+    }
     if (
       expected.replied === true ||
       expected.validResponse === true ||
@@ -4014,8 +4077,12 @@ ${mutation}`;
         output,
         render(
           state,
-          replyComponent,
-          threadedTeamsReply ? { message: assertion.send } : {},
+          expected.currentTurn === true
+            ? "browser/chat/assert-current-turn-replied.json.tpl"
+            : replyComponent,
+          expected.currentTurn === true || threadedTeamsReply
+            ? { message: assertion.send }
+            : {},
         ),
       );
       if (error) return error;
@@ -4229,6 +4296,7 @@ ${mutation}`;
             ? new Set(["contains"])
             : new Set([
                 "replied",
+                "currentTurn",
                 "validResponse",
                 "contains",
                 "notContains",
@@ -4273,6 +4341,8 @@ ${mutation}`;
       (expected.exists !== undefined && typeof expected.exists !== "boolean") ||
       (expected.replied !== undefined &&
         typeof expected.replied !== "boolean") ||
+      (expected.currentTurn !== undefined &&
+        (expected.currentTurn !== true || expected.replied !== true)) ||
       (expected.validResponse !== undefined &&
         expected.validResponse !== true) ||
       (expected.toolCalled !== undefined &&

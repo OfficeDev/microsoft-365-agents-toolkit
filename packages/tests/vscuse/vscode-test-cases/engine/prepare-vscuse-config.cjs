@@ -37,6 +37,23 @@ function prepareVscuseConfig(configText, planText) {
     // Deleting this entry would let vscuse inject its own Azure endpoint instead.
     document.setIn(["docker", "environment", "AZURE_OPENAI_ENDPOINT"], "");
   }
+  if (tags.includes("app_auth:foundry-cli-user")) {
+    for (const name of [
+      "AZURE_ACCOUNT_NAME",
+      "AZURE_ACCOUNT_PASSWORD",
+      "M365_TENANT_ID",
+    ]) {
+      document.setIn(["docker", "environment", name], "${" + name + "}");
+    }
+    for (const name of [
+      "AZURE_OPENAI_API_KEY",
+      "AZURE_OPENAI_ENDPOINT",
+      "OPENAI_API_KEY",
+      "OPENAI_BASE_URL",
+    ]) {
+      document.setIn(["docker", "environment", name], "");
+    }
+  }
   return document.toString();
 }
 
