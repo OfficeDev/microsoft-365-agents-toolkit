@@ -1961,7 +1961,7 @@
         <Str Cat="Text">
           <Val><![CDATA[Skill name may only contain lowercase letters, numbers, and hyphens. Use 1-64 characters, without leading, trailing, or consecutive hyphens.]]></Val>
           <Tgt Cat="Text" Stat="Loc" Orig="New">
-            <Val><![CDATA[Der Fähigkeitsname darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten. Verwenden Sie 1–64 Zeichen, ohne führende, abschließende oder aufeinanderfolgende Bindestriche.]]></Val>
+            <Val><![CDATA[Der Skill-Name darf nur Kleinbuchstaben, Ziffern und Bindestriche enthalten. Verwenden Sie 1–64 Zeichen, ohne führende, abschließende oder aufeinanderfolgende Bindestriche.]]></Val>
           </Tgt>
           <Prev Cat="Text">
             <Val><![CDATA[Skill name must start with a letter and contain only letters, numbers, and hyphens.]]></Val>
@@ -11519,7 +11519,7 @@
         <Str Cat="Text">
           <Val><![CDATA[Skill synchronization completed: %s files uploaded, %s files unchanged, %s files or folders deleted.]]></Val>
           <Tgt Cat="Text" Stat="Loc" Orig="New">
-            <Val><![CDATA[Qualifikationssynchronisierung abgeschlossen: %s Dateien hochgeladen, %s Dateien nicht geändert, %s Dateien oder Ordner gelöscht.]]></Val>
+            <Val><![CDATA[Skill-Synchronisierung abgeschlossen: %s Dateien hochgeladen, %s Dateien nicht geändert, %s Dateien oder Ordner gelöscht.]]></Val>
           </Tgt>
         </Str>
         <Disp Icon="Str" />
