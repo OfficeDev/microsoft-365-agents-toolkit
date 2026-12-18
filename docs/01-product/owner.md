@@ -13,6 +13,7 @@ Role values: `PM`, `Engineer`, `Design`, `Docs`, `Review`.
 | Owner ID | Role | Area | Contact | Notes |
 | --- | --- | --- | --- | --- |
 | summzhan | PM | All product areas | GitHub: @summzhan | Default PM owner for every PRD and scenario. |
+| yajin1 | PM | M365 broker authentication | Email: yajin1@microsoft.com | PM owner for the VS Code broker authentication feature. |
 | HuihuiWu-Microsoft | Engineer | Declarative Agent (DA) | GitHub: @HuihuiWu-Microsoft | Default Engineer owner for DA PRDs and scenarios. |
 | Alive-Fish | Engineer | Declarative Agent (DA) | GitHub: @Alive-Fish | Default Engineer owner for DA PRDs and scenarios. |
 | TBD-Engineer | Engineer | Unassigned engineering area | TBD | Replace before engineering handoff for non-DA areas. |

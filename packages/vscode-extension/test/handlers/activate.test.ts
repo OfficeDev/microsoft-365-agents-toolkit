@@ -1,3 +1,6 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT license.
+
 import path from "path";
 import { assert, vi } from "vitest";
 import * as vscode from "vscode";
@@ -22,6 +25,7 @@ import { ExtTelemetry } from "../../src/telemetry/extTelemetry";
 import accountTreeViewProviderInstance from "../../src/treeview/account/accountTreeViewProvider";
 import TreeViewManagerInstance from "../../src/treeview/treeViewManager";
 import { MockCore } from "../mocks/mockCore";
+import { configMgr } from "../../src/config";
 
 vi.mock("@microsoft/teamsfx-core/build/common/projectSettingsHelper", async (importOriginal) => {
   const actual =
@@ -44,6 +48,7 @@ vi.mock("../../src/utils/fileSystemWatcher", async (importOriginal) => {
 describe("Activate", function () {
   describe("activate()", function () {
     beforeEach(() => {
+      vi.spyOn(configMgr, "getBrokerAuthEnabled").mockReturnValue(false);
       vi.spyOn(accountTreeViewProviderInstance, "subscribeToStatusChanges");
       vi.spyOn(vscode.extensions, "getExtension").mockReturnValue(undefined);
       vi.spyOn(TreeViewManagerInstance, "getTreeView").mockReturnValue(undefined);
