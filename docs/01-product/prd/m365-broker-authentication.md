@@ -4,8 +4,8 @@
 
 - Status: approved
 - Created: 2026-12-18T03:01:49Z
-- Last updated: 2026-12-18T03:01:49Z
-- PM owner: @summzhan
+- Last updated: 2026-12-18T06:15:53Z
+- PM owner: yajin1@microsoft.com
 - Engineer owner: @HuihuiWu-Microsoft
 - Owner source: ../owner.md
 - Related request: [#17023](https://github.com/OfficeDev/microsoft-365-agents-toolkit/issues/17023); user flow and acceptance criteria approved in implementation chat.

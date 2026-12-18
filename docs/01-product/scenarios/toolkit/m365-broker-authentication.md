@@ -3,9 +3,9 @@
 ## Metadata
 
 - Created: 2026-12-18T03:01:49Z
-- Last updated: 2026-12-18T03:01:49Z
+- Last updated: 2026-12-18T06:15:53Z
 - Status: approved
-- PM owner: @summzhan
+- PM owner: yajin1@microsoft.com
 - Engineer owner: @HuihuiWu-Microsoft
 - Scenario group: toolkit
 - Scenario ID: SCN-M365-BROKER
