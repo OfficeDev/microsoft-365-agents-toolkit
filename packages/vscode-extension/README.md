@@ -47,25 +47,6 @@ or search keyword " > Microsoft 365 Agents" in VS Code. (Invoke search pad with 
 <img width="590" alt="image" src="https://github.com/user-attachments/assets/507a3ef4-a740-48b2-afbc-b3b0ee32ad1a" />
 
 
-### Microsoft 365 broker authentication (Windows)
-
-If your tenant requires Conditional Access Token Protection, enable
-`M365AgentsToolkit.enableBrokerAuth` in VS Code **User Settings**, select
-**Reload Window**, and sign in to your Microsoft 365 account again. The setting
-is disabled by default and replaces the experimental `TEAMSFX_BROKER_AUTH`
-environment switch for VS Code. Changing it does not automatically start sign-in.
-
-On supported Windows hosts, this uses Windows Web Account Manager (WAM).
-The Microsoft sign-in window may open behind VS Code; use the Windows taskbar
-or **Alt+Tab** to find it. ATK shows a notification and Output hint before
-interactive broker login. macOS, Linux, Codespaces, and hosts without an available
-broker retain browser authentication. Azure-account authentication is unchanged.
-
-For `AADSTS530084` failures, the error guidance can open the broker setting.
-Alternatively, on Windows use `atk auth login m365` and continue your workflow
-in the CLI. If WAM is already enabled and sign-in is still blocked, ask your
-tenant administrator to review the device and sign-in policy requirements.
-
 ### Useful links
 
 [Microsoft 365 Agents Toolkit Documentation](https://learn.microsoft.com/en-us/microsoftteams/platform/toolkit/teams-toolkit-fundamentals)
