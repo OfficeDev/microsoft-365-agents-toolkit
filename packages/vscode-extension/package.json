@@ -11,7 +11,6 @@
   "enabledApiProposals": [
     "authenticationChallenges",
     "authLearnMore",
-    "nativeWindowHandle",
     "mcpServerDefinitions"
   ],
   "repository": {
@@ -1486,6 +1485,12 @@
     "configuration": {
       "title": "Microsoft 365 Agents Toolkit",
       "properties": {
+        "M365AgentsToolkit.enableBrokerAuth": {
+          "type": "boolean",
+          "default": false,
+          "scope": "application",
+          "markdownDescription": "%teamstoolkit.brokerAuth.settingDescription%"
+        },
         "M365AgentsToolkit.sovereignCloudEnvironment": {
           "type": "string",
           "enum": [

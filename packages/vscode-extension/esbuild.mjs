@@ -1,8 +1,8 @@
 import * as esbuild from "esbuild";
 import copyStaticFiles from "esbuild-copy-static-files";
 import path from "node:path";
-import { glob } from "glob";
 import fs from "fs-extra";
+import { createRequire } from "node:module";
 
 const outputDirectory = "out";
 const production = process.argv.includes("--production");
@@ -72,20 +72,32 @@ let toolkitResolvePlugin = {
 async function main() {
   // Copy native MSAL modules if supported on this platform
   if (shouldCopyNativeModules) {
-    const pattern = `**/dist/${platformFolder}/${arch}/{lib,}msal*.{node,dll,dylib,so}`;
-    const files = await glob(pattern, { cwd: process.cwd(), dot: true });
-
-    if (files.length > 0) {
-      console.log(`Copying ${files.length} native MSAL module(s) for ${platformFolder}/${arch}`);
-      for (const file of files) {
-        const fileName = path.basename(file);
-        const destPath = path.join(outputDirectory, "src", fileName);
-        await fs.ensureDir(path.dirname(destPath));
-        await fs.copy(file, destPath);
-        console.log(`  Copied: ${fileName}`);
+    const require = createRequire(import.meta.url);
+    const extensionsDirectory = path.dirname(
+      require.resolve("@azure/msal-node-extensions/package.json")
+    );
+    const runtimeDirectory = path.dirname(
+      require.resolve("@azure/msal-node-runtime/package.json", {
+        paths: [extensionsDirectory],
+      })
+    );
+    for (const fileName of ["msal-node-runtime.node", "msalruntime.dll"]) {
+      const sourcePath = path.join(runtimeDirectory, "dist", platformFolder, arch, fileName);
+      const destPath = path.join(outputDirectory, "src", fileName);
+      const sourceContents = await fs.readFile(sourcePath);
+      let existingContents;
+      try {
+        existingContents = await fs.readFile(destPath);
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
       }
-    } else {
-      console.log(`No native MSAL modules found for ${platformFolder}/${arch}`);
+      if (existingContents?.equals(sourceContents)) {
+        console.log(`  Unchanged: ${fileName}`);
+        continue;
+      }
+      await fs.ensureDir(path.dirname(destPath));
+      await fs.copy(sourcePath, destPath);
+      console.log(`  Copied: ${fileName}`);
     }
   } else {
     console.log(`Skipping native MSAL module copy for ${process.platform}/${arch} (not supported)`);
