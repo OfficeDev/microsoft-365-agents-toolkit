@@ -347,16 +347,23 @@ class Events:
         self.closed = True
 
 
+OMITTED_RESPONSE_ID = object()
+
+
 class Responses:
     def __init__(self, credential):
         self.credential = credential
 
     async def create(
-        self, *, model, input, instructions=None, previous_response_id=None,
+        self, *, model, input, instructions=None, previous_response_id=OMITTED_RESPONSE_ID,
         tools=None, stream=False, temperature=None, store=None, text=None,
         max_output_tokens=None, conversation=None, tool_choice=None,
         parallel_tool_calls=None, metadata=None,
     ):
+        if previous_response_id is None:
+            raise OpenAIError("Expected string, got Null")
+        if previous_response_id is OMITTED_RESPONSE_ID:
+            previous_response_id = None
         request = copy.deepcopy(dict(
             model=model, input=input, instructions=instructions,
             previous_response_id=previous_response_id, tools=tools, stream=stream,

@@ -52,6 +52,29 @@ function inputText(runtime: ReturnType<typeof createNodeRuntime>, request: any):
 }
 
 describe("Foundry Node runtime output (offline, real generated source; no live access claim)", () => {
+  it.each(
+    runnable.filter(
+      (variant) =>
+        variant.language === "javascript" &&
+        [
+          "custom-copilot-basic",
+          "custom-copilot-rag-customize",
+          "custom-copilot-rag-azure-ai-search",
+          "custom-copilot-rag-custom-api",
+        ].includes(variant.family)
+    )
+  )(
+    "FP-CREATE-08: the CommonJS bootstrap receives a startable application $key",
+    async (variant) => {
+      const runtime = createNodeRuntime(variant);
+      const application = runtime.start();
+      await application.start(3978);
+      runtime.replies.push(textResponse(answerFor(variant, "bootstrap-answer")));
+      await runtime.message("Hello, agent");
+      expect(JSON.stringify(runtime.sent)).toContain("bootstrap-answer");
+    }
+  );
+
   it.each(variants)("FP-CREATE-01: immutable pre-feature runtime baseline $key", (variant) => {
     for (const provider of ["azure", "openai"]) {
       expect(digests(renderNode(variant, false, provider))).toEqual(
@@ -268,6 +291,32 @@ describe("Foundry Node runtime output (offline, real generated source; no live a
       await runtime.message("Remember the streamed turn", "personal", "alice", false);
       expect(inputText(runtime, runtime.requests[2])).toContain("Stream this");
       expect(inputText(runtime, runtime.requests[2])).toContain("streamed response text");
+    }
+  );
+
+  it.each(rag)(
+    "FP-CREATE-08: generated citations fit the real channel appearance limits $key",
+    async (variant) => {
+      const runtime = createNodeRuntime(variant);
+      runtime.start();
+      runtime.replies.push(
+        textResponse(
+          JSON.stringify({
+            results: [
+              {
+                answer: "Grounded answer",
+                citationTitle: "Document title ".repeat(12),
+                citationContent: "Source evidence ".repeat(30),
+              },
+            ],
+          })
+        )
+      );
+      await runtime.message("What does PerksPlus cover?");
+      const response = runtime.sent.at(-1);
+      expect(response.text).toContain("Grounded answer[1]");
+      expect(response.citations[0].citation.name.length).toBeLessThanOrEqual(80);
+      expect(response.citations[0].citation.abstract.length).toBeLessThanOrEqual(160);
     }
   );
 

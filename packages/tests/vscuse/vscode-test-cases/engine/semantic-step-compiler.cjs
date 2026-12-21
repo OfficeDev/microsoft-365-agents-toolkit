@@ -372,6 +372,10 @@ const scaffoldQuestionAdapters = {
     title: "Model deployment name",
     type: "text",
   },
+  foundryEmbeddingDeploymentName: {
+    title: "Embedding deployment name",
+    type: "text",
+  },
   customCopilotRag: {
     options: {
       "custom-copilot-rag-azure-ai-search": "Azure AI Search",
@@ -4068,6 +4072,7 @@ ${mutation}`;
     if (
       expected.replied === true ||
       expected.validResponse === true ||
+      expected.weatherForecast === true ||
       expected.contains !== undefined ||
       expected.notContains !== undefined ||
       expected.toolCalled !== undefined ||
@@ -4077,13 +4082,22 @@ ${mutation}`;
         output,
         render(
           state,
-          expected.currentTurn === true
+          expected.currentTurn === true && !threadedTeamsReply
             ? "browser/chat/assert-current-turn-replied.json.tpl"
             : replyComponent,
           expected.currentTurn === true || threadedTeamsReply
             ? { message: assertion.send }
             : {},
         ),
+      );
+      if (error) return error;
+    }
+    if (expected.weatherForecast === true) {
+      error = append(
+        output,
+        render(state, "browser/chat/assert-weather-forecast.json.tpl", {
+          message: assertion.send,
+        }),
       );
       if (error) return error;
     }
@@ -4298,6 +4312,7 @@ ${mutation}`;
                 "replied",
                 "currentTurn",
                 "validResponse",
+                "weatherForecast",
                 "contains",
                 "notContains",
                 "toolCalled",
@@ -4345,6 +4360,8 @@ ${mutation}`;
         (expected.currentTurn !== true || expected.replied !== true)) ||
       (expected.validResponse !== undefined &&
         expected.validResponse !== true) ||
+      (expected.weatherForecast !== undefined &&
+        (assertion.type !== "chat" || expected.weatherForecast !== true)) ||
       (expected.toolCalled !== undefined &&
         (assertion.type !== "chat" ||
           typeof expected.toolCalled !== "string" ||

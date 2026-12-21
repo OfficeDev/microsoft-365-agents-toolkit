@@ -37,6 +37,9 @@ broader permissions.
 ## Invariants
 
 - Conditional Bicep role assignment, never a catch-and-ignore role-write failure.
+- The cross-resource-group Foundry deployment name is stable for one hosting
+  identity and distinct for different hosting identities. Concurrent apps must
+  not overwrite one shared `Foundry-access` deployment.
 - Administrator-managed mode works for a deployer who can create hosting
   resources but cannot create role assignments.
 - Explicit managed identity in deployed runtime; no credential-chain fallback.

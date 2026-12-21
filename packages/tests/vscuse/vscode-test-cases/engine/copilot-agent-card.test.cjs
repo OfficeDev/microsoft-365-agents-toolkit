@@ -245,6 +245,44 @@ test("VCB-216: only activate an unambiguous card for the current agent", async (
     },
   );
   await t.test(
+    "VCB-247: an exact logged title route owns the generic pending Copilot composer",
+    async () => {
+      const title = "T_11111111-2222-3333-4444-555555555555";
+      const message = "Briefly explain a Teams agent in one sentence.";
+      const preview = `https://m365.cloud.microsoft/chat/?titleId=${title}&source=agents-toolkit`;
+      const markup = `<main aria-label="Microsoft 365 Copilot"><h1>Copilot</h1>
+        <p>${message}</p><p>Lining things up...</p>
+        <div role="textbox" aria-label="Message Copilot" contenteditable="true"
+          style="width:300px;height:60px"></div></main>`;
+      const inspectHover = (verified = preview, sent = message) =>
+        page.evaluate(
+          `(${check})(${JSON.stringify(name)}, [], false, ${JSON.stringify(verified)}, ${JSON.stringify(sent)})`,
+        );
+      await page.goto(
+        `https://copilot.cloud.microsoft/chat/agent/${title}.agent-id`,
+      );
+      await fixture(markup);
+      assert.equal(typeof (await inspectHover()), "object");
+      assert.deepEqual(await clicks(), []);
+      assert.equal(await inspectHover(null), "waiting");
+      assert.equal(await inspectHover(preview, "Not published"), "waiting");
+      await fixture(
+        markup.replace("<h1>Copilot</h1>", "<h1>Another agent</h1>"),
+      );
+      assert.equal(await inspectHover(), "waiting");
+      await fixture(
+        markup + '<div role="dialog" aria-modal="true">Sign in</div>',
+      );
+      assert.equal(await inspectHover(), "waiting");
+      await page.goto(
+        "https://copilot.cloud.microsoft/chat/agent/T_99999999-2222-3333-4444-555555555555.agent-id",
+      );
+      await fixture(markup);
+      assert.equal(await inspectHover(), "waiting");
+      await page.goto("https://copilot.cloud.microsoft/");
+    },
+  );
+  await t.test(
     "VCB-241: only idle Copilot home is eligible to reopen a preview",
     async () => {
       const home = `<main><h1>Welcome</h1><span role="textbox" contenteditable="true" style="display:block;height:30px"></span>

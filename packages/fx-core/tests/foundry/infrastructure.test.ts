@@ -53,6 +53,9 @@ describe("Foundry generated lifecycle and infrastructure", () => {
         expect(bicep).toContain("FOUNDRY_MANAGED_IDENTITY_CLIENT_ID");
         expect(bicep).toContain("FOUNDRY_PRINCIPAL_ID");
         expect(bicep).toContain("foundry-access.bicep");
+        expect(bicep).toMatch(
+          /module foundryAccess[\s\S]*?name: 'Foundry-access-\$\{uniqueString\(identity\.id\)\}'/
+        );
         expect(bicep).not.toContain("AZURE_OPENAI_API_KEY");
         expect(parameters).toContain("FOUNDRY_MANAGE_ROLE_ASSIGNMENTS");
         const access = text(runtime.files, "infra/foundry-access.bicep");

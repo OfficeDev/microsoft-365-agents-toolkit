@@ -14,7 +14,7 @@ def set_lifecycle_env(lifecycle_path, targets, name, value):
         raise AssertionError(f"{lifecycle_path.name} declares no envs mapping")
     indent = " " * (len(lines[header]) - len(lines[header].lstrip()) + 2)
     end = header + 1
-    while end < len(lines) and lines[end].startswith(indent) and lines[end].strip():
+    while end < len(lines) and (not lines[end].strip() or lines[end].startswith(indent)):
         end += 1
     kept = [line for line in lines[header + 1 : end] if not line.strip().startswith(name + ":")]
     lines[header + 1 : end] = kept + [indent + name + ": " + value]

@@ -205,6 +205,7 @@ do not infer it from the runner's model or fabricate a project URL.
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `AZURE_AI_FOUNDRY_PROJECT_ENDPOINT`             | Actions Variable `AZURE_AI_FOUNDRY_PROJECT_ENDPOINT`                                     |
 | `FOUNDRY_MODEL_DEPLOYMENT_NAME`                 | Actions Variable `AZURE_AI_FOUNDRY_MODEL_DEPLOYMENT_NAME`                                |
+| `FOUNDRY_EMBEDDING_DEPLOYMENT_NAME`             | Actions Variable `AZURE_AI_FOUNDRY_EMBEDDING_DEPLOYMENT_NAME` (Search cases only)        |
 | `AZURE_AI_FOUNDRY_PROJECT_RESOURCE_ID`          | Actions Variable `AZURE_AI_FOUNDRY_PROJECT_RESOURCE_ID` (remote cases only)              |
 | `AZURE_ACCOUNT_NAME` / `AZURE_ACCOUNT_PASSWORD` | Existing Azure test-account credential secrets                                           |
 | `M365_TENANT_ID`                                | Existing test-directory variable; must match the intended CLI account and project tenant |
@@ -228,6 +229,13 @@ A user grant does not authorize a deployed managed identity. Local/Playground
 and cloud-managed-identity validation are separate, and assignment read-back is
 not proof of model inference. New chat assertions must identify the reply to the
 case's own message, not accept the fixed startup greeting as a model response.
+
+Search cases retain their existing Search credentials separately from the
+Foundry model identity. Their embedding deployment must already exist in the
+same Foundry account and be compatible with the existing Search index. A chat
+deployment is not an embedding deployment. Do not create model deployments,
+reindex shared data or change Search authentication during case authoring;
+classify an incompatible or unavailable Search fixture as a setup blocker.
 
 The requester excluded additional resource-group and role-assignment setup or
 cleanup from this case-authoring change. Remote cases use the normal Toolkit

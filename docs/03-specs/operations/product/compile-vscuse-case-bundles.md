@@ -1839,6 +1839,72 @@ are authored and compiled here without running cloud provisioning during this
 change. Their execution still performs the shipped product's provisioning and
 managed-identity role assignment for the newly created application.
 
+## Remaining Foundry template parity
+
+The requester approved this extension in chat on 2026-12-16 and renewed the
+implementation request on 2026-12-17 after the Basic CEA fixes. The existing
+[Foundry PRD](../../../01-product/prd/foundry-project-agent-templates.md) and
+[create](../../../01-product/scenarios/toolkit/create-foundry-backed-agent.md),
+[local-debug](../../../01-product/scenarios/toolkit/local-debug-foundry-backed-agent.md),
+and [provision](../../../01-product/scenarios/toolkit/provision-foundry-backed-agent.md)
+scenarios already cover the behavior; no product-design change is needed.
+
+| Family              | Languages                       | Existing targets per language                        | Additional Foundry cases |
+| ------------------- | ------------------------------- | ---------------------------------------------------- | -----------------------: |
+| Weather             | TypeScript, JavaScript          | Playground; Teams local/remote; Copilot local/remote |                       10 |
+| General Teams Agent | TypeScript, JavaScript, Python  | Playground; Teams local/remote; Copilot local/remote |                       15 |
+| RAG Customize       | TypeScript, JavaScript, Python  | Playground; Teams local/remote; Copilot local/remote |                       15 |
+| Azure AI Search     | TypeScript, JavaScript, Python  | Playground; Teams local/remote                       |                        9 |
+| Custom API          | TypeScript, JavaScript, Python  | Playground; Teams local/remote                       |                        9 |
+| Collaborator        | TypeScript                      | Playground; Teams local                              |                        2 |
+| Total               | 15 advertised language variants | Existing supported cells only                        |                       60 |
+
+| ID      | Runtime | Purpose                | Gate                 | Harness                                                                 | Given / When / Then                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------- | ------- | ---------------------- | -------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| VCB-248 | L1      | scenario/compatibility | PR                   | semantic compiler, authored cases and generated-plan filesystem         | Add exactly the 60 supported Foundry cells above, deduplicating legacy provider variants and retaining applicable launch flags, Python preparation and browser login. Preserve all 214 existing plans, including Basic CEA's 13 Foundry plans, byte-for-byte. Local targets prepare the intended CLI user; remote targets use project-environment inputs and normal managed-identity provisioning. Do not copy legacy missing/invalid-model-key feature cases into the keyless provider or add unsupported language/target combinations.                                                                                                                        |
+| VCB-249 | L1/L3   | scenario/surface       | PR / live validation | compiler and existing Search fixture                                    | Search Foundry scaffolds additionally answer the `Embedding deployment name` prompt with an explicit existing Foundry embedding deployment. Retain Search credentials separately in the appropriate local/Playground/dev configuration; do not use legacy model keys, endpoints or embedding-variable names for Foundry. Reuse an existing compatible Search fixture without creating deployments, changing Search authentication or reindexing data.                                                                                                                                                                                                           |
+| VCB-250 | L1/L3   | scenario/compatibility | PR / live validation | template-aware output checks and representative vscuse-ui/CLI execution | Check each language's actual SDK/model file and Foundry lifecycle while preserving family capabilities: Weather tools/cards, General conversation and recorded reply-thread navigation, Customize's shipped Contoso documents, Search retrieval, imported repair operations, and Collaborator task routing. Require current-turn replies and reject the Foundry error fallback without asserting arbitrary model wording or external service contents. Preserve existing Copilot hover handling. Validate representative new branches in the real UI and archived clean CLI runs; distinguish compiled coverage and external-fixture blockers from live passes. |
+
+```mermaid
+flowchart TD
+  Start([Existing supported template/language/target cell]) --> Provider[Select Foundry and supply project/model inputs]
+  Provider --> Search{Azure AI Search?}
+  Search -- Yes --> Embedding[Supply existing embedding deployment and Search settings]
+  Search -- No --> Files[Check modern output and preserved capability files]
+  Embedding --> Files
+  Files --> Target{Local or remote?}
+  Target -- Local --> User[Prepare the intended Azure CLI user]
+  Target -- Remote --> Deploy[Set dev lifecycle inputs and run normal Provision/Deploy]
+  User --> Chat[Run the existing target and capability-specific chat]
+  Deploy --> Chat
+  Chat --> Reply[Verify the current reply, preserving thread/hover behavior]
+  Reply --> Verify([Compatibility, compiler and representative UI/CLI validation])
+```
+
+Keep existing cases and their shared definitions unchanged. Add no independent
+resource-group or role-assignment setup/cleanup, no product-authentication change,
+and no guessed coordinates or refreshed legacy hashes. Only individually
+executed cases count as live validation. External Search/API readiness is a
+test-environment prerequisite, not authorization to alter those services.
+
+Foundry file checks must not require and forbid the same generated path. JavaScript
+entrypoints remain present; their TypeScript counterparts are absent. Local
+environment updates must preserve valid blank lines inside the runtime `envs`
+mapping and replace an existing key instead of duplicating it.
+
+Copilot may temporarily show its generic heading and composer while an owned
+agent turn is processing. Hover cleanup may recognize that state only when the
+agent route's title ID matches the current project's environment and exact
+Toolkit launch log, the sent message is published, and no modal or conflicting
+agent heading is present. This does not satisfy or replace the completed-reply
+assertion.
+
+Weather checks supply a date and opt into `expect.weatherForecast: true`. This
+requires concrete forecast data for the requested place/day, including a
+temperature, in text or an Adaptive Card. A clarification is not a forecast.
+This sample uses a local tool, so do not apply the remote-tool trace/result
+assertion or require a tool name, exact random temperature, or fixed card layout.
+
 ## Boundary
 
 ### Remote MCP authentication fixture extension
