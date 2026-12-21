@@ -1588,7 +1588,7 @@ steps:
             - Foundry access failed
             - error
       - type: chat
-        send: In one sentence, when was Contoso Electronics founded?
+        send: According to the Contoso Electronics company history, in which year was it founded?
         expect:
           replied: true
           currentTurn: true

@@ -845,7 +845,7 @@ steps:
         expect:
           exists: true
       - type: file
-        path: src/index.js
+        path: src/index.ts
         expect:
           exists: false
   check-foundry-remote-copilot-launch:

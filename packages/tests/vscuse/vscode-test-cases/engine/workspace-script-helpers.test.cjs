@@ -303,6 +303,49 @@ test("VCB-236: existence-only checks accept binary documents without treating th
   assert.notEqual(content.status, 0);
 });
 
+test("VCB-233: local environment updates replace keys across blank lines", async (t) => {
+  const project = await fs.mkdtemp(
+    path.join(os.tmpdir(), "vscuse-foundry-local-env-"),
+  );
+  t.after(() => fs.rm(project, { recursive: true, force: true }));
+  const file = path.join(project, "m365agents.local.yml");
+  await fs.writeFile(
+    file,
+    [
+      "deploy:",
+      "  - uses: file/createOrUpdateEnvironmentFile",
+      "    with:",
+      "      foundryProject: true",
+      "      target: ./.localConfigs",
+      "      envs:",
+      "",
+      "        FOUNDRY_PROJECT_ENDPOINT: ${{FOUNDRY_PROJECT_ENDPOINT}}",
+      "",
+      "        AZURE_SEARCH_ENDPOINT: ${{AZURE_SEARCH_ENDPOINT}}",
+      "        AZURE_SEARCH_KEY: ${{SECRET_AZURE_SEARCH_KEY}}",
+      "",
+    ].join("\n"),
+  );
+  const result = runHelper("components/workspace/update-workspace-config.py", [
+    "local-env",
+    project,
+    "AZURE_SEARCH_ENDPOINT",
+    "https://fixture.search.windows.net",
+  ]);
+  assert.equal(result.status, 0, result.stderr);
+  const saved = await fs.readFile(file, "utf8");
+  assert.equal((saved.match(/^\s+AZURE_SEARCH_ENDPOINT:/gm) ?? []).length, 1);
+  assert.match(
+    saved,
+    /AZURE_SEARCH_ENDPOINT: https:\/\/fixture\.search\.windows\.net/,
+  );
+  assert.match(saved, /AZURE_SEARCH_KEY: \$\{\{SECRET_AZURE_SEARCH_KEY\}\}/);
+  assert.match(
+    saved,
+    /FOUNDRY_PROJECT_ENDPOINT: \$\{\{FOUNDRY_PROJECT_ENDPOINT\}\}/,
+  );
+});
+
 test("VCB-233: update-workspace-config.py updates and verifies all six workspace config mutations", async (t) => {
   const project = await fs.mkdtemp(path.join(os.tmpdir(), "vscuse-cfg-"));
   t.after(() => fs.rm(project, { recursive: true, force: true }));

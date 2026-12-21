@@ -1887,6 +1887,18 @@ and no guessed coordinates or refreshed legacy hashes. Only individually
 executed cases count as live validation. External Search/API readiness is a
 test-environment prerequisite, not authorization to alter those services.
 
+Foundry file checks must not require and forbid the same generated path. JavaScript
+entrypoints remain present; their TypeScript counterparts are absent. Local
+environment updates must preserve valid blank lines inside the runtime `envs`
+mapping and replace an existing key instead of duplicating it.
+
+Copilot may temporarily show its generic heading and composer while an owned
+agent turn is processing. Hover cleanup may recognize that state only when the
+agent route's title ID matches the current project's environment and exact
+Toolkit launch log, the sent message is published, and no modal or conflicting
+agent heading is present. This does not satisfy or replace the completed-reply
+assertion.
+
 Weather checks supply a date and opt into `expect.weatherForecast: true`. This
 requires concrete forecast data for the requested place/day, including a
 temperature, in text or an Adaptive Card. A clarification is not a forecast.

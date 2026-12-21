@@ -1297,7 +1297,9 @@ test("VCB-250: Foundry parity keeps template-specific model paths, capabilities 
       assert.ok(paths.includes(dependency), caseId);
       if (language === "js") {
         assert.ok(
-          paths.every((name) => !name.endsWith(".ts")),
+          checks
+            .filter((step) => !step.parameters.args.includes("--absent"))
+            .every((step) => !step.parameters.args[2].endsWith(".ts")),
           caseId,
         );
       }
@@ -1375,6 +1377,58 @@ test("VCB-250: forecast expectations reject invalid opt-in values", async () => 
     assert.equal(compiled.ok, false);
     assert.equal(compiled.diagnostics[0].code, "VCB_CHECK_ASSERTION_INVALID");
   }
+});
+
+test("VCB-250: Foundry cases do not require and forbid the same generated file", async () => {
+  for (const [fileName] of remainingFoundryMatrices) {
+    const bundle = require("yaml").parse(
+      await fs.readFile(path.join(casesDirectory, fileName), "utf8"),
+    );
+    for (const entry of bundle.cases.filter((entry) =>
+      entry.id.includes("-foundry-"),
+    )) {
+      const requirements = new Map();
+      for (const stepName of entry.steps) {
+        const definition = bundle.steps[stepName];
+        if (definition.type !== "checks") continue;
+        for (const check of definition.with.filter(
+          (check) => check.type === "file",
+        )) {
+          const exists = check.expect.exists !== false;
+          if (requirements.has(check.path)) {
+            assert.equal(
+              requirements.get(check.path),
+              exists,
+              `${entry.id}: ${check.path}`,
+            );
+          }
+          requirements.set(check.path, exists);
+        }
+      }
+    }
+  }
+});
+
+test("VCB-250: the Foundry history question retrieves the shipped founding-year document", async () => {
+  const bundle = require("yaml").parse(
+    await fs.readFile(
+      path.join(casesDirectory, "custom-copilot-rag-customize.yml"),
+      "utf8",
+    ),
+  );
+  const {
+    MyDataSource,
+  } = require("../../../../../templates/vsc/js/custom-copilot-rag-customize/src/app/myDataSource.js.tpl");
+  const source = new MyDataSource("foundry-history");
+  source.init();
+  const check = bundle.steps["check-foundry-playground-chat"].with.find(
+    (check) => check.expect.contains?.includes("1985"),
+  );
+  assert.ok(
+    check,
+    "The Foundry Playground flow must verify the founding year.",
+  );
+  assert.match(source.renderContext(check.send).content, /1985/);
 });
 
 test("VCB-247: Foundry expansion preserves all 23 legacy Basic CEA plan bytes", async (context) => {

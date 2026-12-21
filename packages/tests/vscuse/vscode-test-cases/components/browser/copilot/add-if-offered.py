@@ -86,13 +86,26 @@ CHECK = r"""((agentName, clicked, diagnose, previewUrl, sentMessage) => {
     }
     return false;
   };
+  const ownsPendingRoute = () => {
+    if (sentMessage == null || !previewUrl) return false;
+    const preview = new URL(previewUrl);
+    if (preview.origin !== 'https://m365.cloud.microsoft' || preview.pathname !== '/chat/' ||
+        preview.searchParams.get('source') !== 'agents-toolkit') return false;
+    const expected = preview.searchParams.get('titleId');
+    const route = /^\/chat\/agent\/(T_[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})(?:[./]|$)/i.exec(location.pathname);
+    const heading = primaryHeading(root, root, true);
+    const generic = ['', 'Copilot', 'Microsoft 365 Copilot'];
+    return expected && route && route[1].toLowerCase() === expected.toLowerCase() &&
+      (heading === undefined || heading === 'Copilot') &&
+      generic.includes(label(root)) && generic.includes(title(root));
+  };
   if (!dialogs.length || sentMessage != null) {
     const fields = all(root, 'textarea,[contenteditable="true"],[role="textbox"]');
     const editors = fields.map(el => ({
       el, names: [label(el), title(el), el.getAttribute('placeholder'), el.getAttribute('aria-placeholder')].filter(Boolean)
     }));
     const editor = editors.find(({names}) => names.includes('Message ' + agentName) ||
-        (names.includes('Message Copilot') && identity(root) === true));
+        (names.includes('Message Copilot') && (identity(root) === true || ownsPendingRoute())));
     if (editor) {
       if (sentMessage == null) return 'chat';
       const editable = 'textarea,[contenteditable="true"],[role="textbox"]';
@@ -220,6 +233,11 @@ def try_add_or_open(port, agent_name, manifest_path, sent_message=None):
     clicked = []
     last_state = "pages_0"
     preview_url = None
+    if sent_message is not None:
+        logs = Path("/tmp").glob(
+            "vscode-userdata-*/logs/*/window*/exthost/output_logging*/*Microsoft 365 Agents Toolkit.log"
+        )
+        preview_url = verified_preview_url(manifest_path, logs)
     started = time.monotonic()
     deadline = started + 20
     while time.monotonic() < deadline:

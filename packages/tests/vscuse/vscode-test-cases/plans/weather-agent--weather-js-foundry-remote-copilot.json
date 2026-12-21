@@ -1499,7 +1499,7 @@
         "args": [
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
-          "src/index.js",
+          "src/index.ts",
           "--absent",
           "--wait-seconds",
           "120"

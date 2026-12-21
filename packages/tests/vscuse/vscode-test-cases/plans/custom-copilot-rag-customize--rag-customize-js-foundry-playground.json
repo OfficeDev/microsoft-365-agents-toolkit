@@ -1991,9 +1991,9 @@
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "In one sentence, when was Contoso Electronics founded?"
+        "text": "According to the Contoso Electronics company history, in which year was it founded?"
       },
-      "description": "Type \"In one sentence, when was Contoso Electronics founded?\" into the Agents Playground message input.",
+      "description": "Type \"According to the Contoso Electronics company history, in which year was it founded?\" into the Agents Playground message input.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -2043,7 +2043,7 @@
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the active agent conversation shows the current user message \"In one sentence, when was Contoso Electronics founded?\", followed by a newer, completed, non-empty assistant response associated with that same message. The fixed startup greeting alone is not sufficient. The message composer is ready for the next turn and no response-generation indicator is visible.",
+      "description": "@assertion the active agent conversation shows the current user message \"According to the Contoso Electronics company history, in which year was it founded?\", followed by a newer, completed, non-empty assistant response associated with that same message. The fixed startup greeting alone is not sufficient. The message composer is ready for the next turn and no response-generation indicator is visible.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,

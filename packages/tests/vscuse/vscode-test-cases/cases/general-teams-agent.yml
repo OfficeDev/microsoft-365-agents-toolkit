@@ -1334,7 +1334,7 @@ steps:
             - Debug in Teams (Chrome)
             - Debug in Microsoft 365 Agents Playground
       - type: file
-        path: src/index.js
+        path: src/index.ts
         expect:
           exists: false
   scaffold-general-py-foundry:
