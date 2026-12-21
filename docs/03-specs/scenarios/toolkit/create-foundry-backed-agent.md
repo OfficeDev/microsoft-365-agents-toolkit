@@ -35,6 +35,8 @@ CommonJS application module, not an ES-module namespace object. Runtime checks
 must exercise this bootstrap contract as well as the message handlers.
 Python Responses requests omit an absent previous-response ID; explicitly
 sending JSON `null` is rejected by the Foundry project endpoint.
+Generated citation appearances respect the channel's document-name (80) and
+abstract (160) character limits before sending model-generated citations.
 
 Use the [product flow](../../../01-product/scenarios/toolkit/create-foundry-backed-agent.md#flow).
 

@@ -295,6 +295,32 @@ describe("Foundry Node runtime output (offline, real generated source; no live a
   );
 
   it.each(rag)(
+    "FP-CREATE-08: generated citations fit the real channel appearance limits $key",
+    async (variant) => {
+      const runtime = createNodeRuntime(variant);
+      runtime.start();
+      runtime.replies.push(
+        textResponse(
+          JSON.stringify({
+            results: [
+              {
+                answer: "Grounded answer",
+                citationTitle: "Document title ".repeat(12),
+                citationContent: "Source evidence ".repeat(30),
+              },
+            ],
+          })
+        )
+      );
+      await runtime.message("What does PerksPlus cover?");
+      const response = runtime.sent.at(-1);
+      expect(response.text).toContain("Grounded answer[1]");
+      expect(response.citations[0].citation.name.length).toBeLessThanOrEqual(80);
+      expect(response.citations[0].citation.abstract.length).toBeLessThanOrEqual(160);
+    }
+  );
+
+  it.each(rag)(
     "FP-CREATE-08: retrieval reaches Responses and the channel retains citations $key",
     async (variant) => {
       const runtime = createNodeRuntime(variant);
