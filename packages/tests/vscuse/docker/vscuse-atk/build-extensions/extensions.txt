@@ -1,3 +1,4 @@
 # ATK Profile Extensions
+redhat.vscode-yaml
 ms-python.python
 ms-dotnettools.csdevkit

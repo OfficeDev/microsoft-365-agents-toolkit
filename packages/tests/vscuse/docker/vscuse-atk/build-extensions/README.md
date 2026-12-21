@@ -42,3 +42,7 @@ build-extensions/
 3. Run `docker build`
 
 These extensions will be permanently installed in the Docker image and available immediately when the container starts.
+
+The list must also include the toolkit VSIX's declared `extensionDependencies`.
+In particular, `redhat.vscode-yaml` is required for toolkit activation; do not rely
+on implicit dependency downloads while installing the VSIX.
