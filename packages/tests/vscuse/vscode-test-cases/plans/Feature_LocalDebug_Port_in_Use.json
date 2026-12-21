@@ -654,7 +654,7 @@
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion 'Port 3978 is occupied' is visible",
+      "description": "@assertion 'The following ports are occupied: 3978' is visible",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
