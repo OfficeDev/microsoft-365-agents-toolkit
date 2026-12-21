@@ -227,5 +227,5 @@ app.on("message", async ({ send, stream, activity }) => {
     await send((0, config_1.foundryError)());
   }
 });
-exports.default = app;
+module.exports = app;
 {{/useFoundryProject}}

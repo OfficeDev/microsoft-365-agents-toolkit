@@ -183,7 +183,7 @@ output SQL_DATABASE_NAME string = sqlDatabaseName
 var foundryParts = split(foundryProjectResourceId, '/')
 
 module foundryAccess './foundry-access.bicep' = if (foundryManageRoleAssignments == 'true') {
-  name: 'Foundry-access'
+  name: 'Foundry-access-${uniqueString(identity.id)}'
   scope: resourceGroup(foundryParts[2], foundryParts[4])
   params: {
     accountName: foundryParts[8]

@@ -65,10 +65,12 @@ async def create_foundry_response(*, input, instructions, previous_response_id=N
         ) as project,
         project.get_openai_client() as client,
     ):
-        return await client.responses.create(
+        options = dict(
             model=Config.FOUNDRY_MODEL_DEPLOYMENT_NAME,
             input=input,
             instructions=instructions,
-            previous_response_id=previous_response_id,
         )
+        if previous_response_id is not None:
+            options["previous_response_id"] = previous_response_id
+        return await client.responses.create(**options)
 {{/useFoundryProject}}

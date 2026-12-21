@@ -197,5 +197,5 @@ app.on("conversationUpdate", async ({ send, activity }) => {
 app.on("message.submit.feedback", async () => {
   console.info("Feedback received.");
 });
-exports.default = app;
+module.exports = app;
 {{/useFoundryProject}}

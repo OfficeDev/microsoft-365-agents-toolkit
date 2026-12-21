@@ -52,6 +52,29 @@ function inputText(runtime: ReturnType<typeof createNodeRuntime>, request: any):
 }
 
 describe("Foundry Node runtime output (offline, real generated source; no live access claim)", () => {
+  it.each(
+    runnable.filter(
+      (variant) =>
+        variant.language === "javascript" &&
+        [
+          "custom-copilot-basic",
+          "custom-copilot-rag-customize",
+          "custom-copilot-rag-azure-ai-search",
+          "custom-copilot-rag-custom-api",
+        ].includes(variant.family)
+    )
+  )(
+    "FP-CREATE-08: the CommonJS bootstrap receives a startable application $key",
+    async (variant) => {
+      const runtime = createNodeRuntime(variant);
+      const application = runtime.start();
+      await application.start(3978);
+      runtime.replies.push(textResponse(answerFor(variant, "bootstrap-answer")));
+      await runtime.message("Hello, agent");
+      expect(JSON.stringify(runtime.sent)).toContain("bootstrap-answer");
+    }
+  );
+
   it.each(variants)("FP-CREATE-01: immutable pre-feature runtime baseline $key", (variant) => {
     for (const provider of ["azure", "openai"]) {
       expect(digests(renderNode(variant, false, provider))).toEqual(
