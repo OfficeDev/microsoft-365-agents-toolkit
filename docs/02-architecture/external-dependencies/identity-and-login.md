@@ -35,7 +35,8 @@ records what the world outside the engine forces us to honor.
 | Library | `@azure/msal-node-extensions` `NativeBrokerPlugin` |
 | Platforms | Windows only. |
 | Loading | The native dependency must not load on non-Windows platforms (avoids keytar / libsecret pull-in). |
-| VS Code gating | Opt-in at runtime; off by default. |
+| VS Code gating | `M365AgentsToolkit.enableBrokerAuth` user setting; off by default, applied after window reload. The legacy environment flag no longer enables VS Code broker login. |
+| VS Code window | No proposed window-handle API dependency. Interactive WAM login shows notification and Output guidance because the parentless window may open behind VS Code. |
 | CLI gating | On whenever the plugin loads; silent fallback otherwise. |
 | Quirk | Broker does **not** support `forceRefresh`; surfaces pass `claims` to force a refresh. |
 | Sign-out scope | When broker is available, sign-out clears **only the cached account**, not all accounts. |
@@ -170,8 +171,8 @@ removed engine ↔ surface token-boundary discussion is tracked there as
   deliberate (e.g. to avoid leaking VS Code APIs into CLI)? →
   [ADR-0002](../adr/ADR-0002-m365-login-plumbing-sharing.md)
 - **Broker gating asymmetry.** VS Code defaults broker off (opt-in); CLI
-  defaults broker on. Intentional, or should both surfaces share one policy?
-  →
+  defaults broker on. Accepted as deliberate; VS Code uses a user setting.
+  Decision →
   [ADR-0003](../adr/ADR-0003-broker-gating.md)
 - **Region-discovery side effect.** Should TDP region state live on the
   TDP-client module as singleton state, or be carried per-request (relevant

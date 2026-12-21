@@ -1,3 +1,6 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT license.
+
 import * as vscode from "vscode";
 import { vi, expect, assert } from "vitest";
 import { mockValue } from "../mocks/vitestMockUtils";
@@ -18,8 +21,13 @@ import { DynamicNode } from "../../src/treeview/dynamicNode";
 import { EnvironmentNode } from "../../src/treeview/environmentTreeItem";
 import * as localizeUtils from "../../src/utils/localizeUtils";
 import * as envTreeUtils from "../../src/utils/envTreeUtils";
+import { configMgr } from "../../src/config";
 
 describe("EnvironmentNode", () => {
+  beforeEach(() => {
+    vi.spyOn(configMgr, "getBrokerAuthEnabled").mockReturnValue(false);
+  });
+
   it("getTreeItem for local", async () => {
     const environmentNode = new EnvironmentNode("local");
     vi.spyOn(environmentNode, "getChildren").mockReturnValue(Promise.resolve([]));
