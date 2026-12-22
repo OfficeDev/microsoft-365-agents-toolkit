@@ -37,7 +37,11 @@ import {
   ResolvedV4ChannelPackage,
   scaffoldDeclarativeFromV4Channel,
 } from "../component/generator/v4TemplateBridge";
-import { sendErrorEvent, sendSuccessEvent } from "../component/telemetry";
+import {
+  sendAIProjectCreatedEvent,
+  sendErrorEvent,
+  sendSuccessEvent,
+} from "../component/telemetry";
 import { manifestUtils } from "../component/driver/teamsApp/utils/ManifestUtils";
 import { pathUtils } from "../component/utils/pathUtils";
 import { InputValidationError, MissingRequiredInputError, assembleError } from "../error/common";
@@ -200,6 +204,14 @@ export async function scaffoldV4(
   if (trimRes.isErr()) {
     return err(trimRes.error);
   }
+  sendAIProjectCreatedEvent(TOOLS.telemetryReporter, {
+    templateId: target.templateId,
+    language,
+    provider: answers.llmService,
+    platform: inputs.platform,
+    engine: "v4",
+    projectId: result.projectId,
+  });
   return ok(result);
 }
 

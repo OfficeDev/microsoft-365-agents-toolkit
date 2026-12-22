@@ -67,6 +67,25 @@ describe("coordinator create", () => {
       const res = await fxCore.createSampleProject(inputs);
       assert.isTrue(res.isOk());
     });
+    it("TELE-18: sample creation does not emit an AI creation success for a stale template input", async () => {
+      vi.spyOn(Generator, "generateSample").mockResolvedValue(ok(undefined));
+      vi.spyOn(fs, "pathExists").mockResolvedValue(false);
+      const send = vi.spyOn(tools.telemetryReporter, "sendTelemetryEvent");
+      const result = await coordinator.create(createContext(), {
+        platform: Platform.CLI,
+        folder: ".",
+        samples: "sample-agent",
+        [QuestionNames.Scratch]: ScratchOptions.no().id,
+        [QuestionNames.TemplateName]: TemplateNames.BasicCustomEngineAgent,
+        [QuestionNames.ProgrammingLanguage]: "typescript",
+        [QuestionNames.LLMService]: "llm-service-foundry",
+      });
+      assert.isTrue(result.isOk());
+      assert.lengthOf(
+        send.mock.calls.filter(([name]) => name === "create-ai-project"),
+        0
+      );
+    });
     it("create project from sample: todo-list-SPFx", async () => {
       vi.spyOn(Generator, "generateSample").mockResolvedValue(ok(undefined));
       vi.spyOn(fs, "pathExists").mockResolvedValue(false);
@@ -132,6 +151,87 @@ describe("coordinator create", () => {
   });
 
   describe("create from scratch", async () => {
+    it.each([Platform.VSCode, Platform.CLI])(
+      "TELE-17: legacy AI creation reports generated SDK/auth after final post-processing on %s",
+      async (platform) => {
+        vi.spyOn(DefaultTemplateGenerator.prototype, "run").mockResolvedValue(ok({}));
+        vi.spyOn(fs, "pathExists").mockResolvedValue(true);
+        vi.spyOn(pathUtils, "getYmlFilePath").mockReturnValue("m365agents.yml");
+        const send = vi.spyOn(tools.telemetryReporter, "sendTelemetryEvent");
+        const metric = () => send.mock.calls.filter(([name]) => name === "create-ai-project");
+        vi.spyOn(coordinator, "ensureTrackingId").mockImplementation(async () => {
+          assert.lengthOf(metric(), 0);
+          return ok("existing-tracking-id");
+        });
+        vi.mocked(manifestUtils.trimManifestShortName).mockImplementation(async () => {
+          assert.lengthOf(metric(), 0);
+          return ok(undefined);
+        });
+        const result = await coordinator.create(createContext(), {
+          platform,
+          nonInteractive: platform === Platform.CLI,
+          folder: ".",
+          [QuestionNames.AppName]: "PrivateProjectName",
+          [QuestionNames.TemplateName]: TemplateNames.CustomCopilotBasic,
+          [QuestionNames.ProgrammingLanguage]: "javascript",
+          [QuestionNames.LLMService]: "llm-service-foundry",
+          [QuestionNames.FoundryProjectEndpoint]:
+            "https://private.services.ai.azure.com/api/projects/private",
+          [QuestionNames.FoundryModelDeploymentName]: "private-deployment",
+          [QuestionNames.OpenAIKey]: "private-api-key",
+        });
+        assert.isTrue(result.isOk());
+        assert.lengthOf(metric(), 1);
+        const properties = metric()[0][1];
+        assert.equal(properties?.["scaffold-engine"], "v3");
+        assert.equal(properties?.["llm-service"], "llm-service-foundry");
+        assert.equal(properties?.["channel-sdk"], "teams-sdk");
+        assert.equal(properties?.["model-sdk"], "azure-ai-projects");
+        assert.equal(properties?.["model-auth-local"], "azure-cli");
+        assert.equal(properties?.["model-auth-cloud"], "managed-identity");
+        assert.equal(properties?.["project-id"], "existing-tracking-id");
+        assert.equal(properties?.platform, platform);
+        assert.notInclude(JSON.stringify(properties), "private");
+        assert.notInclude(JSON.stringify(properties), "PrivateProjectName");
+        assert.lengthOf(
+          send.mock.calls.filter(([name]) => name === "create"),
+          1
+        );
+      }
+    );
+
+    it.each(["generation", "tracking", "manifest"])(
+      "TELE-18: legacy emits no AI creation success after %s failure",
+      async (stage) => {
+        const error = new UserError({ source: "Test", name: "CreationFailed", message: "failed" });
+        vi.spyOn(DefaultTemplateGenerator.prototype, "run").mockResolvedValue(
+          stage === "generation" ? err(error) : ok({})
+        );
+        vi.spyOn(fs, "pathExists").mockResolvedValue(true);
+        vi.spyOn(pathUtils, "getYmlFilePath").mockReturnValue("m365agents.yml");
+        vi.spyOn(coordinator, "ensureTrackingId").mockResolvedValue(
+          stage === "tracking" ? err(error) : ok("tracking-id")
+        );
+        vi.mocked(manifestUtils.trimManifestShortName).mockResolvedValue(
+          stage === "manifest" ? err(error) : ok(undefined)
+        );
+        const send = vi.spyOn(tools.telemetryReporter, "sendTelemetryEvent");
+        const result = await coordinator.create(createContext(), {
+          platform: Platform.CLI,
+          folder: ".",
+          [QuestionNames.AppName]: "MyApp",
+          [QuestionNames.TemplateName]: TemplateNames.CustomCopilotBasic,
+          [QuestionNames.ProgrammingLanguage]: "typescript",
+          [QuestionNames.LLMService]: "llm-service-foundry",
+        });
+        assert.isTrue(result.isErr());
+        assert.lengthOf(
+          send.mock.calls.filter(([name]) => name === "create-ai-project"),
+          0
+        );
+      }
+    );
+
     it("MissingRequiredInputError missing folder", async () => {
       const inputs: Inputs = {
         platform: Platform.VSCode,

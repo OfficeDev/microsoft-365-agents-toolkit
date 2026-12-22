@@ -1,7 +1,8 @@
 # Operation — `emit-scaffold-telemetry`
 
 - **Status:** Accepted design; implementation not started — no `scaffold-v4-*`
-  telemetry emitter exists yet.
+  telemetry emitter exists yet. The independently scoped AI creation metric
+  below does not implement that event family.
 - **Domain:** [`01-scaffolding`](../../domains/01-scaffolding.md)
 - **Decision source:** [ADR-0019](../../../02-architecture/adr/ADR-0019-dual-stream-scaffold-telemetry.md)
   (the `descriptor-spec` / `requires-network` fields are read from the resolved
@@ -49,22 +50,22 @@ already-resolved run facts into the two streams and emits them.
 
 ## Inputs
 
-| Input | Type | Origin |
-|-------|------|--------|
-| `correlationId` | the scaffold run's correlation id (one per `createProject`) | the composition root |
-| `engine` | `v3 \| v4` | the resolved route ([`resolve-build-target`](resolve-build-target.md) / ADR-0014) |
-| `resolveSource` | `selector \| direct-id \| batch-flag` | the create entry (ADR-0014 §9) |
-| `v3Payloads` | the `create` / `generate-template` (+ peer) event payloads the v3 path would emit, already built from the same facts (Rule 1) | the composition root |
+| Input           | Type                                                                                                                                     | Origin                                                                                                                                           |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `correlationId` | the scaffold run's correlation id (one per `createProject`)                                                                              | the composition root                                                                                                                             |
+| `engine`        | `v3 \| v4`                                                                                                                               | the resolved route ([`resolve-build-target`](resolve-build-target.md) / ADR-0014)                                                                |
+| `resolveSource` | `selector \| direct-id \| batch-flag`                                                                                                    | the create entry (ADR-0014 §9)                                                                                                                   |
+| `v3Payloads`    | the `create` / `generate-template` (+ peer) event payloads the v3 path would emit, already built from the same facts (Rule 1)            | the composition root                                                                                                                             |
 | `templateFacts` | `{ templateId, templatesPackageId, templatesPackageVersion, packageSource, descriptorSpec, requiresNetwork, surface, q1Route, q2Count }` | the resolved descriptor + package ([`resolve-template-source`](resolve-template-source.md), [`open-template-package`](open-template-package.md)) |
-| `stepFacts[]` | per executed step `{ stepId, stepName, stepOutcome, stepWarningsCount, runtimeFacesUsed, timeCost }` | [`run-scaffold-pipeline`](run-scaffold-pipeline.md) (ADR-0017) |
-| `outcomeFacts` | `{ language, outcomeKind, writtenFilesCount, warningsCount, derivedKeysCount, totalTimeCost }` | the run result (ADR-0014 `BuildTarget` language axis + the pipeline outcome) |
-| `port` | narrow `TelemetryPort` | injected; an in-memory fake reporter in tests |
+| `stepFacts[]`   | per executed step `{ stepId, stepName, stepOutcome, stepWarningsCount, runtimeFacesUsed, timeCost }`                                     | [`run-scaffold-pipeline`](run-scaffold-pipeline.md) (ADR-0017)                                                                                   |
+| `outcomeFacts`  | `{ language, outcomeKind, writtenFilesCount, warningsCount, derivedKeysCount, totalTimeCost }`                                           | the run result (ADR-0014 `BuildTarget` language axis + the pipeline outcome)                                                                     |
+| `port`          | narrow `TelemetryPort`                                                                                                                   | injected; an in-memory fake reporter in tests                                                                                                    |
 
 This operation declares the narrow `TelemetryPort` it actually uses
 (interface-segregation), which the full `ScaffoldRuntime` composes later:
 
-| Port face | Shape | Responsibility |
-|-----------|-------|----------------|
+| Port face  | Shape                                                       | Responsibility                                                                                                                                    |
+| ---------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `reporter` | `{ send(event: { name, properties, measurements }): void }` | the engine's telemetry sink; an in-memory fake **collects** events in tests, and is **best-effort** at runtime (a transport failure is swallowed) |
 
 ## Outputs
@@ -75,7 +76,7 @@ A `Result<void, FxError>`:
   `engine:v3` route, **Rule 1 only** — see TELE-15). At runtime this is the
   effective outcome even if the underlying `reporter.send` transport throws,
   because telemetry is best-effort and must never fail a scaffold (TELE-14).
-- **`SystemError`** — a **payload-contract** break this operation is *tested*
+- **`SystemError`** — a **payload-contract** break this operation is _tested_
   against, detected **before** emit: an invariant-15 pairing gap (a
   `scaffold-v4-*` event without its v3 parallel, or missing `correlation-id`), an
   enum value outside its closed set, or a renamed/dropped v3 property. Reaching
@@ -86,23 +87,23 @@ There is **no `UserError`** — telemetry has no user-fixable failure mode.
 
 ## Acceptance Criteria
 
-| ID | Tier | Given | When | Then |
-|----|------|-------|------|------|
-| TELE-01 | L1 | an `engine:v4` run | the operation emits Rule 1 | the `create` / `generate-template` events carry **identical** `eventName`, identical property keys, and identical enum values a v3 run would emit (no-op for the pipeline) |
-| TELE-02 | L1 | a v4 run that adds a v4-only property to a v3 event | Rule 1 is emitted | the added property is **allowed** (backwards-compatible new column); **renaming or dropping** any existing v3 key is a `SystemError` (additive-only) |
-| TELE-03 | L1 | a resolved template | the operation emits Rule 2 | exactly one `scaffold-v4-template` fires (parallel to `generate-template`) carrying `template-id` (e.g. `da/mcp-server`), `templates-package-id`, `templates-package-version`, `package-source`, `descriptor-spec`, `requires-network`, `engine`, `surface`, `q1-route`, `q2-count` |
-| TELE-04 | L1 | a descriptor whose `spec` is `docs/03-specs/scenarios/da/create-mcp-server.md` | `scaffold-v4-template` is built | `descriptor-spec` is that path **verbatim** (under `docs/03-specs/scenarios/`); for a descriptor with **no** `spec`, `descriptor-spec` is the **empty string**, never a fabricated path |
-| TELE-05 | L1 | a descriptor with `requires-network` set | `scaffold-v4-template` is built | `requires-network` is read **straight from the resolved descriptor** (ADR-0016) and not recomputed — an ADR-0016 change to the field flows through unchanged |
-| TELE-06 | L1 | a pipeline that ran step A and skipped step B (`when` false) | the operation emits Rule 2 | one `scaffold-v4-step` fires **per executed step** with `step-id` / `step-name` / `step-outcome` / `step-warnings-count` / `runtime-faces-used` / `time-cost`; the skipped step still emits with `step-outcome = skipped` |
-| TELE-07 | L1 | a step that touched `fs` and `http` only | `scaffold-v4-step` is built | `runtime-faces-used` is the **comma-separated subset** of the closed face set `fs,http,archive,clock,binaryCache` the step actually touched (here `fs,http`) |
-| TELE-08 | L1 | a finished `createProject` | the operation emits Rule 2 | exactly one `scaffold-v4-outcome` fires (parallel to `create`) carrying `template-id`, `language`, `engine`, `resolve-source`, `outcome-kind`, `written-files-count`, `warnings-count`, `derived-keys-count`, `total-time-cost` |
-| TELE-09 | L1 | a language-agnostic (`["common"]`) template | `scaffold-v4-outcome` is built | `language` is the **empty string** (the `BuildTarget` language axis is absent), never a fabricated default like `ts` |
-| TELE-10 | L1 | both streams for one run | the events are emitted | every `scaffold-v4-*` event carries the **same `correlation-id`** as its v3 parallel for that run, so the two streams join without double-counting (invariant 15) |
-| TELE-11 | L1 | a constructed `scaffold-v4-*` event with no v3 parallel, or missing `correlation-id` | the operation validates before emit | it is a `SystemError` (invariant-15 violation), caught in tests, never shipped |
-| TELE-12 | L1 | a payload whose `package-source` / `step-outcome` / `outcome-kind` / `engine` / `resolve-source` is outside its closed set | the operation validates before emit | it is a `SystemError`; the closed sets are `package-source ∈ {bundled,online}`, `step-outcome ∈ {ok,skipped,warn,err}`, `outcome-kind ∈ {success,user-error,system-error,canceled}`, `engine ∈ {v3,v4}`, `resolve-source ∈ {selector,direct-id,batch-flag}` |
-| TELE-13 | L1 | any v4 run | the operation completes | it has **stopped, renamed, or dropped no v3 event** — only the parallel `scaffold-v4-*` stream was added (deprecation is out of scope) |
-| TELE-14 | L1 | a `reporter.send` that throws (transport failure) | the operation emits | the throw is **swallowed**; the operation's `Result` is **ok** and the scaffold is **not** failed (telemetry is best-effort) |
-| TELE-15 | L1 | a route that resolved to `engine:v3` | the operation emits | **only Rule 1** fires — **no** `scaffold-v4-template` / `-step` / `-outcome` event is emitted for a v3 dispatch (the reverse parity guard) |
+| ID      | Tier | Given                                                                                                                      | When                                | Then                                                                                                                                                                                                                                                                                |
+| ------- | ---- | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TELE-01 | L1   | an `engine:v4` run                                                                                                         | the operation emits Rule 1          | the `create` / `generate-template` events carry **identical** `eventName`, identical property keys, and identical enum values a v3 run would emit (no-op for the pipeline)                                                                                                          |
+| TELE-02 | L1   | a v4 run that adds a v4-only property to a v3 event                                                                        | Rule 1 is emitted                   | the added property is **allowed** (backwards-compatible new column); **renaming or dropping** any existing v3 key is a `SystemError` (additive-only)                                                                                                                                |
+| TELE-03 | L1   | a resolved template                                                                                                        | the operation emits Rule 2          | exactly one `scaffold-v4-template` fires (parallel to `generate-template`) carrying `template-id` (e.g. `da/mcp-server`), `templates-package-id`, `templates-package-version`, `package-source`, `descriptor-spec`, `requires-network`, `engine`, `surface`, `q1-route`, `q2-count` |
+| TELE-04 | L1   | a descriptor whose `spec` is `docs/03-specs/scenarios/da/create-mcp-server.md`                                             | `scaffold-v4-template` is built     | `descriptor-spec` is that path **verbatim** (under `docs/03-specs/scenarios/`); for a descriptor with **no** `spec`, `descriptor-spec` is the **empty string**, never a fabricated path                                                                                             |
+| TELE-05 | L1   | a descriptor with `requires-network` set                                                                                   | `scaffold-v4-template` is built     | `requires-network` is read **straight from the resolved descriptor** (ADR-0016) and not recomputed — an ADR-0016 change to the field flows through unchanged                                                                                                                        |
+| TELE-06 | L1   | a pipeline that ran step A and skipped step B (`when` false)                                                               | the operation emits Rule 2          | one `scaffold-v4-step` fires **per executed step** with `step-id` / `step-name` / `step-outcome` / `step-warnings-count` / `runtime-faces-used` / `time-cost`; the skipped step still emits with `step-outcome = skipped`                                                           |
+| TELE-07 | L1   | a step that touched `fs` and `http` only                                                                                   | `scaffold-v4-step` is built         | `runtime-faces-used` is the **comma-separated subset** of the closed face set `fs,http,archive,clock,binaryCache` the step actually touched (here `fs,http`)                                                                                                                        |
+| TELE-08 | L1   | a finished `createProject`                                                                                                 | the operation emits Rule 2          | exactly one `scaffold-v4-outcome` fires (parallel to `create`) carrying `template-id`, `language`, `engine`, `resolve-source`, `outcome-kind`, `written-files-count`, `warnings-count`, `derived-keys-count`, `total-time-cost`                                                     |
+| TELE-09 | L1   | a language-agnostic (`["common"]`) template                                                                                | `scaffold-v4-outcome` is built      | `language` is the **empty string** (the `BuildTarget` language axis is absent), never a fabricated default like `ts`                                                                                                                                                                |
+| TELE-10 | L1   | both streams for one run                                                                                                   | the events are emitted              | every `scaffold-v4-*` event carries the **same `correlation-id`** as its v3 parallel for that run, so the two streams join without double-counting (invariant 15)                                                                                                                   |
+| TELE-11 | L1   | a constructed `scaffold-v4-*` event with no v3 parallel, or missing `correlation-id`                                       | the operation validates before emit | it is a `SystemError` (invariant-15 violation), caught in tests, never shipped                                                                                                                                                                                                      |
+| TELE-12 | L1   | a payload whose `package-source` / `step-outcome` / `outcome-kind` / `engine` / `resolve-source` is outside its closed set | the operation validates before emit | it is a `SystemError`; the closed sets are `package-source ∈ {bundled,online}`, `step-outcome ∈ {ok,skipped,warn,err}`, `outcome-kind ∈ {success,user-error,system-error,canceled}`, `engine ∈ {v3,v4}`, `resolve-source ∈ {selector,direct-id,batch-flag}`                         |
+| TELE-13 | L1   | any v4 run                                                                                                                 | the operation completes             | it has **stopped, renamed, or dropped no v3 event** — only the parallel `scaffold-v4-*` stream was added (deprecation is out of scope)                                                                                                                                              |
+| TELE-14 | L1   | a `reporter.send` that throws (transport failure)                                                                          | the operation emits                 | the throw is **swallowed**; the operation's `Result` is **ok** and the scaffold is **not** failed (telemetry is best-effort)                                                                                                                                                        |
+| TELE-15 | L1   | a route that resolved to `engine:v3`                                                                                       | the operation emits                 | **only Rule 1** fires — **no** `scaffold-v4-template` / `-step` / `-outcome` event is emitted for a v3 dispatch (the reverse parity guard)                                                                                                                                          |
 
 ## Flow
 
@@ -160,3 +161,74 @@ This operation does **not**:
   becomes a scaffold failure.
 - **INV-7 — v3 routes emit no `scaffold-v4-*` events.** When `engine:v3`, only
   Rule 1 fires (the reverse parity guard).
+
+## Successful AI project creation
+
+Requirement source: requester-approved criteria in chat on 2026-12-22. This is
+instrumentation only; no PRD, interaction or generated-app change is needed.
+
+Emit one additional `create-ai-project` event after a supported AI project has
+completed generation, tracking-id persistence (when applicable) and manifest
+post-processing. A successful `generate-template` event alone is not sufficient:
+post-processing can still fail. Preserve all existing events and fields.
+Use the existing telemetry reporter and best-effort wrapper; do not introduce a
+new transport, opt-in policy or application-runtime instrumentation.
+
+This metric covers the seven AI template families and 18 language variants in
+the [Foundry creation scenario](../../scenarios/toolkit/create-foundry-backed-agent.md),
+for Azure OpenAI, OpenAI and Foundry. It applies to legacy and v4 creation through
+VS Code and CLI, including non-interactive CLI. Samples, surface-only actions,
+C#/Visual Studio, unrelated templates, unsupported language variants and
+unrecognized providers do not emit this metric. An omitted provider uses the
+existing Azure OpenAI template default.
+
+### Event properties
+
+| Property            | Values / source                                                                                                                               |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `success`           | Existing success value `yes`; this event has no start/error counterpart                                                                       |
+| `component`         | `core`                                                                                                                                        |
+| `template-id`       | Allowlisted canonical template id, without app names or paths                                                                                 |
+| `template-language` | `typescript`, `javascript`, `python`                                                                                                          |
+| `platform`          | Existing `Platform.VSCode` / `Platform.CLI` values                                                                                            |
+| `scaffold-engine`   | `v3`, `v4`                                                                                                                                    |
+| `llm-service`       | `llm-service-azure-openai`, `llm-service-openai`, `llm-service-foundry`                                                                       |
+| `channel-sdk`       | `m365-agents-sdk` for Basic CEA / Weather; `teams-sdk` for the other five families                                                            |
+| `model-sdk`         | `azure-ai-projects` for Foundry; otherwise `openai` for Basic CEA, `langchain-openai` for Weather, `teams-openai` for the other five families |
+| `model-auth-local`  | `azure-cli` for Foundry; `api-key` for Azure OpenAI / OpenAI                                                                                  |
+| `model-auth-cloud`  | `managed-identity` for Foundry; `api-key` for Azure OpenAI / OpenAI                                                                           |
+| `correlation-id`    | Existing invocation correlation id                                                                                                            |
+| `project-id`        | Existing persisted project tracking id, when available; do not generate another id for telemetry                                              |
+
+SDKs are stable family identifiers; the language dimension distinguishes their
+Node/Python packages. Auth properties describe the generated model integration,
+not channel authentication, credential completeness, successful token acquisition
+or successful inference. Deferring endpoint/key/model inputs does not change the
+SDK/auth classification.
+
+Never copy an input/answer/environment bag into the payload. No keys, tokens,
+endpoints, deployment names, resource ids, project/app names or local paths are
+added. Invalid or out-of-scope classification omits this optional metric rather
+than guessing a provider/SDK or changing creation behavior.
+
+### Acceptance Criteria — AI creation metric
+
+| ID      | Runtime | Purpose               | Gate     | Harness                                                  | Given / When / Then                                                                                                                                                                                                                                                          |
+| ------- | ------- | --------------------- | -------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TELE-16 | L1      | operation-integration | required | real telemetry emitter and rendered dependency manifests | For all 18 supported language variants and all three providers, emit one `create-ai-project` success with the exact provider, channel/model SDK families and generated local/cloud auth classification. Verify SDK identities against real template dependencies.            |
+| TELE-17 | L1      | scenario              | required | legacy coordinator and v4 scaffold adapters              | Successful VS Code and CLI creation (including non-interactive CLI) emits this event once, only after generation, tracking-id persistence and manifest post-processing. Both engines use the same schema; v4 uses its collected answers rather than stale legacy input keys. |
+| TELE-18 | L1      | compatibility         | required | creation failure paths and emitter                       | Cancellation, generation/tracking/manifest failure, samples, unrelated templates, C#/VS, unsupported languages and unknown providers emit no new success. Existing create/generate-template events and generated files remain unchanged.                                     |
+| TELE-19 | L1      | operation-integration | required | telemetry reporter fixtures                              | Payloads contain only the documented bounded classification and existing correlation/tracking ids. Missing/disabled reporters and failures in this optional event never fail project creation. No runtime-auth/inference success is claimed or emitted.                      |
+
+### Flow — AI creation metric
+
+```mermaid
+flowchart TD
+  A[Existing legacy/v4 creation] --> B{Generation and final post-processing succeeded?}
+  B -- no --> C[Return existing cancellation/error; no AI creation success]
+  B -- yes --> D{Supported template/language/provider and UI/CLI surface?}
+  D -- no --> E[Return existing success unchanged]
+  D -- yes --> F[Build allowlisted SDK/auth facts and existing ids]
+  F --> G[Send one create-ai-project through existing best-effort reporter]
+  G --> E
+```
