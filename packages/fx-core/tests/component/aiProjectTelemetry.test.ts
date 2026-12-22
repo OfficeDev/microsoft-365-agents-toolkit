@@ -4,11 +4,9 @@
 import { Platform } from "@microsoft/teamsfx-api";
 import fs from "fs";
 import path from "path";
-import { assert, describe, it, vi } from "vitest";
-import { Correlator } from "../../src/common/correlator";
-import { sendAIProjectCreatedEvent } from "../../src/component/telemetry";
+import { assert, describe, it } from "vitest";
+import { getAIProjectTelemetryProperties } from "../../src/component/telemetry";
 import { renderMustache } from "../../src/v4/runtime/renderMustache";
-import { MockTelemetryReporter } from "../core/utils";
 
 const matrix = [
   { templateId: "basic-custom-engine-agent", languages: ["typescript", "javascript", "python"] },
@@ -31,22 +29,14 @@ const variants = matrix.flatMap(({ templateId, languages }) =>
 );
 const repo = path.resolve(__dirname, "../../../..");
 
-function renderedDependencies(
-  templateId: string,
-  language: string,
-  provider: string,
-  engine: "v3" | "v4"
-): string {
+function renderedDependencies(templateId: string, language: string, provider: string): string {
   const legacyLanguage =
     language === "typescript" ? "ts" : language === "javascript" ? "js" : "python";
   const legacyTemplate =
     language === "python" && templateId === "custom-copilot-rag-custom-api"
       ? "teams-agent-with-data-custom-api-v2"
       : templateId;
-  const directory =
-    engine === "v3"
-      ? path.join(repo, "templates", "vsc", legacyLanguage, legacyTemplate)
-      : path.join(repo, "templates", "v4", "create", templateId, "content", language);
+  const directory = path.join(repo, "templates", "vsc", legacyLanguage, legacyTemplate);
   const file =
     language === "python"
       ? templateId === "custom-copilot-rag-custom-api"
@@ -61,82 +51,64 @@ function renderedDependencies(
   })._unsafeUnwrap();
 }
 
-describe("successful AI project creation telemetry", () => {
+describe("coordinator AI project telemetry properties", () => {
   it.each(variants)(
     "TELE-16: reports generated SDK/auth facts matching real manifests for $templateId/$language/$provider",
     ({ templateId, language, provider }) => {
-      for (const engine of ["v3", "v4"] satisfies Array<"v3" | "v4">) {
-        const reporter = new MockTelemetryReporter();
-        const send = vi.spyOn(reporter, "sendTelemetryEvent");
-        Correlator.runWithId("creation-correlation", () =>
-          sendAIProjectCreatedEvent(reporter, {
-            templateId,
-            language,
-            provider,
-            engine,
-            platform: Platform.CLI,
-            projectId: "existing-tracking-id",
-          })
-        );
-        assert.equal(send.mock.calls.length, 1);
-        const [event, properties] = send.mock.calls[0];
-        const foundry = provider === "llm-service-foundry";
-        const agents = ["basic-custom-engine-agent", "weather-agent"].includes(templateId);
-        const modelSDK = foundry
-          ? "azure-ai-projects"
-          : templateId === "basic-custom-engine-agent"
-            ? "openai"
-            : templateId === "weather-agent"
-              ? "langchain-openai"
-              : "teams-openai";
-        assert.equal(event, "create-ai-project");
-        assert.deepEqual(properties, {
-          component: "core",
-          success: "yes",
-          "template-id": templateId,
-          "template-language": language,
-          platform: Platform.CLI,
-          "scaffold-engine": engine,
-          "llm-service": provider,
-          "channel-sdk": agents ? "m365-agents-sdk" : "teams-sdk",
-          "model-sdk": modelSDK,
-          "model-auth-local": foundry ? "azure-cli" : "api-key",
-          "model-auth-cloud": foundry ? "managed-identity" : "api-key",
-          "correlation-id": "creation-correlation",
-          "project-id": "existing-tracking-id",
-        });
-        const dependencies = renderedDependencies(templateId, language, provider, engine);
-        const python = language === "python";
-        assert.include(
-          dependencies,
-          agents
+      const properties = getAIProjectTelemetryProperties({
+        templateId,
+        language,
+        provider,
+        platform: Platform.CLI,
+      });
+      const foundry = provider === "llm-service-foundry";
+      const agents = ["basic-custom-engine-agent", "weather-agent"].includes(templateId);
+      const modelSDK = foundry
+        ? "azure-ai-projects"
+        : templateId === "basic-custom-engine-agent"
+          ? "openai"
+          : templateId === "weather-agent"
+            ? "langchain-openai"
+            : "teams-openai";
+      assert.deepEqual(properties, {
+        "template-id": templateId,
+        "template-language": language,
+        platform: Platform.CLI,
+        "llm-service": provider,
+        "channel-sdk": agents ? "m365-agents-sdk" : "teams-sdk",
+        "model-sdk": modelSDK,
+        "model-auth-local": foundry ? "azure-cli" : "api-key",
+        "model-auth-cloud": foundry ? "managed-identity" : "api-key",
+      });
+      const dependencies = renderedDependencies(templateId, language, provider);
+      const python = language === "python";
+      assert.include(
+        dependencies,
+        agents
+          ? python
+            ? "microsoft-agents-hosting"
+            : "@microsoft/agents-hosting"
+          : python
+            ? "microsoft-teams-apps"
+            : "@microsoft/teams.apps"
+      );
+      const packageName =
+        modelSDK === "azure-ai-projects"
+          ? python
+            ? "azure-ai-projects"
+            : "@azure/ai-projects"
+          : modelSDK === "teams-openai"
             ? python
-              ? "microsoft-agents-hosting"
-              : "@microsoft/agents-hosting"
-            : python
-              ? "microsoft-teams-apps"
-              : "@microsoft/teams.apps"
-        );
-        const packageName =
-          modelSDK === "azure-ai-projects"
-            ? python
-              ? "azure-ai-projects"
-              : "@azure/ai-projects"
-            : modelSDK === "teams-openai"
-              ? python
-                ? "microsoft.teams.openai"
-                : "@microsoft/teams.openai"
-              : modelSDK === "langchain-openai"
-                ? "@langchain/openai"
-                : '"openai"';
-        assert.include(dependencies, python && modelSDK === "openai" ? "openai" : packageName);
-      }
+              ? "microsoft.teams.openai"
+              : "@microsoft/teams.openai"
+            : modelSDK === "langchain-openai"
+              ? "@langchain/openai"
+              : '"openai"';
+      assert.include(dependencies, python && modelSDK === "openai" ? "openai" : packageName);
     }
   );
 
-  it("TELE-18: ignores samples' unrelated templates, unsupported variants and unknown providers", () => {
-    const reporter = new MockTelemetryReporter();
-    const send = vi.spyOn(reporter, "sendTelemetryEvent");
+  it("TELE-18: omits additional properties for unrelated templates, unsupported variants and unknown providers", () => {
     for (const facts of [
       { templateId: "non-sso-tab", language: "typescript" },
       { templateId: "weather-agent", language: "python" },
@@ -149,33 +121,37 @@ describe("successful AI project creation telemetry", () => {
         provider: "private-model",
       },
     ]) {
-      sendAIProjectCreatedEvent(reporter, { ...facts, platform: Platform.CLI, engine: "v3" });
+      assert.isUndefined(getAIProjectTelemetryProperties({ ...facts, platform: Platform.CLI }));
     }
-    sendAIProjectCreatedEvent(reporter, {
-      templateId: "basic-custom-engine-agent",
-      language: "typescript",
-      platform: Platform.VS,
-      engine: "v3",
-    });
-    assert.equal(send.mock.calls.length, 0);
+    assert.isUndefined(
+      getAIProjectTelemetryProperties({
+        templateId: "basic-custom-engine-agent",
+        language: "typescript",
+        platform: Platform.VS,
+      })
+    );
   });
 
-  it("TELE-19: defaults the provider without exposing configuration and tolerates missing or failing reporters", () => {
+  it("TELE-19: defaults the provider without copying configuration or rebuilding existing event properties", () => {
     const facts = {
       templateId: "basic-custom-engine-agent",
       language: "typescript",
       platform: Platform.VSCode,
-      engine: "v3",
-    } satisfies Parameters<typeof sendAIProjectCreatedEvent>[1];
-    assert.doesNotThrow(() => sendAIProjectCreatedEvent(undefined, facts));
-    const reporter = new MockTelemetryReporter();
-    const send = vi.spyOn(reporter, "sendTelemetryEvent");
-    sendAIProjectCreatedEvent(reporter, facts);
-    assert.equal(send.mock.calls[0][1]?.["llm-service"], "llm-service-azure-openai");
-    assert.notProperty(send.mock.calls[0][1], "project-id");
-    send.mockImplementation(() => {
-      throw new Error("Telemetry transport unavailable");
+      apiKey: "private-api-key",
+      endpoint: "https://private.services.ai.azure.com/api/projects/private",
+      projectId: "private-input-id",
+      component: "private-input-component",
+    };
+    const properties = getAIProjectTelemetryProperties(facts);
+    assert.deepEqual(properties, {
+      "template-id": facts.templateId,
+      "template-language": facts.language,
+      platform: facts.platform,
+      "llm-service": "llm-service-azure-openai",
+      "channel-sdk": "m365-agents-sdk",
+      "model-sdk": "openai",
+      "model-auth-local": "api-key",
+      "model-auth-cloud": "api-key",
     });
-    assert.doesNotThrow(() => sendAIProjectCreatedEvent(reporter, facts));
   });
 });

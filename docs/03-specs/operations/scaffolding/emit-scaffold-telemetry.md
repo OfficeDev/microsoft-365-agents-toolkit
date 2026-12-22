@@ -167,38 +167,40 @@ This operation does **not**:
 Requirement source: requester-approved criteria in chat on 2026-12-22. This is
 instrumentation only; no PRD, interaction or generated-app change is needed.
 
-Emit one additional `create-ai-project` event after a supported AI project has
-completed generation, tracking-id persistence (when applicable) and manifest
-post-processing. A successful `generate-template` event alone is not sufficient:
-post-processing can still fail. Preserve all existing events and fields.
-Use the existing telemetry reporter and best-effort wrapper; do not introduce a
-new transport, opt-in policy or application-runtime instrumentation.
+Following requester-approved review feedback, enrich the coordinator's existing
+`create` success event instead of introducing a separate event. After generation,
+tracking-id persistence (when applicable) and manifest post-processing succeed,
+merge the bounded AI classification into `actionContext.telemetryProps`. The
+existing `ActionExecutionMW` then emits the normal completion event. Do not send
+another event or change the existing `create-start` / success / error lifecycle.
 
 This metric covers the seven AI template families and 18 language variants in
 the [Foundry creation scenario](../../scenarios/toolkit/create-foundry-backed-agent.md),
-for Azure OpenAI, OpenAI and Foundry. It applies to legacy and v4 creation through
-VS Code and CLI, including non-interactive CLI. Samples, surface-only actions,
-C#/Visual Studio, unrelated templates, unsupported language variants and
-unrecognized providers do not emit this metric. An omitted provider uses the
-existing Azure OpenAI template default.
+for Azure OpenAI, OpenAI and Foundry. It applies only to legacy coordinator
+creation through VS Code and CLI, including non-interactive CLI. Samples,
+surface-only actions, C#/Visual Studio, unrelated templates, unsupported language
+variants and unrecognized providers retain their existing events without the new
+SDK/auth properties. An omitted provider uses the existing Azure OpenAI template
+default. V4 creation receives no additional instrumentation or classification;
+its existing `generate-template` events remain unchanged.
 
-### Event properties
+### Additional classification properties
+
+Reuse the existing event name, `component=coordinator`, success/error status,
+environment, identifiers, capabilities, other existing properties, measurements,
+reporter enrichment and opt-out policy. Do not rebuild these in a new payload or
+introduce a new reporter, transport, event, or identifier.
 
 | Property            | Values / source                                                                                                                               |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `success`           | Existing success value `yes`; this event has no start/error counterpart                                                                       |
-| `component`         | `core`                                                                                                                                        |
 | `template-id`       | Allowlisted canonical template id, without app names or paths                                                                                 |
 | `template-language` | `typescript`, `javascript`, `python`                                                                                                          |
 | `platform`          | Existing `Platform.VSCode` / `Platform.CLI` values                                                                                            |
-| `scaffold-engine`   | `v3`, `v4`                                                                                                                                    |
 | `llm-service`       | `llm-service-azure-openai`, `llm-service-openai`, `llm-service-foundry`                                                                       |
 | `channel-sdk`       | `m365-agents-sdk` for Basic CEA / Weather; `teams-sdk` for the other five families                                                            |
 | `model-sdk`         | `azure-ai-projects` for Foundry; otherwise `openai` for Basic CEA, `langchain-openai` for Weather, `teams-openai` for the other five families |
 | `model-auth-local`  | `azure-cli` for Foundry; `api-key` for Azure OpenAI / OpenAI                                                                                  |
 | `model-auth-cloud`  | `managed-identity` for Foundry; `api-key` for Azure OpenAI / OpenAI                                                                           |
-| `correlation-id`    | Existing invocation correlation id                                                                                                            |
-| `project-id`        | Existing persisted project tracking id, when available; do not generate another id for telemetry                                              |
 
 SDKs are stable family identifiers; the language dimension distinguishes their
 Node/Python packages. Auth properties describe the generated model integration,
@@ -208,27 +210,30 @@ SDK/auth classification.
 
 Never copy an input/answer/environment bag into the payload. No keys, tokens,
 endpoints, deployment names, resource ids, project/app names or local paths are
-added. Invalid or out-of-scope classification omits this optional metric rather
-than guessing a provider/SDK or changing creation behavior.
+added by the classification helper. Existing event properties are preserved,
+not rebuilt or scrubbed by this change. Invalid or out-of-scope classification
+omits the additional properties rather than guessing a provider/SDK or changing
+creation behavior. Classification is a pure properties builder; existing
+missing/disabled-reporter and transport-error behavior is unchanged.
 
 ### Acceptance Criteria — AI creation metric
 
-| ID      | Runtime | Purpose               | Gate     | Harness                                                  | Given / When / Then                                                                                                                                                                                                                                                          |
-| ------- | ------- | --------------------- | -------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| TELE-16 | L1      | operation-integration | required | real telemetry emitter and rendered dependency manifests | For all 18 supported language variants and all three providers, emit one `create-ai-project` success with the exact provider, channel/model SDK families and generated local/cloud auth classification. Verify SDK identities against real template dependencies.            |
-| TELE-17 | L1      | scenario              | required | legacy coordinator and v4 scaffold adapters              | Successful VS Code and CLI creation (including non-interactive CLI) emits this event once, only after generation, tracking-id persistence and manifest post-processing. Both engines use the same schema; v4 uses its collected answers rather than stale legacy input keys. |
-| TELE-18 | L1      | compatibility         | required | creation failure paths and emitter                       | Cancellation, generation/tracking/manifest failure, samples, unrelated templates, C#/VS, unsupported languages and unknown providers emit no new success. Existing create/generate-template events and generated files remain unchanged.                                     |
-| TELE-19 | L1      | operation-integration | required | telemetry reporter fixtures                              | Payloads contain only the documented bounded classification and existing correlation/tracking ids. Missing/disabled reporters and failures in this optional event never fail project creation. No runtime-auth/inference success is claimed or emitted.                      |
+| ID      | Runtime | Purpose               | Gate     | Harness                                                                  | Given / When / Then                                                                                                                                                                                                                                                                          |
+| ------- | ------- | --------------------- | -------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TELE-16 | L1      | operation-integration | required | pure properties builder and rendered legacy dependency manifests         | For all 18 supported legacy language variants and all three providers, build the exact provider, channel/model SDK families and generated local/cloud auth classification. Verify SDK identities against real legacy template dependencies.                                                  |
+| TELE-17 | L1      | scenario              | required | coordinator with existing telemetry middleware                           | Successful VS Code and CLI creation (including non-interactive CLI) adds classification to the existing `create` success only after final post-processing. Existing component, environment, properties, identifiers, measurements and event counts are preserved; no separate event is sent. |
+| TELE-18 | L1      | compatibility         | required | coordinator failures/samples, properties builder and v4 scaffold adapter | Cancellation, generation/tracking/manifest failure, samples, unrelated templates, C#/VS, unsupported languages and unknown providers receive no new SDK/auth properties. Start/error events remain unchanged. V4 retains only its existing telemetry; generated files are unchanged.         |
+| TELE-19 | L1      | operation-integration | required | properties builder and existing reporter fixtures                        | Only documented bounded classification fields are added, with no secrets or new identifiers. Existing reporter behavior is reused without an extra send, transport, or opt-in policy; missing reporters do not prevent successful creation. No runtime-auth/inference success is claimed.    |
 
 ### Flow — AI creation metric
 
 ```mermaid
 flowchart TD
-  A[Existing legacy/v4 creation] --> B{Generation and final post-processing succeeded?}
-  B -- no --> C[Return existing cancellation/error; no AI creation success]
+  A[Existing coordinator middleware: create-start] --> B{Legacy generation and final post-processing succeeded?}
+  B -- no --> C[Existing error telemetry and error result; no added SDK/auth properties]
   B -- yes --> D{Supported template/language/provider and UI/CLI surface?}
-  D -- no --> E[Return existing success unchanged]
-  D -- yes --> F[Build allowlisted SDK/auth facts and existing ids]
-  F --> G[Send one create-ai-project through existing best-effort reporter]
-  G --> E
+  D -- no --> E[Existing middleware: create success]
+  D -- yes --> F[Merge bounded classification into existing actionContext.telemetryProps]
+  F --> E
+  E --> G[Return existing result unchanged]
 ```

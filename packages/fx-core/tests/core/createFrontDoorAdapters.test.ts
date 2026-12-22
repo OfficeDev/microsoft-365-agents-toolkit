@@ -52,7 +52,7 @@ describe("createFrontDoorAdapters", () => {
     };
 
     it.each([Platform.VSCode, Platform.CLI])(
-      "TELE-17: v4 emits one AI creation success after final post-processing on %s",
+      "TELE-18: v4 preserves its existing generation event without additional AI telemetry on %s",
       async (platform) => {
         vi.spyOn(scaffoldV4Deps, "scaffoldDeclarativeFromV4Channel").mockResolvedValue(
           TEMPLATE_SOURCE
@@ -90,15 +90,13 @@ describe("createFrontDoorAdapters", () => {
             }
           );
           assert.isTrue(result.isOk());
-          assert.lengthOf(metric(), 1);
-          const properties = metric()[0][1];
-          assert.equal(properties?.["scaffold-engine"], "v4");
-          assert.equal(properties?.["llm-service"], "llm-service-foundry");
-          assert.equal(properties?.["channel-sdk"], "teams-sdk");
-          assert.equal(properties?.["model-sdk"], "azure-ai-projects");
-          assert.equal(properties?.["template-language"], "python");
-          assert.equal(properties?.["project-id"], "existing-tracking-id");
-          assert.equal(properties?.platform, platform);
+          assert.lengthOf(metric(), 0);
+          assert.lengthOf(send.mock.calls, 1);
+          assert.equal(send.mock.calls[0][0], "generate-template");
+          const properties = send.mock.calls[0][1];
+          assert.notProperty(properties, "model-sdk");
+          assert.notProperty(properties, "model-auth-local");
+          assert.notProperty(properties, "model-auth-cloud");
           assert.notInclude(JSON.stringify(properties), "private");
           assert.notInclude(JSON.stringify(properties), "PrivateProjectName");
         } finally {

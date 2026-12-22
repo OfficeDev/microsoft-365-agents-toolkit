@@ -1,17 +1,10 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT license.
 
-import { FxError, Platform, TelemetryReporter } from "@microsoft/teamsfx-api";
-import { Correlator } from "../common/correlator";
+import { FxError, Platform } from "@microsoft/teamsfx-api";
 import { TOOLS, globalVars } from "../common/globalVars";
-import {
-  TelemetryEvent,
-  TelemetryProperty,
-  TelemetrySuccess,
-  telemetryUtils,
-} from "../common/telemetry";
+import { TelemetryProperty, TelemetrySuccess, telemetryUtils } from "../common/telemetry";
 import { TemplateNames } from "./generator/templates/templateNames";
-import { TeamsFxTelemetryReporter } from "./utils/teamsFxTelemetryReporter";
 
 type TelemetryProps = { [key: string]: string };
 function getCommonProperties(): TelemetryProps {
@@ -88,18 +81,13 @@ const aiTemplateSDKs: ReadonlyMap<
   [TemplateNames.TeamsCollaboratorAgent, { ...teamsSDK, languages: ["typescript"] }],
 ]);
 
-export function sendAIProjectCreatedEvent(
-  reporter: TelemetryReporter | undefined,
-  facts: {
-    templateId: unknown;
-    language: unknown;
-    provider?: unknown;
-    platform: Platform;
-    engine: "v3" | "v4";
-    projectId?: string;
-  }
-): void {
-  if (!reporter || (facts.platform !== Platform.VSCode && facts.platform !== Platform.CLI)) return;
+export function getAIProjectTelemetryProperties(facts: {
+  templateId: unknown;
+  language: unknown;
+  provider?: unknown;
+  platform: Platform;
+}): TelemetryProps | undefined {
+  if (facts.platform !== Platform.VSCode && facts.platform !== Platform.CLI) return;
   const sdk =
     typeof facts.templateId === "string" ? aiTemplateSDKs.get(facts.templateId) : undefined;
   const provider = facts.provider ?? "llm-service-azure-openai";
@@ -115,23 +103,14 @@ export function sendAIProjectCreatedEvent(
     return;
   }
   const foundry = provider === "llm-service-foundry";
-  const properties: TelemetryProps = {
+  return {
     [TelemetryProperty.TemplateId]: facts.templateId,
     [TelemetryProperty.TemplateLanguage]: facts.language,
     platform: facts.platform,
-    [TelemetryProperty.ScaffoldEngine]: facts.engine,
     [TelemetryProperty.LlmService]: provider,
     [TelemetryProperty.ChannelSDK]: sdk.channel,
     [TelemetryProperty.ModelSDK]: foundry ? "azure-ai-projects" : sdk.model,
     [TelemetryProperty.ModelAuthLocal]: foundry ? "azure-cli" : "api-key",
     [TelemetryProperty.ModelAuthCloud]: foundry ? "managed-identity" : "api-key",
-    [TelemetryProperty.CorrelationId]: Correlator.getId(),
   };
-  if (facts.projectId) {
-    properties[TelemetryProperty.ProjectId] = facts.projectId;
-  }
-  new TeamsFxTelemetryReporter(reporter, { componentName: "core" }).sendEndEvent({
-    eventName: TelemetryEvent.CreateAIProject,
-    properties,
-  });
 }

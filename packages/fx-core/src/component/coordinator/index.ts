@@ -67,7 +67,7 @@ import { metadataUtil } from "../utils/metadataUtil";
 import { pathUtils } from "../utils/pathUtils";
 import { settingsUtil } from "../utils/settingsUtil";
 import { SummaryReporter } from "./summary";
-import { sendAIProjectCreatedEvent } from "../telemetry";
+import { getAIProjectTelemetryProperties } from "../telemetry";
 
 const M365Actions = [
   "botAadApp/create",
@@ -201,14 +201,15 @@ class Coordinator {
     if (trimRes.isErr()) return err(trimRes.error);
 
     if (!scratch || scratch === ScratchOptions.yes().id) {
-      sendAIProjectCreatedEvent(context.telemetryReporter, {
-        templateId: inputs[QuestionNames.TemplateName],
-        language: inputs[QuestionNames.ProgrammingLanguage],
-        provider: inputs[QuestionNames.LLMService],
-        platform: inputs.platform,
-        engine: "v3",
-        projectId: inputs.projectId,
-      });
+      merge(
+        actionContext?.telemetryProps,
+        getAIProjectTelemetryProperties({
+          templateId: inputs[QuestionNames.TemplateName],
+          language: inputs[QuestionNames.ProgrammingLanguage],
+          provider: inputs[QuestionNames.LLMService],
+          platform: inputs.platform,
+        })
+      );
     }
     return ok({ projectPath: projectPath, warnings });
   }
