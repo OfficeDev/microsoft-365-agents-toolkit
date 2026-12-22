@@ -2349,13 +2349,18 @@ test("VCB-176: MCP preparation clears scaffold notifications before its terminal
   }
 });
 
-test("VCB-177: authentication prompts project real tool results without leaking answers", async () => {
+test("VCB-177 / VCB-251: authentication prompts project compact tool results without leaking answers", async () => {
   const result = await compileFixture(
     "da-mcp-auth-modes.yml",
     (source) => source,
   );
+  const update = await compileFixture(
+    "da-mcp-dcr-update.yml",
+    (source) => source,
+  );
   assert.equal(result.ok, true, JSON.stringify(result.diagnostics));
-  for (const { caseId, plan } of result.value) {
+  assert.equal(update.ok, true, JSON.stringify(update.diagnostics));
+  for (const { caseId, plan } of [...result.value, ...update.value]) {
     const messages = plan.steps
       .filter((step) =>
         step.step_id.startsWith("step_sendCopilotMessage_type_"),
@@ -2363,7 +2368,11 @@ test("VCB-177: authentication prompts project real tool results without leaking 
       .map((step) => step.parameters.text);
     const resumesOAuth = caseId !== "da-mcp-entra-sso-copilot";
     assert.equal(messages.length, resumesOAuth ? 4 : 3, caseId);
-    if (resumesOAuth) assert.equal(messages[0], messages[1], caseId);
+    if (resumesOAuth) {
+      assert.equal(messages[0], messages[1], caseId);
+      assert.match(messages[1], /three plain text lines/i, caseId);
+      assert.match(messages[1], /no code blocks/i, caseId);
+    }
     const toolMessages = resumesOAuth ? messages.slice(1) : messages;
     for (const field of [
       "tenant_id",
@@ -10554,6 +10563,28 @@ test("VCB-152: packageApp preserves the recorded local package flow and rejects 
   }
 });
 
+test("VCB-252: Developer Portal waits for publish readiness after redirect without reloading", () => {
+  const result = compileInlineSource(
+    createPackageSource({ includePublish: true }),
+    "vscuse-vcb-252.yml",
+  );
+  assert.ok(result.ok, JSON.stringify(result.diagnostics));
+  const { steps } = result.value[0].plan;
+  const redirect = steps.findIndex((step) =>
+    step.step_id.startsWith("step_publishDeveloperPortal_assertRedirected_"),
+  );
+  assert.ok(redirect >= 0);
+  const [url, ready, publish, submitted] = steps.slice(redirect, redirect + 4);
+  assert.match(url.description, /\/distributions\/app-catalog/);
+  assert.equal(ready.agent, "assertion");
+  assert.match(ready.description, /Publish your app/);
+  assert.deepEqual(ready.depends_on, [url.step_id]);
+  assert.equal(publish.tool, "click");
+  assert.deepEqual(publish.depends_on, [ready.step_id]);
+  assert.match(submitted.description, /Status Submitted/);
+  assert.deepEqual(submitted.depends_on, [publish.step_id]);
+});
+
 test("VCB-153: publishDeveloperPortal preserves every remaining recorded pointer precondition", () => {
   const sourceText = createPackageSource({ includePublish: true });
   const result = compileInlineSource(sourceText, "vscuse-vcb-153.yml");
@@ -10569,10 +10600,16 @@ test("VCB-153: publishDeveloperPortal preserves every remaining recorded pointer
     true,
   );
   assert.equal(typedValues.includes("${{secret:M365_ACCOUNT_PASSWORD}}"), true);
-  assert.equal(
-    plan.steps.some((step) => step.description.includes("Status Submitted")),
-    true,
+  const signIn = plan.steps.filter((step) =>
+    step.step_id.startsWith("step_developerPortalSignIn_"),
   );
+  assert.deepEqual(
+    signIn.map((step) =>
+      step.tool === "key_press" ? step.parameters.key : step.tool,
+    ),
+    ["", "type_text", "enter", "", "enter"],
+  );
+  assert.match(signIn[3].description, /Yes button focused/);
   for (const [x, y, preconditions] of [
     [
       457,
@@ -10599,24 +10636,6 @@ test("VCB-153: publishDeveloperPortal preserves every remaining recorded pointer
         "dhash:731:105:16:5:0008004a1966ab8a",
         "dhash:731:105:96:5:000000909c1d8104",
         "dhash:731:105:0:10:9c68636232696128",
-      ],
-    ],
-    [
-      640,
-      567,
-      [
-        "dhash:640:567:16:5:8ea2a2a667509040",
-        "dhash:640:567:96:5:000016e868140000",
-        "dhash:640:567:0:10:1b18e0d8d9f6e6e4",
-      ],
-    ],
-    [
-      640,
-      555,
-      [
-        "dhash:640:555:16:5:6799510995d82c93",
-        "dhash:640:555:96:5:0000086060080000",
-        "dhash:640:555:0:10:1818e0d8d9e6e6e4",
       ],
     ],
     [

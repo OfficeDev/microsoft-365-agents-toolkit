@@ -654,7 +654,7 @@
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion 'Port 3978 is occupied' is visible",
+      "description": "@assertion VS Code reports that port 3978 is in use during local debug. The message must identify 3978 as an occupied port, not merely list it among the candidate ports to check.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
