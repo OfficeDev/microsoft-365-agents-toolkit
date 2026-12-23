@@ -228,11 +228,12 @@ app.on("message", async ({ send, stream, activity }) => {
         }
         if (typeof item.citationTitle === "string" && item.citationTitle) {
           citations.push({
-            name: item.citationTitle,
-            abstract:
+            name: item.citationTitle.slice(0, 80),
+            abstract: (
               typeof item.citationContent === "string"
                 ? item.citationContent
-                : `Information from ${item.citationTitle}`,
+                : `Information from ${item.citationTitle}`
+            ).slice(0, 160),
           });
           content += `${item.answer}[${citations.length}]<br>`;
         } else {

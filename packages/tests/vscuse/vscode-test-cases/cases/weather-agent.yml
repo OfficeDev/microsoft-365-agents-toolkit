@@ -247,6 +247,154 @@ cases:
         open-app,
         check-weather-chat,
       ]
+  - id: weather-ts-foundry-remote-teams
+    scenarioId: SCN-TOOLKIT-PROVISION-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-weather-ts-foundry,
+        check-weather-ts-foundry,
+        check-foundry-hosting,
+        configure-foundry-remote,
+        login-azure,
+        login-m365,
+        provision-arm,
+        deploy,
+        f5-teams-remote,
+        open-app,
+        check-foundry-chat,
+      ]
+  - id: weather-ts-foundry-local-teams
+    scenarioId: SCN-TOOLKIT-LOCAL-DEBUG-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-weather-ts-foundry,
+        check-weather-ts-foundry,
+        login-foundry-cli,
+        login-m365,
+        f5-teams-local,
+        open-app,
+        check-foundry-chat,
+      ]
+  - id: weather-js-foundry-remote-teams
+    scenarioId: SCN-TOOLKIT-PROVISION-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-weather-js-foundry,
+        check-weather-js-foundry,
+        check-foundry-hosting,
+        configure-foundry-remote,
+        login-azure,
+        login-m365,
+        provision-arm,
+        deploy,
+        f5-teams-remote,
+        open-app,
+        check-foundry-chat,
+      ]
+  - id: weather-js-foundry-local-teams
+    scenarioId: SCN-TOOLKIT-LOCAL-DEBUG-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-weather-js-foundry,
+        check-weather-js-foundry,
+        login-foundry-cli,
+        login-m365,
+        f5-teams-local,
+        open-app,
+        check-foundry-chat,
+      ]
+  - id: weather-ts-foundry-remote-copilot
+    scenarioId: SCN-TOOLKIT-PROVISION-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-weather-ts-foundry,
+        check-weather-ts-foundry,
+        check-foundry-remote-copilot-launch,
+        check-foundry-hosting,
+        configure-foundry-remote,
+        login-azure,
+        login-m365,
+        provision-arm,
+        deploy,
+        f5-copilot-remote,
+        open-agent,
+        check-foundry-chat,
+      ]
+  - id: weather-ts-foundry-local-copilot
+    scenarioId: SCN-TOOLKIT-LOCAL-DEBUG-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-weather-ts-foundry,
+        check-weather-ts-foundry,
+        check-foundry-local-copilot-launch,
+        login-foundry-cli,
+        login-m365,
+        f5-copilot-local,
+        open-agent,
+        check-foundry-chat,
+      ]
+  - id: weather-js-foundry-remote-copilot
+    scenarioId: SCN-TOOLKIT-PROVISION-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-weather-js-foundry,
+        check-weather-js-foundry,
+        check-foundry-remote-copilot-launch,
+        check-foundry-hosting,
+        configure-foundry-remote,
+        login-azure,
+        login-m365,
+        provision-arm,
+        deploy,
+        f5-copilot-remote,
+        open-agent,
+        check-foundry-chat,
+      ]
+  - id: weather-js-foundry-local-copilot
+    scenarioId: SCN-TOOLKIT-LOCAL-DEBUG-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-weather-js-foundry,
+        check-weather-js-foundry,
+        check-foundry-local-copilot-launch,
+        login-foundry-cli,
+        login-m365,
+        f5-copilot-local,
+        open-agent,
+        check-foundry-chat,
+      ]
+  - id: weather-ts-foundry-playground
+    scenarioId: SCN-TOOLKIT-LOCAL-DEBUG-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-weather-ts-foundry,
+        check-weather-ts-foundry,
+        login-foundry-cli,
+        f5-playground,
+        open-app,
+        check-foundry-chat,
+      ]
+  - id: weather-js-foundry-playground
+    scenarioId: SCN-TOOLKIT-LOCAL-DEBUG-FOUNDRY-BACKED-AGENT
+    workItemIds: [41169445]
+    steps:
+      [
+        scaffold-weather-js-foundry,
+        check-weather-js-foundry,
+        login-foundry-cli,
+        f5-playground,
+        open-app,
+        check-foundry-chat,
+      ]
 
 steps:
   scaffold-weather-ts-azure-openai:
@@ -512,3 +660,207 @@ steps:
         expect:
           replied: true
           contains: [Seattle]
+  login-foundry-cli:
+    type: login
+    with:
+      type: azureCli
+      account: ${{env:AZURE_ACCOUNT_NAME}}
+      password: ${{secret:AZURE_ACCOUNT_PASSWORD}}
+      tenant: ${{env:M365_TENANT_ID}}
+  scaffold-weather-ts-foundry:
+    type: scaffold
+    with:
+      template: weather-agent
+      answers:
+        - question: projectType
+          value: custom-engine-agent-type
+        - question: customEngineAgent
+          value: weather-agent
+        - question: llmService
+          value: llm-service-foundry
+        - question: foundryProjectEndpoint
+          type: text
+          value: ${{env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT}}
+        - question: foundryModelDeploymentName
+          type: text
+          value: ${{env:FOUNDRY_MODEL_DEPLOYMENT_NAME}}
+        - question: language
+          value: typescript
+        - question: workspaceFolder
+          value: default
+        - question: appName
+          type: text
+          value: ${{var:app_name:vscuse_app_#####}}
+  check-weather-ts-foundry:
+    type: checks
+    with:
+      - type: file
+        path: package.json
+        expect:
+          contains:
+            - "@azure/ai-projects"
+      - type: file
+        path: src/agent.ts
+        expect:
+          contains:
+            - AzureCliCredential
+            - ManagedIdentityCredential
+            - AIProjectClient
+            - FOUNDRY_PROJECT_ENDPOINT
+            - FOUNDRY_MODEL_DEPLOYMENT_NAME
+          notContains:
+            - AZURE_OPENAI_API_KEY
+            - OPENAI_API_KEY
+            - AOAI_API_KEY
+      - type: file
+        path: m365agents.yml
+        expect:
+          contains:
+            - "version: v1.14"
+            - foundry/prepare
+            - "provision:"
+            - "deploy:"
+      - type: file
+        path: m365agents.playground.yml
+        expect:
+          contains:
+            - "version: v1.14"
+            - foundry/prepare
+      - type: file
+        path: src/index.ts
+        expect:
+          exists: true
+      - type: file
+        path: src/tools/getWeatherTool.ts
+        expect:
+          exists: true
+      - type: file
+        path: infra/azure.bicep
+        expect:
+          exists: true
+      - type: file
+        path: appPackage/manifest.json
+        expect:
+          contains:
+            - '"manifestVersion": "1.31"'
+  configure-foundry-remote:
+    type: projectEnvironment
+    with:
+      variables:
+        FOUNDRY_PROJECT_ENDPOINT: ${{env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT}}
+        FOUNDRY_MODEL_DEPLOYMENT_NAME: ${{env:FOUNDRY_MODEL_DEPLOYMENT_NAME}}
+        FOUNDRY_PROJECT_RESOURCE_ID: ${{env:AZURE_AI_FOUNDRY_PROJECT_RESOURCE_ID}}
+        FOUNDRY_RBAC_MODE: automatic
+  check-foundry-hosting:
+    type: checks
+    with:
+      - type: file
+        path: infra/azure.bicep
+        expect:
+          contains:
+            - ManagedIdentity/userAssignedIdentities
+            - FOUNDRY_MANAGED_IDENTITY_CLIENT_ID
+            - RUNNING_ON_AZURE
+            - foundry-access.bicep
+  check-foundry-chat:
+    type: checks
+    with:
+      # Supply a date so a clarification cannot stand in for the forecast tool result.
+      - type: chat
+        send: What is the weather in Seattle today?
+        expect:
+          replied: true
+          currentTurn: true
+          weatherForecast: true
+          notContains:
+            - Foundry access failed
+            - error
+          contains:
+            - Seattle
+  scaffold-weather-js-foundry:
+    type: scaffold
+    with:
+      template: weather-agent
+      answers:
+        - question: projectType
+          value: custom-engine-agent-type
+        - question: customEngineAgent
+          value: weather-agent
+        - question: llmService
+          value: llm-service-foundry
+        - question: foundryProjectEndpoint
+          type: text
+          value: ${{env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT}}
+        - question: foundryModelDeploymentName
+          type: text
+          value: ${{env:FOUNDRY_MODEL_DEPLOYMENT_NAME}}
+        - question: language
+          value: javascript
+        - question: workspaceFolder
+          value: default
+        - question: appName
+          type: text
+          value: ${{var:app_name:vscuse_app_#####}}
+  check-weather-js-foundry:
+    type: checks
+    with:
+      - type: file
+        path: package.json
+        expect:
+          contains:
+            - "@azure/ai-projects"
+      - type: file
+        path: src/agent.js
+        expect:
+          contains:
+            - AzureCliCredential
+            - ManagedIdentityCredential
+            - AIProjectClient
+            - FOUNDRY_PROJECT_ENDPOINT
+            - FOUNDRY_MODEL_DEPLOYMENT_NAME
+          notContains:
+            - AZURE_OPENAI_API_KEY
+            - OPENAI_API_KEY
+            - AOAI_API_KEY
+      - type: file
+        path: m365agents.yml
+        expect:
+          contains:
+            - "version: v1.14"
+            - foundry/prepare
+            - "provision:"
+            - "deploy:"
+      - type: file
+        path: m365agents.playground.yml
+        expect:
+          contains:
+            - "version: v1.14"
+            - foundry/prepare
+      - type: file
+        path: src/index.js
+        expect:
+          exists: true
+      - type: file
+        path: src/tools/getWeatherTool.js
+        expect:
+          exists: true
+      - type: file
+        path: src/index.ts
+        expect:
+          exists: false
+  check-foundry-remote-copilot-launch:
+    type: checks
+    with:
+      - type: file
+        path: .vscode/launch.json
+        expect:
+          contains:
+            - (Preview) Launch Remote in Copilot (Chrome)
+  check-foundry-local-copilot-launch:
+    type: checks
+    with:
+      - type: file
+        path: .vscode/launch.json
+        expect:
+          contains:
+            - (Preview) Debug in Copilot (Chrome)

@@ -1,159 +1,148 @@
 {
   "plan_metadata": {
     "version": "1.1",
-    "plan_id": "plan_0df68590733d",
+    "plan_id": "plan_663023f56cdb",
     "execution_context": {
       "delay_between_steps": 1,
       "stop_on_error": true,
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 125,
-    "name": "da-mcp-remote-oauth-preview",
+    "total_steps": 115,
+    "name": "rag-azure-ai-search-js-foundry-playground",
     "description": {
       "owner": "",
-      "workitem": "35613058",
+      "workitem": "41169445",
       "other": ""
     },
     "execution_order": [
-      "step_closeWelcomeOverlay_assertVisible_cc3292876_1_1",
-      "step_closeWelcomeOverlay_close_cc3292876_1_1",
-      "step_closeWelcomeOverlay_assertReady_cc3292876_1_1",
-      "step_executeCommand_open_cc3292876_1_2",
-      "step_executeCommand_assertPalette_cc3292876_1_2",
-      "step_executeCommand_filter_cc3292876_1_2",
-      "step_executeCommand_assertCommand_cc3292876_1_2",
-      "step_executeCommand_execute_cc3292876_1_2",
-      "step_assertToolkitViewSettled_assert_cc3292876_1_3",
-      "step_closeGetStartedEditor_assertActive_cc3292876_1_4",
-      "step_closeGetStartedEditor_close_cc3292876_1_4",
-      "step_closeGetStartedEditor_assertClosed_cc3292876_1_4",
-      "step_executeCommand_open_cc3292876_1_5",
-      "step_executeCommand_assertPalette_cc3292876_1_5",
-      "step_executeCommand_filter_cc3292876_1_5",
-      "step_executeCommand_assertCommand_cc3292876_1_5",
-      "step_executeCommand_execute_cc3292876_1_5",
-      "step_singleSelect_assertQuestion_cc3292876_1_6",
-      "step_singleSelect_assertOptionsLoaded_cc3292876_1_6",
-      "step_singleSelect_filter_cc3292876_1_6",
-      "step_singleSelect_assertOption_cc3292876_1_6",
-      "step_singleSelect_confirm_cc3292876_1_6",
-      "step_singleSelect_assertQuestion_cc3292876_1_7",
-      "step_singleSelect_assertOptionsLoaded_cc3292876_1_7",
-      "step_singleSelect_filter_cc3292876_1_7",
-      "step_singleSelect_assertOption_cc3292876_1_7",
-      "step_singleSelect_confirm_cc3292876_1_7",
-      "step_singleSelect_assertQuestion_cc3292876_1_8",
-      "step_singleSelect_assertOptionsLoaded_cc3292876_1_8",
-      "step_singleSelect_filter_cc3292876_1_8",
-      "step_singleSelect_assertOption_cc3292876_1_8",
-      "step_singleSelect_confirm_cc3292876_1_8",
-      "step_textInput_assertQuestion_cc3292876_1_9",
-      "step_textInput_input_cc3292876_1_9",
-      "step_textInput_confirm_cc3292876_1_9",
-      "step_singleSelect_assertQuestion_cc3292876_1_10",
-      "step_singleSelect_assertOptionsLoaded_cc3292876_1_10",
-      "step_singleSelect_filter_cc3292876_1_10",
-      "step_singleSelect_assertOption_cc3292876_1_10",
-      "step_singleSelect_confirm_cc3292876_1_10",
-      "step_textInput_assertQuestion_cc3292876_1_11",
-      "step_textInput_input_cc3292876_1_11",
-      "step_textInput_confirm_cc3292876_1_11",
-      "step_textInput_assertQuestion_cc3292876_1_12",
-      "step_textInput_input_cc3292876_1_12",
-      "step_textInput_confirm_cc3292876_1_12",
-      "step_textInput_assertQuestion_cc3292876_1_13",
-      "step_textInput_input_cc3292876_1_13",
-      "step_textInput_confirm_cc3292876_1_13",
-      "step_confirmOption_assertPrompt_cc3292876_1_14",
-      "step_confirmOption_confirm_cc3292876_1_14",
-      "step_textInput_assertQuestion_cc3292876_1_15",
-      "step_textInput_input_cc3292876_1_15",
-      "step_textInput_confirm_cc3292876_1_15",
-      "step_assertProjectWindowReady_assert_cc3292876_1_16",
-      "step_checkWorkspaceFiles_verify_cc3292876_2_1",
-      "step_checkWorkspaceFiles_verify_cc3292876_2_2",
-      "step_checkWorkspaceFiles_verify_cc3292876_2_3",
-      "step_checkWorkspaceFiles_verify_cc3292876_2_4",
-      "step_checkWorkspaceFiles_verify_cc3292876_2_5",
-      "step_executeCommand_open_cc3292876_3_1",
-      "step_executeCommand_assertPalette_cc3292876_3_1",
-      "step_executeCommand_filter_cc3292876_3_1",
-      "step_executeCommand_assertCommand_cc3292876_3_1",
-      "step_executeCommand_execute_cc3292876_3_1",
-      "step_signInM365_assertOption_cc3292876_3_2",
-      "step_signInM365_selectOption_cc3292876_3_2",
-      "step_signInM365_confirmSignIn_cc3292876_3_2",
-      "step_signInM365_assertAccount_cc3292876_3_2",
-      "step_signInM365_focusAccount_cc3292876_3_2",
-      "step_signInM365_assertFocusedAccount_cc3292876_3_2",
-      "step_signInM365_selectAccount_cc3292876_3_2",
-      "step_signInM365_typeAccount_cc3292876_3_2",
-      "step_signInM365_assertEnteredAccount_cc3292876_3_2",
-      "step_signInM365_next_cc3292876_3_2",
-      "step_signInM365_assertPassword_cc3292876_3_2",
-      "step_signInM365_typePassword_cc3292876_3_2",
-      "step_signInM365_submit_cc3292876_3_2",
-      "step_signInM365_closeBrowser_cc3292876_3_2",
-      "step_signInM365_assertReady_cc3292876_3_2",
-      "step_executeCommand_open_cc3292876_4_1",
-      "step_executeCommand_assertPalette_cc3292876_4_1",
-      "step_executeCommand_filter_cc3292876_4_1",
-      "step_executeCommand_assertCommand_cc3292876_4_1",
-      "step_executeCommand_execute_cc3292876_4_1",
-      "step_executeCommand_open_cc3292876_4_2",
-      "step_executeCommand_assertPalette_cc3292876_4_2",
-      "step_executeCommand_filter_cc3292876_4_2",
-      "step_executeCommand_assertCommand_cc3292876_4_2",
-      "step_executeCommand_execute_cc3292876_4_2",
-      "step_executeCommand_open_cc3292876_4_3",
-      "step_executeCommand_assertPalette_cc3292876_4_3",
-      "step_executeCommand_filter_cc3292876_4_3",
-      "step_executeCommand_assertCommand_cc3292876_4_3",
-      "step_executeCommand_execute_cc3292876_4_3",
-      "step_assertNotificationContains_assert_cc3292876_4_4",
-      "step_executeCommand_open_cc3292876_5_1",
-      "step_executeCommand_assertPalette_cc3292876_5_1",
-      "step_executeCommand_filter_cc3292876_5_1",
-      "step_executeCommand_assertCommand_cc3292876_5_1",
-      "step_executeCommand_execute_cc3292876_5_1",
-      "step_filterOption_filter_cc3292876_5_2",
-      "step_filterOption_assertOption_cc3292876_5_2",
-      "step_filterOption_confirm_cc3292876_5_2",
-      "step_browserM365SignIn_assertPage_cc3292876_5_3",
-      "step_browserM365SignIn_focusAccount_cc3292876_5_3",
-      "step_browserM365SignIn_assertAccount_cc3292876_5_3",
-      "step_browserM365SignIn_selectAccount_cc3292876_5_3",
-      "step_browserM365SignIn_enterAccount_cc3292876_5_3",
-      "step_browserM365SignIn_assertEnteredAccount_cc3292876_5_3",
-      "step_browserM365SignIn_submitAccount_cc3292876_5_3",
-      "step_browserM365SignIn_assertPassword_cc3292876_5_3",
-      "step_browserM365SignIn_enterPassword_cc3292876_5_3",
-      "step_browserM365SignIn_submitPassword_cc3292876_5_3",
-      "step_browserM365SignIn_assertStaySignedIn_cc3292876_5_3",
-      "step_browserM365SignIn_confirmStaySignedIn_cc3292876_5_3",
-      "step_addAgentIfOffered_cc3292876_5_4",
-      "step_assertReady_assertReady_cc3292876_5_5",
-      "step_zoomOut_zoomOut_cc3292876_5_6",
-      "step_sendCopilotMessage_assertInput_cc3292876_7_1",
-      "step_sendCopilotMessage_focusInput_cc3292876_7_1",
-      "step_sendCopilotMessage_type_cc3292876_7_1",
-      "step_sendCopilotMessage_send_cc3292876_7_1",
-      "step_assertChatReplied_assert_cc3292876_7_2",
-      "step_assertChatNotContains_assert_cc3292876_7_3"
+      "step_closeWelcomeOverlay_assertVisible_ca9881cc0_1_1",
+      "step_closeWelcomeOverlay_close_ca9881cc0_1_1",
+      "step_closeWelcomeOverlay_assertReady_ca9881cc0_1_1",
+      "step_executeCommand_open_ca9881cc0_1_2",
+      "step_executeCommand_assertPalette_ca9881cc0_1_2",
+      "step_executeCommand_filter_ca9881cc0_1_2",
+      "step_executeCommand_assertCommand_ca9881cc0_1_2",
+      "step_executeCommand_execute_ca9881cc0_1_2",
+      "step_assertToolkitViewSettled_assert_ca9881cc0_1_3",
+      "step_closeGetStartedEditor_assertActive_ca9881cc0_1_4",
+      "step_closeGetStartedEditor_close_ca9881cc0_1_4",
+      "step_closeGetStartedEditor_assertClosed_ca9881cc0_1_4",
+      "step_executeCommand_open_ca9881cc0_1_5",
+      "step_executeCommand_assertPalette_ca9881cc0_1_5",
+      "step_executeCommand_filter_ca9881cc0_1_5",
+      "step_executeCommand_assertCommand_ca9881cc0_1_5",
+      "step_executeCommand_execute_ca9881cc0_1_5",
+      "step_singleSelect_assertQuestion_ca9881cc0_1_6",
+      "step_singleSelect_assertOptionsLoaded_ca9881cc0_1_6",
+      "step_singleSelect_filter_ca9881cc0_1_6",
+      "step_singleSelect_assertOption_ca9881cc0_1_6",
+      "step_singleSelect_confirm_ca9881cc0_1_6",
+      "step_singleSelect_assertQuestion_ca9881cc0_1_7",
+      "step_singleSelect_assertOptionsLoaded_ca9881cc0_1_7",
+      "step_singleSelect_filter_ca9881cc0_1_7",
+      "step_singleSelect_assertOption_ca9881cc0_1_7",
+      "step_singleSelect_confirm_ca9881cc0_1_7",
+      "step_singleSelect_assertQuestion_ca9881cc0_1_8",
+      "step_singleSelect_assertOptionsLoaded_ca9881cc0_1_8",
+      "step_singleSelect_filter_ca9881cc0_1_8",
+      "step_singleSelect_assertOption_ca9881cc0_1_8",
+      "step_singleSelect_confirm_ca9881cc0_1_8",
+      "step_singleSelect_assertQuestion_ca9881cc0_1_9",
+      "step_singleSelect_assertOptionsLoaded_ca9881cc0_1_9",
+      "step_singleSelect_filter_ca9881cc0_1_9",
+      "step_singleSelect_assertOption_ca9881cc0_1_9",
+      "step_singleSelect_confirm_ca9881cc0_1_9",
+      "step_textInput_assertQuestion_ca9881cc0_1_10",
+      "step_textInput_input_ca9881cc0_1_10",
+      "step_textInput_confirm_ca9881cc0_1_10",
+      "step_textInput_assertQuestion_ca9881cc0_1_11",
+      "step_textInput_input_ca9881cc0_1_11",
+      "step_textInput_confirm_ca9881cc0_1_11",
+      "step_textInput_assertQuestion_ca9881cc0_1_12",
+      "step_textInput_input_ca9881cc0_1_12",
+      "step_textInput_confirm_ca9881cc0_1_12",
+      "step_singleSelect_assertQuestion_ca9881cc0_1_13",
+      "step_singleSelect_assertOptionsLoaded_ca9881cc0_1_13",
+      "step_singleSelect_filter_ca9881cc0_1_13",
+      "step_singleSelect_assertOption_ca9881cc0_1_13",
+      "step_singleSelect_confirm_ca9881cc0_1_13",
+      "step_confirmOption_assertPrompt_ca9881cc0_1_14",
+      "step_confirmOption_confirm_ca9881cc0_1_14",
+      "step_textInput_assertQuestion_ca9881cc0_1_15",
+      "step_textInput_input_ca9881cc0_1_15",
+      "step_textInput_confirm_ca9881cc0_1_15",
+      "step_assertProjectWindowReady_assert_ca9881cc0_1_16",
+      "step_checkWorkspaceFiles_verify_ca9881cc0_2_1",
+      "step_checkWorkspaceFiles_verify_ca9881cc0_2_2",
+      "step_checkWorkspaceFiles_verify_ca9881cc0_2_3",
+      "step_checkWorkspaceFiles_verify_ca9881cc0_2_4",
+      "step_checkWorkspaceFiles_verify_ca9881cc0_2_5",
+      "step_checkWorkspaceFiles_verify_ca9881cc0_2_6",
+      "step_setUserEnvironmentVariable_openTerminal_ca9881cc0_3_1",
+      "step_setUserEnvironmentVariable_assertTerminal_ca9881cc0_3_1",
+      "step_setUserEnvironmentVariable_typeCommand_ca9881cc0_3_1",
+      "step_setUserEnvironmentVariable_runCommand_ca9881cc0_3_1",
+      "step_setUserEnvironmentVariable_typeValue_ca9881cc0_3_1",
+      "step_setUserEnvironmentVariable_submitValue_ca9881cc0_3_1",
+      "step_setUserEnvironmentVariable_openClearNotifications_ca9881cc0_3_1",
+      "step_setUserEnvironmentVariable_assertClearNotificationsPalette_ca9881cc0_3_1",
+      "step_setUserEnvironmentVariable_filterClearNotifications_ca9881cc0_3_1",
+      "step_setUserEnvironmentVariable_assertClearNotificationsCommand_ca9881cc0_3_1",
+      "step_setUserEnvironmentVariable_executeClearNotifications_ca9881cc0_3_1",
+      "step_setUserEnvironmentVariable_assertUpdated_ca9881cc0_3_1",
+      "step_setUserEnvironmentVariable_closeTerminal_ca9881cc0_3_1",
+      "step_setUserEnvironmentVariable_assertClosed_ca9881cc0_3_1",
+      "step_setUserEnvironmentVariable_openTerminal_ca9881cc0_3_2",
+      "step_setUserEnvironmentVariable_assertTerminal_ca9881cc0_3_2",
+      "step_setUserEnvironmentVariable_typeCommand_ca9881cc0_3_2",
+      "step_setUserEnvironmentVariable_runCommand_ca9881cc0_3_2",
+      "step_setUserEnvironmentVariable_typeValue_ca9881cc0_3_2",
+      "step_setUserEnvironmentVariable_submitValue_ca9881cc0_3_2",
+      "step_setUserEnvironmentVariable_openClearNotifications_ca9881cc0_3_2",
+      "step_setUserEnvironmentVariable_assertClearNotificationsPalette_ca9881cc0_3_2",
+      "step_setUserEnvironmentVariable_filterClearNotifications_ca9881cc0_3_2",
+      "step_setUserEnvironmentVariable_assertClearNotificationsCommand_ca9881cc0_3_2",
+      "step_setUserEnvironmentVariable_executeClearNotifications_ca9881cc0_3_2",
+      "step_setUserEnvironmentVariable_assertUpdated_ca9881cc0_3_2",
+      "step_setUserEnvironmentVariable_closeTerminal_ca9881cc0_3_2",
+      "step_setUserEnvironmentVariable_assertClosed_ca9881cc0_3_2",
+      "step_foundryCliUserLogin_verify_ca9881cc0_4_1",
+      "step_executeCommand_open_ca9881cc0_5_1",
+      "step_executeCommand_assertPalette_ca9881cc0_5_1",
+      "step_executeCommand_filter_ca9881cc0_5_1",
+      "step_executeCommand_assertCommand_ca9881cc0_5_1",
+      "step_executeCommand_execute_ca9881cc0_5_1",
+      "step_filterOption_filter_ca9881cc0_5_2",
+      "step_filterOption_assertOption_ca9881cc0_5_2",
+      "step_filterOption_confirm_ca9881cc0_5_2",
+      "step_assertReady_assertReady_ca9881cc0_5_3",
+      "step_sendPlaygroundMessage_assertInput_ca9881cc0_7_1",
+      "step_sendPlaygroundMessage_focusInput_ca9881cc0_7_1",
+      "step_sendPlaygroundMessage_type_ca9881cc0_7_1",
+      "step_sendPlaygroundMessage_send_ca9881cc0_7_1",
+      "step_assertCurrentTurnReply_assert_ca9881cc0_7_2",
+      "step_assertChatNotContains_assert_ca9881cc0_7_3",
+      "step_assertChatNotContains_assert_ca9881cc0_7_4",
+      "step_sendPlaygroundMessage_assertInput_ca9881cc0_7_5",
+      "step_sendPlaygroundMessage_focusInput_ca9881cc0_7_5",
+      "step_sendPlaygroundMessage_type_ca9881cc0_7_5",
+      "step_sendPlaygroundMessage_send_ca9881cc0_7_5",
+      "step_assertCurrentTurnReply_assert_ca9881cc0_7_6",
+      "step_assertChatNotContains_assert_ca9881cc0_7_7",
+      "step_assertChatNotContains_assert_ca9881cc0_7_8"
     ],
     "tags": [
-      "case_id:da-mcp-remote-oauth-preview",
-      "scenario_id:SCN-DA-CREATE-WITH-MCP-SERVER",
-      "template_id:da/mcp-server",
+      "case_id:rag-azure-ai-search-js-foundry-playground",
+      "scenario_id:SCN-TOOLKIT-LOCAL-DEBUG-FOUNDRY-BACKED-AGENT",
+      "template_id:custom-copilot-rag-azure-ai-search",
       "gate:pr",
-      "feature_flag:TEAMSFX_MCP_FOR_DA_DT=true",
-      "feature_flag:TEAMSFX_MCP_FOR_DA_DCR=true"
+      "app_auth:foundry-cli-user"
     ]
   },
   "steps": [
     {
-      "step_id": "step_closeWelcomeOverlay_assertVisible_cc3292876_1_1",
+      "step_id": "step_closeWelcomeOverlay_assertVisible_ca9881cc0_1_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -172,7 +161,7 @@
       ]
     },
     {
-      "step_id": "step_closeWelcomeOverlay_close_cc3292876_1_1",
+      "step_id": "step_closeWelcomeOverlay_close_ca9881cc0_1_1",
       "agent": "interaction",
       "tool": "click",
       "parameters": {
@@ -186,7 +175,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_closeWelcomeOverlay_assertVisible_cc3292876_1_1"
+        "step_closeWelcomeOverlay_assertVisible_ca9881cc0_1_1"
       ],
       "preconditions": [
         "dhash:952:128:16:5:255266345964665b",
@@ -201,7 +190,7 @@
       ]
     },
     {
-      "step_id": "step_closeWelcomeOverlay_assertReady_cc3292876_1_1",
+      "step_id": "step_closeWelcomeOverlay_assertReady_ca9881cc0_1_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -211,7 +200,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_closeWelcomeOverlay_close_cc3292876_1_1"
+        "step_closeWelcomeOverlay_close_ca9881cc0_1_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -222,7 +211,7 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_open_cc3292876_1_2",
+      "step_id": "step_executeCommand_open_ca9881cc0_1_2",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -234,7 +223,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_closeWelcomeOverlay_assertReady_cc3292876_1_1"
+        "step_closeWelcomeOverlay_assertReady_ca9881cc0_1_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -244,7 +233,7 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_assertPalette_cc3292876_1_2",
+      "step_id": "step_executeCommand_assertPalette_ca9881cc0_1_2",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -254,7 +243,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_open_cc3292876_1_2"
+        "step_executeCommand_open_ca9881cc0_1_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -265,7 +254,7 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_filter_cc3292876_1_2",
+      "step_id": "step_executeCommand_filter_ca9881cc0_1_2",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
@@ -277,7 +266,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_assertPalette_cc3292876_1_2"
+        "step_executeCommand_assertPalette_ca9881cc0_1_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -287,7 +276,7 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_assertCommand_cc3292876_1_2",
+      "step_id": "step_executeCommand_assertCommand_ca9881cc0_1_2",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -297,7 +286,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_filter_cc3292876_1_2"
+        "step_executeCommand_filter_ca9881cc0_1_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -308,7 +297,7 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_execute_cc3292876_1_2",
+      "step_id": "step_executeCommand_execute_ca9881cc0_1_2",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -320,7 +309,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_assertCommand_cc3292876_1_2"
+        "step_executeCommand_assertCommand_ca9881cc0_1_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -330,7 +319,7 @@
       ]
     },
     {
-      "step_id": "step_assertToolkitViewSettled_assert_cc3292876_1_3",
+      "step_id": "step_assertToolkitViewSettled_assert_ca9881cc0_1_3",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -340,7 +329,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_execute_cc3292876_1_2"
+        "step_executeCommand_execute_ca9881cc0_1_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -351,7 +340,7 @@
       ]
     },
     {
-      "step_id": "step_closeGetStartedEditor_assertActive_cc3292876_1_4",
+      "step_id": "step_closeGetStartedEditor_assertActive_ca9881cc0_1_4",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -361,7 +350,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertToolkitViewSettled_assert_cc3292876_1_3"
+        "step_assertToolkitViewSettled_assert_ca9881cc0_1_3"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -372,7 +361,7 @@
       ]
     },
     {
-      "step_id": "step_closeGetStartedEditor_close_cc3292876_1_4",
+      "step_id": "step_closeGetStartedEditor_close_ca9881cc0_1_4",
       "agent": "interaction",
       "tool": "keyboard_shortcut",
       "parameters": {
@@ -384,7 +373,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_closeGetStartedEditor_assertActive_cc3292876_1_4"
+        "step_closeGetStartedEditor_assertActive_ca9881cc0_1_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -394,7 +383,7 @@
       ]
     },
     {
-      "step_id": "step_closeGetStartedEditor_assertClosed_cc3292876_1_4",
+      "step_id": "step_closeGetStartedEditor_assertClosed_ca9881cc0_1_4",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -404,7 +393,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_closeGetStartedEditor_close_cc3292876_1_4"
+        "step_closeGetStartedEditor_close_ca9881cc0_1_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -415,7 +404,7 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_open_cc3292876_1_5",
+      "step_id": "step_executeCommand_open_ca9881cc0_1_5",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -427,7 +416,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_closeGetStartedEditor_assertClosed_cc3292876_1_4"
+        "step_closeGetStartedEditor_assertClosed_ca9881cc0_1_4"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -437,7 +426,7 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_assertPalette_cc3292876_1_5",
+      "step_id": "step_executeCommand_assertPalette_ca9881cc0_1_5",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -447,7 +436,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_open_cc3292876_1_5"
+        "step_executeCommand_open_ca9881cc0_1_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -458,7 +447,7 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_filter_cc3292876_1_5",
+      "step_id": "step_executeCommand_filter_ca9881cc0_1_5",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
@@ -470,7 +459,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_assertPalette_cc3292876_1_5"
+        "step_executeCommand_assertPalette_ca9881cc0_1_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -480,7 +469,7 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_assertCommand_cc3292876_1_5",
+      "step_id": "step_executeCommand_assertCommand_ca9881cc0_1_5",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -490,7 +479,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_filter_cc3292876_1_5"
+        "step_executeCommand_filter_ca9881cc0_1_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -501,7 +490,7 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_execute_cc3292876_1_5",
+      "step_id": "step_executeCommand_execute_ca9881cc0_1_5",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -513,7 +502,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_assertCommand_cc3292876_1_5"
+        "step_executeCommand_assertCommand_ca9881cc0_1_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -523,7 +512,7 @@
       ]
     },
     {
-      "step_id": "step_singleSelect_assertQuestion_cc3292876_1_6",
+      "step_id": "step_singleSelect_assertQuestion_ca9881cc0_1_6",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -533,7 +522,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_execute_cc3292876_1_5"
+        "step_executeCommand_execute_ca9881cc0_1_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -544,7 +533,7 @@
       ]
     },
     {
-      "step_id": "step_singleSelect_assertOptionsLoaded_cc3292876_1_6",
+      "step_id": "step_singleSelect_assertOptionsLoaded_ca9881cc0_1_6",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -554,7 +543,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_assertQuestion_cc3292876_1_6"
+        "step_singleSelect_assertQuestion_ca9881cc0_1_6"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -565,19 +554,19 @@
       ]
     },
     {
-      "step_id": "step_singleSelect_filter_cc3292876_1_6",
+      "step_id": "step_singleSelect_filter_ca9881cc0_1_6",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "Declarative Agent"
+        "text": "Teams Agents and Apps"
       },
-      "description": "Type the resolved option label Declarative Agent into the active single-select prompt.",
+      "description": "Type the resolved option label Teams Agents and Apps into the active single-select prompt.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_assertOptionsLoaded_cc3292876_1_6"
+        "step_singleSelect_assertOptionsLoaded_ca9881cc0_1_6"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -587,17 +576,17 @@
       ]
     },
     {
-      "step_id": "step_singleSelect_assertOption_cc3292876_1_6",
+      "step_id": "step_singleSelect_assertOption_ca9881cc0_1_6",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the option Declarative Agent is visible and selectable in the filtered single-select prompt.",
+      "description": "@assertion the option Teams Agents and Apps is visible and selectable in the filtered single-select prompt.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_filter_cc3292876_1_6"
+        "step_singleSelect_filter_ca9881cc0_1_6"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -608,7 +597,7 @@
       ]
     },
     {
-      "step_id": "step_singleSelect_confirm_cc3292876_1_6",
+      "step_id": "step_singleSelect_confirm_ca9881cc0_1_6",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -620,7 +609,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_assertOption_cc3292876_1_6"
+        "step_singleSelect_assertOption_ca9881cc0_1_6"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -630,17 +619,17 @@
       ]
     },
     {
-      "step_id": "step_singleSelect_assertQuestion_cc3292876_1_7",
+      "step_id": "step_singleSelect_assertQuestion_ca9881cc0_1_7",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the active prompt titled Create Declarative Agent is visible.",
+      "description": "@assertion the active prompt titled Teams Agent or App Using Microsoft Teams SDK is visible.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_confirm_cc3292876_1_6"
+        "step_singleSelect_confirm_ca9881cc0_1_6"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -651,17 +640,17 @@
       ]
     },
     {
-      "step_id": "step_singleSelect_assertOptionsLoaded_cc3292876_1_7",
+      "step_id": "step_singleSelect_assertOptionsLoaded_ca9881cc0_1_7",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the prompt titled Create Declarative Agent has finished loading and lists at least one selectable option.",
+      "description": "@assertion the prompt titled Teams Agent or App Using Microsoft Teams SDK has finished loading and lists at least one selectable option.",
       "content_refs": [],
       "timeout": 120,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_assertQuestion_cc3292876_1_7"
+        "step_singleSelect_assertQuestion_ca9881cc0_1_7"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -672,19 +661,19 @@
       ]
     },
     {
-      "step_id": "step_singleSelect_filter_cc3292876_1_7",
+      "step_id": "step_singleSelect_filter_ca9881cc0_1_7",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "Add an Action"
+        "text": "Teams Agent with Data"
       },
-      "description": "Type the resolved option label Add an Action into the active single-select prompt.",
+      "description": "Type the resolved option label Teams Agent with Data into the active single-select prompt.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_assertOptionsLoaded_cc3292876_1_7"
+        "step_singleSelect_assertOptionsLoaded_ca9881cc0_1_7"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -694,17 +683,17 @@
       ]
     },
     {
-      "step_id": "step_singleSelect_assertOption_cc3292876_1_7",
+      "step_id": "step_singleSelect_assertOption_ca9881cc0_1_7",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the option Add an Action is visible and selectable in the filtered single-select prompt.",
+      "description": "@assertion the option Teams Agent with Data is visible and selectable in the filtered single-select prompt.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_filter_cc3292876_1_7"
+        "step_singleSelect_filter_ca9881cc0_1_7"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -715,7 +704,7 @@
       ]
     },
     {
-      "step_id": "step_singleSelect_confirm_cc3292876_1_7",
+      "step_id": "step_singleSelect_confirm_ca9881cc0_1_7",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -727,7 +716,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_assertOption_cc3292876_1_7"
+        "step_singleSelect_assertOption_ca9881cc0_1_7"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -737,17 +726,17 @@
       ]
     },
     {
-      "step_id": "step_singleSelect_assertQuestion_cc3292876_1_8",
+      "step_id": "step_singleSelect_assertQuestion_ca9881cc0_1_8",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the active prompt titled Create an Action is visible.",
+      "description": "@assertion the active prompt titled Teams Agent with Data is visible.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_confirm_cc3292876_1_7"
+        "step_singleSelect_confirm_ca9881cc0_1_7"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -758,17 +747,17 @@
       ]
     },
     {
-      "step_id": "step_singleSelect_assertOptionsLoaded_cc3292876_1_8",
+      "step_id": "step_singleSelect_assertOptionsLoaded_ca9881cc0_1_8",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the prompt titled Create an Action has finished loading and lists at least one selectable option.",
+      "description": "@assertion the prompt titled Teams Agent with Data has finished loading and lists at least one selectable option.",
       "content_refs": [],
       "timeout": 120,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_assertQuestion_cc3292876_1_8"
+        "step_singleSelect_assertQuestion_ca9881cc0_1_8"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -779,19 +768,19 @@
       ]
     },
     {
-      "step_id": "step_singleSelect_filter_cc3292876_1_8",
+      "step_id": "step_singleSelect_filter_ca9881cc0_1_8",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "Start with a MCP server"
+        "text": "Azure AI Search"
       },
-      "description": "Type the resolved option label Start with a MCP server into the active single-select prompt.",
+      "description": "Type the resolved option label Azure AI Search into the active single-select prompt.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_assertOptionsLoaded_cc3292876_1_8"
+        "step_singleSelect_assertOptionsLoaded_ca9881cc0_1_8"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -801,17 +790,17 @@
       ]
     },
     {
-      "step_id": "step_singleSelect_assertOption_cc3292876_1_8",
+      "step_id": "step_singleSelect_assertOption_ca9881cc0_1_8",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the option Start with a MCP server is visible and selectable in the filtered single-select prompt.",
+      "description": "@assertion the option Azure AI Search is visible and selectable in the filtered single-select prompt.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_filter_cc3292876_1_8"
+        "step_singleSelect_filter_ca9881cc0_1_8"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -822,7 +811,7 @@
       ]
     },
     {
-      "step_id": "step_singleSelect_confirm_cc3292876_1_8",
+      "step_id": "step_singleSelect_confirm_ca9881cc0_1_8",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -834,7 +823,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_assertOption_cc3292876_1_8"
+        "step_singleSelect_assertOption_ca9881cc0_1_8"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -844,82 +833,17 @@
       ]
     },
     {
-      "step_id": "step_textInput_assertQuestion_cc3292876_1_9",
+      "step_id": "step_singleSelect_assertQuestion_ca9881cc0_1_9",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the active prompt titled MCP Server URL is visible.",
+      "description": "@assertion the active prompt titled Service for Large Language Model (LLM) is visible.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_confirm_cc3292876_1_8"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:quick-input",
-        "answer_type:text",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_textInput_input_cc3292876_1_9",
-      "agent": "interaction",
-      "tool": "type_text",
-      "parameters": {
-        "text": "https://api.githubcopilot.com/mcp/"
-      },
-      "description": "Type the authored value into the active text prompt.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_textInput_assertQuestion_cc3292876_1_9"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:quick-input",
-        "answer_type:text"
-      ]
-    },
-    {
-      "step_id": "step_textInput_confirm_cc3292876_1_9",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "enter"
-      },
-      "description": "Press Enter to submit the accepted text input.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_textInput_input_cc3292876_1_9"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:quick-input",
-        "answer_type:text"
-      ]
-    },
-    {
-      "step_id": "step_singleSelect_assertQuestion_cc3292876_1_10",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the active prompt titled Select Authentication Type is visible.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_textInput_confirm_cc3292876_1_9"
+        "step_singleSelect_confirm_ca9881cc0_1_8"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -930,17 +854,17 @@
       ]
     },
     {
-      "step_id": "step_singleSelect_assertOptionsLoaded_cc3292876_1_10",
+      "step_id": "step_singleSelect_assertOptionsLoaded_ca9881cc0_1_9",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the prompt titled Select Authentication Type has finished loading and lists at least one selectable option.",
+      "description": "@assertion the prompt titled Service for Large Language Model (LLM) has finished loading and lists at least one selectable option.",
       "content_refs": [],
       "timeout": 120,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_assertQuestion_cc3292876_1_10"
+        "step_singleSelect_assertQuestion_ca9881cc0_1_9"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -951,19 +875,19 @@
       ]
     },
     {
-      "step_id": "step_singleSelect_filter_cc3292876_1_10",
+      "step_id": "step_singleSelect_filter_ca9881cc0_1_9",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "OAuth (with static registration)"
+        "text": "Microsoft Foundry (project + Microsoft Entra ID)"
       },
-      "description": "Type the resolved option label OAuth (with static registration) into the active single-select prompt.",
+      "description": "Type the resolved option label Microsoft Foundry (project + Microsoft Entra ID) into the active single-select prompt.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_assertOptionsLoaded_cc3292876_1_10"
+        "step_singleSelect_assertOptionsLoaded_ca9881cc0_1_9"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -973,17 +897,17 @@
       ]
     },
     {
-      "step_id": "step_singleSelect_assertOption_cc3292876_1_10",
+      "step_id": "step_singleSelect_assertOption_ca9881cc0_1_9",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the option OAuth (with static registration) is visible and selectable in the filtered single-select prompt.",
+      "description": "@assertion the option Microsoft Foundry (project + Microsoft Entra ID) is visible and selectable in the filtered single-select prompt.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_filter_cc3292876_1_10"
+        "step_singleSelect_filter_ca9881cc0_1_9"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -994,7 +918,7 @@
       ]
     },
     {
-      "step_id": "step_singleSelect_confirm_cc3292876_1_10",
+      "step_id": "step_singleSelect_confirm_ca9881cc0_1_9",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -1006,7 +930,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_assertOption_cc3292876_1_10"
+        "step_singleSelect_assertOption_ca9881cc0_1_9"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1016,17 +940,17 @@
       ]
     },
     {
-      "step_id": "step_textInput_assertQuestion_cc3292876_1_11",
+      "step_id": "step_textInput_assertQuestion_ca9881cc0_1_10",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the active prompt titled OAuth Client ID is visible.",
+      "description": "@assertion the active prompt titled Foundry project endpoint (New Foundry) is visible.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_singleSelect_confirm_cc3292876_1_10"
+        "step_singleSelect_confirm_ca9881cc0_1_9"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1037,11 +961,11 @@
       ]
     },
     {
-      "step_id": "step_textInput_input_cc3292876_1_11",
+      "step_id": "step_textInput_input_ca9881cc0_1_10",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "${{env:DA_MCP_OAUTH_CLIENTID}}"
+        "text": "${{env:AZURE_AI_FOUNDRY_PROJECT_ENDPOINT}}"
       },
       "description": "Type the authored value into the active text prompt.",
       "content_refs": [],
@@ -1049,7 +973,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_textInput_assertQuestion_cc3292876_1_11"
+        "step_textInput_assertQuestion_ca9881cc0_1_10"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1059,7 +983,7 @@
       ]
     },
     {
-      "step_id": "step_textInput_confirm_cc3292876_1_11",
+      "step_id": "step_textInput_confirm_ca9881cc0_1_10",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -1071,7 +995,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_textInput_input_cc3292876_1_11"
+        "step_textInput_input_ca9881cc0_1_10"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1081,17 +1005,17 @@
       ]
     },
     {
-      "step_id": "step_textInput_assertQuestion_cc3292876_1_12",
+      "step_id": "step_textInput_assertQuestion_ca9881cc0_1_11",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the active prompt titled OAuth Client Secret is visible.",
+      "description": "@assertion the active prompt titled Model deployment name is visible.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_textInput_confirm_cc3292876_1_11"
+        "step_textInput_confirm_ca9881cc0_1_10"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1102,11 +1026,11 @@
       ]
     },
     {
-      "step_id": "step_textInput_input_cc3292876_1_12",
+      "step_id": "step_textInput_input_ca9881cc0_1_11",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "${{secret:DA_MCP_OAUTH_CLIENT_SECRET}}"
+        "text": "${{env:FOUNDRY_MODEL_DEPLOYMENT_NAME}}"
       },
       "description": "Type the authored value into the active text prompt.",
       "content_refs": [],
@@ -1114,7 +1038,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_textInput_assertQuestion_cc3292876_1_12"
+        "step_textInput_assertQuestion_ca9881cc0_1_11"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1124,7 +1048,7 @@
       ]
     },
     {
-      "step_id": "step_textInput_confirm_cc3292876_1_12",
+      "step_id": "step_textInput_confirm_ca9881cc0_1_11",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -1136,7 +1060,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_textInput_input_cc3292876_1_12"
+        "step_textInput_input_ca9881cc0_1_11"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1146,17 +1070,17 @@
       ]
     },
     {
-      "step_id": "step_textInput_assertQuestion_cc3292876_1_13",
+      "step_id": "step_textInput_assertQuestion_ca9881cc0_1_12",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the active prompt titled OAuth Scopes (optional) is visible.",
+      "description": "@assertion the active prompt titled Embedding deployment name is visible.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_textInput_confirm_cc3292876_1_12"
+        "step_textInput_confirm_ca9881cc0_1_11"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1167,11 +1091,11 @@
       ]
     },
     {
-      "step_id": "step_textInput_input_cc3292876_1_13",
+      "step_id": "step_textInput_input_ca9881cc0_1_12",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "read:user"
+        "text": "${{env:FOUNDRY_EMBEDDING_DEPLOYMENT_NAME}}"
       },
       "description": "Type the authored value into the active text prompt.",
       "content_refs": [],
@@ -1179,7 +1103,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_textInput_assertQuestion_cc3292876_1_13"
+        "step_textInput_assertQuestion_ca9881cc0_1_12"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1189,7 +1113,7 @@
       ]
     },
     {
-      "step_id": "step_textInput_confirm_cc3292876_1_13",
+      "step_id": "step_textInput_confirm_ca9881cc0_1_12",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -1201,7 +1125,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_textInput_input_cc3292876_1_13"
+        "step_textInput_input_ca9881cc0_1_12"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1211,7 +1135,114 @@
       ]
     },
     {
-      "step_id": "step_confirmOption_assertPrompt_cc3292876_1_14",
+      "step_id": "step_singleSelect_assertQuestion_ca9881cc0_1_13",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the active prompt titled Programming Language is visible.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_textInput_confirm_ca9881cc0_1_12"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_singleSelect_assertOptionsLoaded_ca9881cc0_1_13",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the prompt titled Programming Language has finished loading and lists at least one selectable option.",
+      "content_refs": [],
+      "timeout": 120,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_singleSelect_assertQuestion_ca9881cc0_1_13"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect",
+        "step_retry_timeout: 120"
+      ]
+    },
+    {
+      "step_id": "step_singleSelect_filter_ca9881cc0_1_13",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "JavaScript"
+      },
+      "description": "Type the resolved option label JavaScript into the active single-select prompt.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_singleSelect_assertOptionsLoaded_ca9881cc0_1_13"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect"
+      ]
+    },
+    {
+      "step_id": "step_singleSelect_assertOption_ca9881cc0_1_13",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the option JavaScript is visible and selectable in the filtered single-select prompt.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_singleSelect_filter_ca9881cc0_1_13"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_singleSelect_confirm_ca9881cc0_1_13",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to confirm the filtered single-select option.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_singleSelect_assertOption_ca9881cc0_1_13"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect"
+      ]
+    },
+    {
+      "step_id": "step_confirmOption_assertPrompt_ca9881cc0_1_14",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -1221,7 +1252,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_textInput_confirm_cc3292876_1_13"
+        "step_singleSelect_confirm_ca9881cc0_1_13"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1233,7 +1264,7 @@
       ]
     },
     {
-      "step_id": "step_confirmOption_confirm_cc3292876_1_14",
+      "step_id": "step_confirmOption_confirm_ca9881cc0_1_14",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -1245,7 +1276,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_confirmOption_assertPrompt_cc3292876_1_14"
+        "step_confirmOption_assertPrompt_ca9881cc0_1_14"
       ],
       "preconditions": [
         "dhash:364:74:16:5:08056a9a5d5516b6",
@@ -1260,7 +1291,7 @@
       ]
     },
     {
-      "step_id": "step_textInput_assertQuestion_cc3292876_1_15",
+      "step_id": "step_textInput_assertQuestion_ca9881cc0_1_15",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -1270,7 +1301,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_confirmOption_confirm_cc3292876_1_14"
+        "step_confirmOption_confirm_ca9881cc0_1_14"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1281,7 +1312,7 @@
       ]
     },
     {
-      "step_id": "step_textInput_input_cc3292876_1_15",
+      "step_id": "step_textInput_input_ca9881cc0_1_15",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
@@ -1293,7 +1324,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_textInput_assertQuestion_cc3292876_1_15"
+        "step_textInput_assertQuestion_ca9881cc0_1_15"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1303,7 +1334,7 @@
       ]
     },
     {
-      "step_id": "step_textInput_confirm_cc3292876_1_15",
+      "step_id": "step_textInput_confirm_ca9881cc0_1_15",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -1315,7 +1346,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_textInput_input_cc3292876_1_15"
+        "step_textInput_input_ca9881cc0_1_15"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1325,7 +1356,7 @@
       ]
     },
     {
-      "step_id": "step_assertProjectWindowReady_assert_cc3292876_1_16",
+      "step_id": "step_assertProjectWindowReady_assert_ca9881cc0_1_16",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -1335,7 +1366,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_textInput_confirm_cc3292876_1_15"
+        "step_textInput_confirm_ca9881cc0_1_15"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1346,7 +1377,7 @@
       ]
     },
     {
-      "step_id": "step_checkWorkspaceFiles_verify_cc3292876_2_1",
+      "step_id": "step_checkWorkspaceFiles_verify_ca9881cc0_2_1",
       "agent": "script",
       "tool": "python",
       "parameters": {
@@ -1354,14 +1385,10 @@
         "args": [
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
-          "appPackage/ai-plugin.json",
+          "package.json",
           "--exists",
           "--contains",
-          "\"functions\": []",
-          "--contains",
-          "\"type\": \"OAuthPluginVault\"",
-          "--contains",
-          "\"reference_id\": \"${{MCP_DA_AUTH_ID_APIGITHUBC}}\"",
+          "@azure/ai-projects",
           "--wait-seconds",
           "120"
         ],
@@ -1373,7 +1400,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertProjectWindowReady_assert_cc3292876_1_16"
+        "step_assertProjectWindowReady_assert_ca9881cc0_1_16"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1384,7 +1411,7 @@
       ]
     },
     {
-      "step_id": "step_checkWorkspaceFiles_verify_cc3292876_2_2",
+      "step_id": "step_checkWorkspaceFiles_verify_ca9881cc0_2_2",
       "agent": "script",
       "tool": "python",
       "parameters": {
@@ -1392,12 +1419,26 @@
         "args": [
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
-          "appPackage/declarativeAgent.json",
+          "src/config.js",
           "--exists",
           "--contains",
-          "\"id\": \"action_1\"",
+          "AzureCliCredential",
           "--contains",
-          "\"file\": \"ai-plugin.json\"",
+          "ManagedIdentityCredential",
+          "--contains",
+          "AIProjectClient",
+          "--contains",
+          "FOUNDRY_PROJECT_ENDPOINT",
+          "--contains",
+          "FOUNDRY_MODEL_DEPLOYMENT_NAME",
+          "--contains",
+          "FOUNDRY_EMBEDDING_DEPLOYMENT_NAME",
+          "--not-contains",
+          "AZURE_OPENAI_API_KEY",
+          "--not-contains",
+          "OPENAI_API_KEY",
+          "--not-contains",
+          "AOAI_API_KEY",
           "--wait-seconds",
           "120"
         ],
@@ -1409,7 +1450,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_checkWorkspaceFiles_verify_cc3292876_2_1"
+        "step_checkWorkspaceFiles_verify_ca9881cc0_2_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1420,41 +1461,7 @@
       ]
     },
     {
-      "step_id": "step_checkWorkspaceFiles_verify_cc3292876_2_3",
-      "agent": "script",
-      "tool": "python",
-      "parameters": {
-        "path": "components/checks/verify-workspace-files.py",
-        "args": [
-          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
-          "--path",
-          ".vscode/mcp.json",
-          "--exists",
-          "--contains",
-          "https://api.githubcopilot.com/mcp/",
-          "--wait-seconds",
-          "120"
-        ],
-        "show_script": true
-      },
-      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
-      "content_refs": [],
-      "timeout": 150,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_checkWorkspaceFiles_verify_cc3292876_2_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:checks",
-        "assertion:file",
-        "step_retry_timeout:120"
-      ]
-    },
-    {
-      "step_id": "step_checkWorkspaceFiles_verify_cc3292876_2_4",
+      "step_id": "step_checkWorkspaceFiles_verify_ca9881cc0_2_3",
       "agent": "script",
       "tool": "python",
       "parameters": {
@@ -1465,11 +1472,13 @@
           "m365agents.yml",
           "--exists",
           "--contains",
-          "uses: oauth/register",
+          "version: v1.14",
           "--contains",
-          "identityProvider: Custom",
-          "--not-contains",
-          "uses: dcr/register",
+          "foundry/prepare",
+          "--contains",
+          "provision:",
+          "--contains",
+          "deploy:",
           "--wait-seconds",
           "120"
         ],
@@ -1481,7 +1490,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_checkWorkspaceFiles_verify_cc3292876_2_3"
+        "step_checkWorkspaceFiles_verify_ca9881cc0_2_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1492,7 +1501,7 @@
       ]
     },
     {
-      "step_id": "step_checkWorkspaceFiles_verify_cc3292876_2_5",
+      "step_id": "step_checkWorkspaceFiles_verify_ca9881cc0_2_4",
       "agent": "script",
       "tool": "python",
       "parameters": {
@@ -1500,10 +1509,12 @@
         "args": [
           "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
           "--path",
-          "env/.env.dev",
+          "m365agents.playground.yml",
           "--exists",
           "--contains",
-          "MCP_DA_AUTH_ID_APIGITHUBC=",
+          "version: v1.14",
+          "--contains",
+          "foundry/prepare",
           "--wait-seconds",
           "120"
         ],
@@ -1515,7 +1526,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_checkWorkspaceFiles_verify_cc3292876_2_4"
+        "step_checkWorkspaceFiles_verify_ca9881cc0_2_3"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1526,467 +1537,202 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_open_cc3292876_3_1",
-      "agent": "interaction",
-      "tool": "key_press",
+      "step_id": "step_checkWorkspaceFiles_verify_ca9881cc0_2_5",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "key": "f1"
+        "path": "components/checks/verify-workspace-files.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "--path",
+          "src/app/azureAISearchDataSource.js",
+          "--exists",
+          "--wait-seconds",
+          "120"
+        ],
+        "show_script": true
       },
-      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
+      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_checkWorkspaceFiles_verify_cc3292876_2_5"
+        "step_checkWorkspaceFiles_verify_ca9881cc0_2_4"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:command-palette",
-        "action:execute-command"
+        "component:checks",
+        "assertion:file",
+        "step_retry_timeout:120"
       ]
     },
     {
-      "step_id": "step_executeCommand_assertPalette_cc3292876_3_1",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_open_cc3292876_3_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_filter_cc3292876_3_1",
-      "agent": "interaction",
-      "tool": "type_text",
+      "step_id": "step_checkWorkspaceFiles_verify_ca9881cc0_2_6",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "text": "View: Show Microsoft 365 Agents Toolkit"
+        "path": "components/checks/verify-workspace-files.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "--path",
+          "src/indexers/setup.js",
+          "--exists",
+          "--wait-seconds",
+          "120"
+        ],
+        "show_script": true
       },
-      "description": "Type the resolved command title into the active Command Palette.",
+      "description": "Verify project-relative workspace file assertions in the generated project without logging file contents.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 150,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_assertPalette_cc3292876_3_1"
+        "step_checkWorkspaceFiles_verify_ca9881cc0_2_5"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:command-palette",
-        "action:execute-command"
+        "component:checks",
+        "assertion:file",
+        "step_retry_timeout:120"
       ]
     },
     {
-      "step_id": "step_executeCommand_assertCommand_cc3292876_3_1",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Command Palette input box reads >View: Show Microsoft 365 Agents Toolkit and the highlighted command listed under it is titled View: Show Microsoft 365 Agents Toolkit.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_filter_cc3292876_3_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_execute_cc3292876_3_1",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "enter"
-      },
-      "description": "Press Enter to execute the selected Command Palette command.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_assertCommand_cc3292876_3_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_assertOption_cc3292876_3_2",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the ACCOUNTS section of the side bar lists an entry whose label begins with Sign in to Microsoft.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_execute_cc3292876_3_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "entry_state:toolkit-side-bar-visible",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_selectOption_cc3292876_3_2",
-      "agent": "interaction",
-      "tool": "click",
-      "parameters": {
-        "button": "left",
-        "x": 213,
-        "y": 102
-      },
-      "description": "Click the entry whose label begins with \"Sign in to Microsoft\" in the ACCOUNTS section of the side bar.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_assertOption_cc3292876_3_2"
-      ],
-      "preconditions": [
-        "dhash:213:102:16:5:9c63d67674d4c718",
-        "dhash:213:102:96:5:8c512758d92c2cce",
-        "dhash:213:102:0:10:92c86223a3622421"
-      ],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_confirmSignIn_cc3292876_3_2",
-      "agent": "interaction",
-      "tool": "click",
-      "parameters": {
-        "button": "left",
-        "x": 762,
-        "y": 97
-      },
-      "description": "Click the \"Sign in\" button within the Microsoft 365 developer sandbox modal.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_selectOption_cc3292876_3_2"
-      ],
-      "preconditions": [
-        "dhash:762:97:16:5:24b1a72ba9aba343",
-        "dhash:762:97:96:5:0008304b0f344900",
-        "dhash:762:97:0:10:9c68332223232421"
-      ],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_assertAccount_cc3292876_3_2",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Microsoft Sign in page is visible in Chrome with an email or username input and a Next button.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_confirmSignIn_cc3292876_3_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "step_retry_timeout: 60"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_focusAccount_cc3292876_3_2",
-      "agent": "interaction",
-      "tool": "click",
-      "parameters": {
-        "button": "left",
-        "x": 369,
-        "y": 350
-      },
-      "description": "Click the email or username input above the Next button on the Microsoft Sign in page in Chrome, not the Use passkey from another device suggestion.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_assertAccount_cc3292876_3_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "ocr:true"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_assertFocusedAccount_cc3292876_3_2",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Microsoft Sign in page is visible in Chrome with an email or username input that is focused and a Next button; input focus is evidenced by a visible caret, an active underline, or Chrome's \"Use passkey from another device\" suggestion anchored below that input.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_focusAccount_cc3292876_3_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "step_retry_timeout: 60"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_selectAccount_cc3292876_3_2",
+      "step_id": "step_setUserEnvironmentVariable_openTerminal_ca9881cc0_3_1",
       "agent": "interaction",
       "tool": "keyboard_shortcut",
       "parameters": {
-        "keys": "ctrl+a"
+        "keys": "ctrl+shift+~"
       },
-      "description": "Select any prefilled text in the focused Microsoft 365 account input before typing.",
+      "description": "Open a new integrated terminal in Visual Studio Code with Ctrl+Shift+~.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_assertFocusedAccount_cc3292876_3_2"
+        "step_checkWorkspaceFiles_verify_ca9881cc0_2_6"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:authentication",
-        "account:m365"
+        "component:workspace",
+        "operation:user-environment"
       ]
     },
     {
-      "step_id": "step_signInM365_typeAccount_cc3292876_3_2",
-      "agent": "interaction",
-      "tool": "type_text",
-      "parameters": {
-        "text": "${{env:M365_ACCOUNT_NAME}}"
-      },
-      "description": "Enter the resolved Microsoft 365 account name into the email or username input field on the Microsoft Sign in page.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_selectAccount_cc3292876_3_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "delay: 3"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_assertEnteredAccount_cc3292876_3_2",
+      "step_id": "step_setUserEnvironmentVariable_assertTerminal_ca9881cc0_3_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the Microsoft Sign in page in Chrome shows ${{env:M365_ACCOUNT_NAME}} in the account input and a Next button.",
+      "description": "@assertion a new VS Code integrated terminal is visible and focused with a Bash shell prompt ready for input.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_typeAccount_cc3292876_3_2"
+        "step_setUserEnvironmentVariable_openTerminal_ca9881cc0_3_1"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:authentication",
-        "account:m365",
-        "step_retry_timeout: 60"
+        "component:workspace",
+        "operation:user-environment",
+        "step_retry_timeout: 30"
       ]
     },
     {
-      "step_id": "step_signInM365_next_cc3292876_3_2",
+      "step_id": "step_setUserEnvironmentVariable_typeCommand_ca9881cc0_3_1",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "read -rs VARIABLE_VALUE && PROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" TARGET_KEY=\"playground\" VARIABLE_NAME=\"AZURE_SEARCH_ENDPOINT\" VARIABLE_VALUE=\"$VARIABLE_VALUE\" python3 -c 'import base64;exec(base64.b64decode(\"aW1wb3J0IG9zCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aAoKcHJvamVjdF9kaXIgPSBQYXRoKG9zLmVudmlyb25bIlBST0pFQ1RfRElSIl0pLnJlc29sdmUoKQp0YXJnZXRfa2V5ID0gb3MuZW52aXJvblsiVEFSR0VUX0tFWSJdCnRhcmdldHMgPSB7CiAgImRldiI6IHByb2plY3RfZGlyIC8gImVudiIgLyAiLmVudi5kZXYudXNlciIsCiAgInBsYXlncm91bmQiOiBwcm9qZWN0X2RpciAvICJlbnYiIC8gIi5lbnYucGxheWdyb3VuZC51c2VyIiwKfQplbnZpcm9ubWVudF9maWxlID0gdGFyZ2V0cy5nZXQodGFyZ2V0X2tleSkKaWYgZW52aXJvbm1lbnRfZmlsZSBpcyBOb25lOgogIHJhaXNlIEFzc2VydGlvbkVycm9yKCJUaGUgdXNlciBlbnZpcm9ubWVudCB0YXJnZXQgaXMgbm90IHN1cHBvcnRlZCIpCmVudmlyb25tZW50X2ZpbGUucGFyZW50Lm1rZGlyKHBhcmVudHM9VHJ1ZSwgZXhpc3Rfb2s9VHJ1ZSkKZW52aXJvbm1lbnRfZmlsZS50b3VjaChleGlzdF9vaz1UcnVlKQpuYW1lID0gb3MuZW52aXJvblsiVkFSSUFCTEVfTkFNRSJdCnZhbHVlID0gb3MuZW52aXJvblsiVkFSSUFCTEVfVkFMVUUiXQppZiBub3QgdmFsdWU6CiAgcmFpc2UgQXNzZXJ0aW9uRXJyb3IoIlRoZSB2YXJpYWJsZSB2YWx1ZSByZXNvbHZlZCB0byBub3RoaW5nIikKbGluZXMgPSBlbnZpcm9ubWVudF9maWxlLnJlYWRfdGV4dChlbmNvZGluZz0idXRmLTgiKS5zcGxpdGxpbmVzKCkKcHJlZml4ID0gbmFtZSArICI9IgpleHBlY3RlZCA9IG5hbWUgKyAiPSciICsgdmFsdWUgKyAiJyIKa2VwdCA9IFtsaW5lIGZvciBsaW5lIGluIGxpbmVzIGlmIG5vdCBsaW5lLnN0YXJ0c3dpdGgocHJlZml4KV0Ka2VwdC5hcHBlbmQoZXhwZWN0ZWQpCmVudmlyb25tZW50X2ZpbGUud3JpdGVfdGV4dCgiXG4iLmpvaW4oa2VwdCkgKyAiXG4iLCBlbmNvZGluZz0idXRmLTgiKQp3cml0dGVuID0gW2xpbmUgZm9yIGxpbmUgaW4gZW52aXJvbm1lbnRfZmlsZS5yZWFkX3RleHQoZW5jb2Rpbmc9InV0Zi04Iikuc3BsaXRsaW5lcygpIGlmIGxpbmUuc3RhcnRzd2l0aChwcmVmaXgpXQppZiB3cml0dGVuICE9IFtleHBlY3RlZF06CiAgcmFpc2UgQXNzZXJ0aW9uRXJyb3IoIlRoZSB1c2VyIGVudmlyb25tZW50IHZhcmlhYmxlIHdhcyBub3Qgd3JpdHRlbiBleGFjdGx5IG9uY2Ugd2l0aCBpdHMgdmFsdWUiKQo=\"))' && printf '\\nVSCUSE_USER_ENVIRONMENT_%s\\n' UPDATED"
+      },
+      "description": "Type the compiler-owned AZURE_SEARCH_ENDPOINT mutation command for the playground user environment into the active integrated terminal.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setUserEnvironmentVariable_assertTerminal_ca9881cc0_3_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:workspace",
+        "operation:user-environment"
+      ]
+    },
+    {
+      "step_id": "step_setUserEnvironmentVariable_runCommand_ca9881cc0_3_1",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
         "key": "enter"
       },
-      "description": "Press Enter to submit the verified Microsoft 365 account and continue to password entry.",
+      "description": "Press Enter to run the AZURE_SEARCH_ENDPOINT mutation command and begin hidden value input.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_assertEnteredAccount_cc3292876_3_2"
+        "step_setUserEnvironmentVariable_typeCommand_ca9881cc0_3_1"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:authentication",
-        "account:m365",
-        "delay: 3"
+        "component:workspace",
+        "operation:user-environment"
       ]
     },
     {
-      "step_id": "step_signInM365_assertPassword_cc3292876_3_2",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Microsoft Sign in page in Chrome shows ${{env:M365_ACCOUNT_NAME}} and a password input that is visible and focused.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_next_cc3292876_3_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "step_retry_timeout: 120"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_typePassword_cc3292876_3_2",
+      "step_id": "step_setUserEnvironmentVariable_typeValue_ca9881cc0_3_1",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "${{secret:M365_ACCOUNT_PASSWORD}}"
+        "text": "${{env:AZURE_SEARCH_ENDPOINT}}"
       },
-      "description": "Type the resolved Microsoft 365 account password into the Password field on the Microsoft login page.",
+      "description": "Type the resolved AZURE_SEARCH_ENDPOINT value into the Bash read command, which does not echo the value.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_assertPassword_cc3292876_3_2"
+        "step_setUserEnvironmentVariable_runCommand_ca9881cc0_3_1"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:authentication",
-        "account:m365",
-        "delay: 3"
+        "component:workspace",
+        "operation:user-environment"
       ]
     },
     {
-      "step_id": "step_signInM365_submit_cc3292876_3_2",
+      "step_id": "step_setUserEnvironmentVariable_submitValue_ca9881cc0_3_1",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
         "key": "enter"
       },
-      "description": "Press Enter to submit the Microsoft 365 login form from the password entry screen.",
+      "description": "Press Enter to submit the hidden AZURE_SEARCH_ENDPOINT value and finish the verified mutation.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_typePassword_cc3292876_3_2"
+        "step_setUserEnvironmentVariable_typeValue_ca9881cc0_3_1"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:authentication",
-        "account:m365",
-        "delay: 3"
+        "component:workspace",
+        "operation:user-environment"
       ]
     },
     {
-      "step_id": "step_signInM365_closeBrowser_cc3292876_3_2",
-      "agent": "interaction",
-      "tool": "click",
-      "parameters": {
-        "button": "left",
-        "x": 1004,
-        "y": 19
-      },
-      "description": "Click the \"Close\" button (red cross icon) in the browser tab bar to close the \"M365 Account - Sign In\" page.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_submit_cc3292876_3_2"
-      ],
-      "preconditions": [
-        "dhash:1004:19:16:5:aac833964c9633cc",
-        "dhash:1004:19:96:5:d2232323c200e6e6",
-        "dhash:1004:19:0:10:0b01410169414141"
-      ],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "delay: 3"
-      ]
-    },
-    {
-      "step_id": "step_signInM365_assertReady_cc3292876_3_2",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the \"ACCOUNTS\" section lists an entry whose label is ${{env:M365_ACCOUNT_NAME}} or that name cut short by the side bar with a trailing ellipsis.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_signInM365_closeBrowser_cc3292876_3_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "readiness:account-visible",
-        "step_retry_timeout: 180"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_open_cc3292876_4_1",
+      "step_id": "step_setUserEnvironmentVariable_openClearNotifications_ca9881cc0_3_1",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -1998,17 +1744,17 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_signInM365_assertReady_cc3292876_3_2"
+        "step_setUserEnvironmentVariable_submitValue_ca9881cc0_3_1"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:command-palette",
-        "action:execute-command"
+        "component:workspace",
+        "operation:user-environment"
       ]
     },
     {
-      "step_id": "step_executeCommand_assertPalette_cc3292876_4_1",
+      "step_id": "step_setUserEnvironmentVariable_assertClearNotificationsPalette_ca9881cc0_3_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2018,40 +1764,40 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_open_cc3292876_4_1"
+        "step_setUserEnvironmentVariable_openClearNotifications_ca9881cc0_3_1"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:command-palette",
-        "action:execute-command",
+        "component:workspace",
+        "operation:user-environment",
         "step_retry_timeout: 30"
       ]
     },
     {
-      "step_id": "step_executeCommand_filter_cc3292876_4_1",
+      "step_id": "step_setUserEnvironmentVariable_filterClearNotifications_ca9881cc0_3_1",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
         "text": "Notifications: Clear All Notifications"
       },
-      "description": "Type the resolved command title into the active Command Palette.",
+      "description": "Type Notifications: Clear All Notifications into the active Command Palette.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_assertPalette_cc3292876_4_1"
+        "step_setUserEnvironmentVariable_assertClearNotificationsPalette_ca9881cc0_3_1"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:command-palette",
-        "action:execute-command"
+        "component:workspace",
+        "operation:user-environment"
       ]
     },
     {
-      "step_id": "step_executeCommand_assertCommand_cc3292876_4_1",
+      "step_id": "step_setUserEnvironmentVariable_assertClearNotificationsCommand_ca9881cc0_3_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2061,277 +1807,235 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_filter_cc3292876_4_1"
+        "step_setUserEnvironmentVariable_filterClearNotifications_ca9881cc0_3_1"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:command-palette",
-        "action:execute-command",
+        "component:workspace",
+        "operation:user-environment",
         "step_retry_timeout: 30"
       ]
     },
     {
-      "step_id": "step_executeCommand_execute_cc3292876_4_1",
+      "step_id": "step_setUserEnvironmentVariable_executeClearNotifications_ca9881cc0_3_1",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
         "key": "enter"
       },
-      "description": "Press Enter to execute the selected Command Palette command.",
+      "description": "Press Enter to clear all VS Code notifications before verifying the terminal completion marker.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_assertCommand_cc3292876_4_1"
+        "step_setUserEnvironmentVariable_assertClearNotificationsCommand_ca9881cc0_3_1"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:command-palette",
-        "action:execute-command"
+        "component:workspace",
+        "operation:user-environment"
       ]
     },
     {
-      "step_id": "step_executeCommand_open_cc3292876_4_2",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "f1"
-      },
-      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_execute_cc3292876_4_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_assertPalette_cc3292876_4_2",
+      "step_id": "step_setUserEnvironmentVariable_assertUpdated_ca9881cc0_3_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
+      "description": "@assertion the VS Code integrated terminal visibly shows the exact text VSCUSE_USER_ENVIRONMENT_UPDATED on a standalone line, followed by a Bash shell prompt.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_open_cc3292876_4_2"
+        "step_setUserEnvironmentVariable_executeClearNotifications_ca9881cc0_3_1"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:command-palette",
-        "action:execute-command",
+        "component:workspace",
+        "operation:user-environment",
+        "step_retry_timeout: 120"
+      ]
+    },
+    {
+      "step_id": "step_setUserEnvironmentVariable_closeTerminal_ca9881cc0_3_1",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "ctrl+`"
+      },
+      "description": "Close the verified integrated terminal with Ctrl+`.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setUserEnvironmentVariable_assertUpdated_ca9881cc0_3_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:workspace",
+        "operation:user-environment"
+      ]
+    },
+    {
+      "step_id": "step_setUserEnvironmentVariable_assertClosed_ca9881cc0_3_1",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the integrated terminal panel is no longer visible and the Visual Studio Code workbench is ready.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setUserEnvironmentVariable_closeTerminal_ca9881cc0_3_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:workspace",
+        "operation:user-environment",
         "step_retry_timeout: 30"
       ]
     },
     {
-      "step_id": "step_executeCommand_filter_cc3292876_4_2",
+      "step_id": "step_setUserEnvironmentVariable_openTerminal_ca9881cc0_3_2",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "ctrl+shift+~"
+      },
+      "description": "Open a new integrated terminal in Visual Studio Code with Ctrl+Shift+~.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setUserEnvironmentVariable_assertClosed_ca9881cc0_3_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:workspace",
+        "operation:user-environment"
+      ]
+    },
+    {
+      "step_id": "step_setUserEnvironmentVariable_assertTerminal_ca9881cc0_3_2",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion a new VS Code integrated terminal is visible and focused with a Bash shell prompt ready for input.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setUserEnvironmentVariable_openTerminal_ca9881cc0_3_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:workspace",
+        "operation:user-environment",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_setUserEnvironmentVariable_typeCommand_ca9881cc0_3_2",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "Notifications: Show Notifications"
+        "text": "read -rs VARIABLE_VALUE && PROJECT_DIR=\"/home/vscode/AgentsToolkitProjects/${{var:app_name}}\" TARGET_KEY=\"playground\" VARIABLE_NAME=\"SECRET_AZURE_SEARCH_KEY\" VARIABLE_VALUE=\"$VARIABLE_VALUE\" python3 -c 'import base64;exec(base64.b64decode(\"aW1wb3J0IG9zCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aAoKcHJvamVjdF9kaXIgPSBQYXRoKG9zLmVudmlyb25bIlBST0pFQ1RfRElSIl0pLnJlc29sdmUoKQp0YXJnZXRfa2V5ID0gb3MuZW52aXJvblsiVEFSR0VUX0tFWSJdCnRhcmdldHMgPSB7CiAgImRldiI6IHByb2plY3RfZGlyIC8gImVudiIgLyAiLmVudi5kZXYudXNlciIsCiAgInBsYXlncm91bmQiOiBwcm9qZWN0X2RpciAvICJlbnYiIC8gIi5lbnYucGxheWdyb3VuZC51c2VyIiwKfQplbnZpcm9ubWVudF9maWxlID0gdGFyZ2V0cy5nZXQodGFyZ2V0X2tleSkKaWYgZW52aXJvbm1lbnRfZmlsZSBpcyBOb25lOgogIHJhaXNlIEFzc2VydGlvbkVycm9yKCJUaGUgdXNlciBlbnZpcm9ubWVudCB0YXJnZXQgaXMgbm90IHN1cHBvcnRlZCIpCmVudmlyb25tZW50X2ZpbGUucGFyZW50Lm1rZGlyKHBhcmVudHM9VHJ1ZSwgZXhpc3Rfb2s9VHJ1ZSkKZW52aXJvbm1lbnRfZmlsZS50b3VjaChleGlzdF9vaz1UcnVlKQpuYW1lID0gb3MuZW52aXJvblsiVkFSSUFCTEVfTkFNRSJdCnZhbHVlID0gb3MuZW52aXJvblsiVkFSSUFCTEVfVkFMVUUiXQppZiBub3QgdmFsdWU6CiAgcmFpc2UgQXNzZXJ0aW9uRXJyb3IoIlRoZSB2YXJpYWJsZSB2YWx1ZSByZXNvbHZlZCB0byBub3RoaW5nIikKbGluZXMgPSBlbnZpcm9ubWVudF9maWxlLnJlYWRfdGV4dChlbmNvZGluZz0idXRmLTgiKS5zcGxpdGxpbmVzKCkKcHJlZml4ID0gbmFtZSArICI9IgpleHBlY3RlZCA9IG5hbWUgKyAiPSciICsgdmFsdWUgKyAiJyIKa2VwdCA9IFtsaW5lIGZvciBsaW5lIGluIGxpbmVzIGlmIG5vdCBsaW5lLnN0YXJ0c3dpdGgocHJlZml4KV0Ka2VwdC5hcHBlbmQoZXhwZWN0ZWQpCmVudmlyb25tZW50X2ZpbGUud3JpdGVfdGV4dCgiXG4iLmpvaW4oa2VwdCkgKyAiXG4iLCBlbmNvZGluZz0idXRmLTgiKQp3cml0dGVuID0gW2xpbmUgZm9yIGxpbmUgaW4gZW52aXJvbm1lbnRfZmlsZS5yZWFkX3RleHQoZW5jb2Rpbmc9InV0Zi04Iikuc3BsaXRsaW5lcygpIGlmIGxpbmUuc3RhcnRzd2l0aChwcmVmaXgpXQppZiB3cml0dGVuICE9IFtleHBlY3RlZF06CiAgcmFpc2UgQXNzZXJ0aW9uRXJyb3IoIlRoZSB1c2VyIGVudmlyb25tZW50IHZhcmlhYmxlIHdhcyBub3Qgd3JpdHRlbiBleGFjdGx5IG9uY2Ugd2l0aCBpdHMgdmFsdWUiKQo=\"))' && printf '\\nVSCUSE_USER_ENVIRONMENT_%s\\n' UPDATED"
       },
-      "description": "Type the resolved command title into the active Command Palette.",
+      "description": "Type the compiler-owned SECRET_AZURE_SEARCH_KEY mutation command for the playground user environment into the active integrated terminal.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_assertPalette_cc3292876_4_2"
+        "step_setUserEnvironmentVariable_assertTerminal_ca9881cc0_3_2"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:command-palette",
-        "action:execute-command"
+        "component:workspace",
+        "operation:user-environment"
       ]
     },
     {
-      "step_id": "step_executeCommand_assertCommand_cc3292876_4_2",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Command Palette input box reads >Notifications: Show Notifications and the highlighted command listed under it is titled Notifications: Show Notifications.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_filter_cc3292876_4_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_execute_cc3292876_4_2",
+      "step_id": "step_setUserEnvironmentVariable_runCommand_ca9881cc0_3_2",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
         "key": "enter"
       },
-      "description": "Press Enter to execute the selected Command Palette command.",
+      "description": "Press Enter to run the SECRET_AZURE_SEARCH_KEY mutation command and begin hidden value input.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_assertCommand_cc3292876_4_2"
+        "step_setUserEnvironmentVariable_typeCommand_ca9881cc0_3_2"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:command-palette",
-        "action:execute-command"
+        "component:workspace",
+        "operation:user-environment"
       ]
     },
     {
-      "step_id": "step_executeCommand_open_cc3292876_4_3",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "f1"
-      },
-      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_execute_cc3292876_4_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_assertPalette_cc3292876_4_3",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_open_cc3292876_4_3"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_filter_cc3292876_4_3",
+      "step_id": "step_setUserEnvironmentVariable_typeValue_ca9881cc0_3_2",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "Microsoft 365 Agents: Provision"
+        "text": "${{secret:AZURE_SEARCH_KEY}}"
       },
-      "description": "Type the resolved command title into the active Command Palette.",
+      "description": "Type the resolved SECRET_AZURE_SEARCH_KEY value into the Bash read command, which does not echo the value.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_assertPalette_cc3292876_4_3"
+        "step_setUserEnvironmentVariable_runCommand_ca9881cc0_3_2"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:command-palette",
-        "action:execute-command"
+        "component:workspace",
+        "operation:user-environment"
       ]
     },
     {
-      "step_id": "step_executeCommand_assertCommand_cc3292876_4_3",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Command Palette input box reads >Microsoft 365 Agents: Provision and the highlighted command listed under it is titled Microsoft 365 Agents: Provision.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_filter_cc3292876_4_3"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_execute_cc3292876_4_3",
+      "step_id": "step_setUserEnvironmentVariable_submitValue_ca9881cc0_3_2",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
         "key": "enter"
       },
-      "description": "Press Enter to execute the selected Command Palette command.",
+      "description": "Press Enter to submit the hidden SECRET_AZURE_SEARCH_KEY value and finish the verified mutation.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_assertCommand_cc3292876_4_3"
+        "step_setUserEnvironmentVariable_typeValue_ca9881cc0_3_2"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:command-palette",
-        "action:execute-command"
+        "component:workspace",
+        "operation:user-environment"
       ]
     },
     {
-      "step_id": "step_assertNotificationContains_assert_cc3292876_4_4",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion a visible Visual Studio Code notification contains the literal text provision stage executed successfully. A notification with different text, including an in-progress notification, does not satisfy this assertion.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_execute_cc3292876_4_3"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:notifications",
-        "action:assert-contains",
-        "step_retry_timeout: 900"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_open_cc3292876_5_1",
+      "step_id": "step_setUserEnvironmentVariable_openClearNotifications_ca9881cc0_3_2",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -2343,17 +2047,17 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertNotificationContains_assert_cc3292876_4_4"
+        "step_setUserEnvironmentVariable_submitValue_ca9881cc0_3_2"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:command-palette",
-        "action:execute-command"
+        "component:workspace",
+        "operation:user-environment"
       ]
     },
     {
-      "step_id": "step_executeCommand_assertPalette_cc3292876_5_1",
+      "step_id": "step_setUserEnvironmentVariable_assertClearNotificationsPalette_ca9881cc0_3_2",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2363,7 +2067,209 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_open_cc3292876_5_1"
+        "step_setUserEnvironmentVariable_openClearNotifications_ca9881cc0_3_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:workspace",
+        "operation:user-environment",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_setUserEnvironmentVariable_filterClearNotifications_ca9881cc0_3_2",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Notifications: Clear All Notifications"
+      },
+      "description": "Type Notifications: Clear All Notifications into the active Command Palette.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setUserEnvironmentVariable_assertClearNotificationsPalette_ca9881cc0_3_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:workspace",
+        "operation:user-environment"
+      ]
+    },
+    {
+      "step_id": "step_setUserEnvironmentVariable_assertClearNotificationsCommand_ca9881cc0_3_2",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Command Palette input box reads >Notifications: Clear All Notifications and the highlighted command listed under it is titled Notifications: Clear All Notifications.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setUserEnvironmentVariable_filterClearNotifications_ca9881cc0_3_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:workspace",
+        "operation:user-environment",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_setUserEnvironmentVariable_executeClearNotifications_ca9881cc0_3_2",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to clear all VS Code notifications before verifying the terminal completion marker.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setUserEnvironmentVariable_assertClearNotificationsCommand_ca9881cc0_3_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:workspace",
+        "operation:user-environment"
+      ]
+    },
+    {
+      "step_id": "step_setUserEnvironmentVariable_assertUpdated_ca9881cc0_3_2",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the VS Code integrated terminal visibly shows the exact text VSCUSE_USER_ENVIRONMENT_UPDATED on a standalone line, followed by a Bash shell prompt.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setUserEnvironmentVariable_executeClearNotifications_ca9881cc0_3_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:workspace",
+        "operation:user-environment",
+        "step_retry_timeout: 120"
+      ]
+    },
+    {
+      "step_id": "step_setUserEnvironmentVariable_closeTerminal_ca9881cc0_3_2",
+      "agent": "interaction",
+      "tool": "keyboard_shortcut",
+      "parameters": {
+        "keys": "ctrl+`"
+      },
+      "description": "Close the verified integrated terminal with Ctrl+`.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setUserEnvironmentVariable_assertUpdated_ca9881cc0_3_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:workspace",
+        "operation:user-environment"
+      ]
+    },
+    {
+      "step_id": "step_setUserEnvironmentVariable_assertClosed_ca9881cc0_3_2",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the integrated terminal panel is no longer visible and the Visual Studio Code workbench is ready.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setUserEnvironmentVariable_closeTerminal_ca9881cc0_3_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:workspace",
+        "operation:user-environment",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_foundryCliUserLogin_verify_ca9881cc0_4_1",
+      "agent": "script",
+      "tool": "python",
+      "parameters": {
+        "path": "components/authentication/azure/cli-user-login.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "${{env:AZURE_ACCOUNT_NAME}}",
+          "${{env:M365_TENANT_ID}}"
+        ],
+        "show_script": true
+      },
+      "description": "Authenticate the intended Foundry Azure CLI user inside the app container and verify its account and tenant before debugging. Passwords are read only from the scoped environment.",
+      "content_refs": [],
+      "timeout": 150,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_setUserEnvironmentVariable_assertClosed_ca9881cc0_3_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "authentication:azure-cli-user",
+        "app_auth:foundry-cli-user",
+        "step_retry_timeout:0"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_open_ca9881cc0_5_1",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "f1"
+      },
+      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_foundryCliUserLogin_verify_ca9881cc0_4_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertPalette_ca9881cc0_5_1",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_open_ca9881cc0_5_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2374,7 +2280,7 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_filter_cc3292876_5_1",
+      "step_id": "step_executeCommand_filter_ca9881cc0_5_1",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
@@ -2386,7 +2292,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_assertPalette_cc3292876_5_1"
+        "step_executeCommand_assertPalette_ca9881cc0_5_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2396,7 +2302,7 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_assertCommand_cc3292876_5_1",
+      "step_id": "step_executeCommand_assertCommand_ca9881cc0_5_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2406,7 +2312,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_filter_cc3292876_5_1"
+        "step_executeCommand_filter_ca9881cc0_5_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2417,7 +2323,7 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_execute_cc3292876_5_1",
+      "step_id": "step_executeCommand_execute_ca9881cc0_5_1",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -2429,7 +2335,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_assertCommand_cc3292876_5_1"
+        "step_executeCommand_assertCommand_ca9881cc0_5_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2439,11 +2345,11 @@
       ]
     },
     {
-      "step_id": "step_filterOption_filter_cc3292876_5_2",
+      "step_id": "step_filterOption_filter_ca9881cc0_5_2",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "Preview in Copilot (Chrome)"
+        "text": "Debug in Microsoft 365 Agents Playground"
       },
       "description": "Type the resolved option label into the active option picker.",
       "content_refs": [],
@@ -2451,7 +2357,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_execute_cc3292876_5_1"
+        "step_executeCommand_execute_ca9881cc0_5_1"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2461,17 +2367,17 @@
       ]
     },
     {
-      "step_id": "step_filterOption_assertOption_cc3292876_5_2",
+      "step_id": "step_filterOption_assertOption_ca9881cc0_5_2",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the option Preview in Copilot (Chrome) is visible and selectable in the filtered option picker.",
+      "description": "@assertion the option Debug in Microsoft 365 Agents Playground is visible and selectable in the filtered option picker.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_filterOption_filter_cc3292876_5_2"
+        "step_filterOption_filter_ca9881cc0_5_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2482,7 +2388,7 @@
       ]
     },
     {
-      "step_id": "step_filterOption_confirm_cc3292876_5_2",
+      "step_id": "step_filterOption_confirm_ca9881cc0_5_2",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -2494,7 +2400,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_filterOption_assertOption_cc3292876_5_2"
+        "step_filterOption_assertOption_ca9881cc0_5_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2504,309 +2410,17 @@
       ]
     },
     {
-      "step_id": "step_browserM365SignIn_assertPage_cc3292876_5_3",
+      "step_id": "step_assertReady_assertReady_ca9881cc0_5_3",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the Microsoft sign-in page is visible in Chrome with an email or username input and a Next button.",
+      "description": "@assertion the Microsoft 365 Agents Playground page is open in the browser.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_filterOption_confirm_cc3292876_5_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "surface:browser",
-        "step_retry_timeout: 180"
-      ]
-    },
-    {
-      "step_id": "step_browserM365SignIn_focusAccount_cc3292876_5_3",
-      "agent": "interaction",
-      "tool": "click",
-      "parameters": {
-        "button": "left",
-        "x": 512,
-        "y": 384
-      },
-      "description": "Click the \"Email, phone, or Skype\" input (also labelled \"Email or phone\") on the Microsoft sign-in page above Next, not the passkey suggestion.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_browserM365SignIn_assertPage_cc3292876_5_3"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "surface:browser",
-        "ocr:true"
-      ]
-    },
-    {
-      "step_id": "step_browserM365SignIn_assertAccount_cc3292876_5_3",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Microsoft sign-in page is visible in Chrome with an email or username input that is focused.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_browserM365SignIn_focusAccount_cc3292876_5_3"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "surface:browser",
-        "step_retry_timeout: 180"
-      ]
-    },
-    {
-      "step_id": "step_browserM365SignIn_selectAccount_cc3292876_5_3",
-      "agent": "interaction",
-      "tool": "keyboard_shortcut",
-      "parameters": {
-        "keys": "ctrl+a"
-      },
-      "description": "Select any prefilled text in the focused Microsoft 365 account input before typing.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_browserM365SignIn_assertAccount_cc3292876_5_3"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "surface:browser"
-      ]
-    },
-    {
-      "step_id": "step_browserM365SignIn_enterAccount_cc3292876_5_3",
-      "agent": "interaction",
-      "tool": "type_text",
-      "parameters": {
-        "text": "${{env:M365_ACCOUNT_NAME}}"
-      },
-      "description": "Enter the registered Microsoft 365 account in the browser sign-in form.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_browserM365SignIn_selectAccount_cc3292876_5_3"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "surface:browser"
-      ]
-    },
-    {
-      "step_id": "step_browserM365SignIn_assertEnteredAccount_cc3292876_5_3",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Microsoft sign-in page in Chrome shows ${{env:M365_ACCOUNT_NAME}} in the email or username input.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_browserM365SignIn_enterAccount_cc3292876_5_3"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "surface:browser",
-        "step_retry_timeout: 60"
-      ]
-    },
-    {
-      "step_id": "step_browserM365SignIn_submitAccount_cc3292876_5_3",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "enter"
-      },
-      "description": "Press Enter to continue to password entry.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_browserM365SignIn_assertEnteredAccount_cc3292876_5_3"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "surface:browser"
-      ]
-    },
-    {
-      "step_id": "step_browserM365SignIn_assertPassword_cc3292876_5_3",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Microsoft sign-in password input is visible and focused in Chrome.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_browserM365SignIn_submitAccount_cc3292876_5_3"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "surface:browser",
-        "step_retry_timeout: 120"
-      ]
-    },
-    {
-      "step_id": "step_browserM365SignIn_enterPassword_cc3292876_5_3",
-      "agent": "interaction",
-      "tool": "type_text",
-      "parameters": {
-        "text": "${{secret:M365_ACCOUNT_PASSWORD}}"
-      },
-      "description": "Enter the registered Microsoft 365 password in the browser sign-in form.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_browserM365SignIn_assertPassword_cc3292876_5_3"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "surface:browser"
-      ]
-    },
-    {
-      "step_id": "step_browserM365SignIn_submitPassword_cc3292876_5_3",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "enter"
-      },
-      "description": "Press Enter to submit the Microsoft 365 password.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_browserM365SignIn_enterPassword_cc3292876_5_3"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "surface:browser"
-      ]
-    },
-    {
-      "step_id": "step_browserM365SignIn_assertStaySignedIn_cc3292876_5_3",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Microsoft Stay signed in question is visible with Yes focused.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_browserM365SignIn_submitPassword_cc3292876_5_3"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "surface:browser",
-        "step_retry_timeout: 120"
-      ]
-    },
-    {
-      "step_id": "step_browserM365SignIn_confirmStaySignedIn_cc3292876_5_3",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "enter"
-      },
-      "description": "Press Enter to confirm staying signed in.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_browserM365SignIn_assertStaySignedIn_cc3292876_5_3"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "surface:browser",
-        "delay: 30"
-      ]
-    },
-    {
-      "step_id": "step_addAgentIfOffered_cc3292876_5_4",
-      "agent": "script",
-      "tool": "python",
-      "parameters": {
-        "path": "components/browser/copilot/add-if-offered.py",
-        "args": [
-          "9223",
-          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}/appPackage/build/manifest.dev.json"
-        ],
-        "show_script": true
-      },
-      "description": "Handle Add/Open if offered for the agent named by the built manifest. Chat readiness is checked next.",
-      "content_refs": [],
-      "timeout": 40,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_browserM365SignIn_confirmStaySignedIn_cc3292876_5_3"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:browser",
-        "host_surface:copilot",
-        "action:add-agent-if-offered",
-        "step_retry_timeout: 0"
-      ]
-    },
-    {
-      "step_id": "step_assertReady_assertReady_cc3292876_5_5",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion Microsoft 365 Copilot shows an agent's chat open in the main section with a visible message input.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_addAgentIfOffered_cc3292876_5_4"
+        "step_filterOption_confirm_ca9881cc0_5_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -2817,149 +2431,156 @@
       ]
     },
     {
-      "step_id": "step_zoomOut_zoomOut_cc3292876_5_6",
-      "agent": "interaction",
-      "tool": "keyboard_shortcut",
-      "parameters": {
-        "keys": "ctrl+-"
-      },
-      "description": "Zoom the browser out once with Ctrl+- so the Microsoft 365 Copilot navigation rail stops covering the conversation column.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_assertReady_assertReady_cc3292876_5_5"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:browser",
-        "action:zoom-out"
-      ]
-    },
-    {
-      "step_id": "step_sendCopilotMessage_assertInput_cc3292876_7_1",
+      "step_id": "step_sendPlaygroundMessage_assertInput_ca9881cc0_7_1",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the Microsoft 365 Copilot message input is visible in the open agent chat.",
+      "description": "@assertion the Agents Playground \"Type a message...\" input is visible.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_zoomOut_zoomOut_cc3292876_5_6"
+        "step_assertReady_assertReady_ca9881cc0_5_3"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
         "component:browser",
-        "host_surface:copilot",
+        "host_surface:playground",
         "entry_state:chat-ready",
         "action:send-message",
         "step_retry_timeout: 120"
       ]
     },
     {
-      "step_id": "step_sendCopilotMessage_focusInput_cc3292876_7_1",
+      "step_id": "step_sendPlaygroundMessage_focusInput_ca9881cc0_7_1",
       "agent": "interaction",
       "tool": "click",
       "parameters": {
         "button": "left",
-        "x": 416,
-        "y": 369
+        "x": 176,
+        "y": 710
       },
-      "description": "Click the \"Message\" input box in the Microsoft 365 Copilot web application.",
+      "description": "Click the Agents Playground \"Type a message...\" input.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_sendCopilotMessage_assertInput_cc3292876_7_1"
+        "step_sendPlaygroundMessage_assertInput_ca9881cc0_7_1"
       ],
-      "preconditions": [],
+      "preconditions": [
+        "dhash:176:710:16:5:00000000006858d8",
+        "dhash:176:710:96:5:00000000303a8000",
+        "dhash:176:710:0:10:5c4a03c080828240"
+      ],
       "postconditions": [],
       "tags": [
         "component:browser",
-        "host_surface:copilot",
-        "entry_state:chat-ready",
-        "action:send-message",
-        "ocr:true"
-      ]
-    },
-    {
-      "step_id": "step_sendCopilotMessage_type_cc3292876_7_1",
-      "agent": "interaction",
-      "tool": "type_text",
-      "parameters": {
-        "text": "List the GitHub repositories I own."
-      },
-      "description": "Type \"List the GitHub repositories I own.\" into the Copilot message input.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_sendCopilotMessage_focusInput_cc3292876_7_1"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:browser",
-        "host_surface:copilot",
+        "host_surface:playground",
         "entry_state:chat-ready",
         "action:send-message"
       ]
     },
     {
-      "step_id": "step_sendCopilotMessage_send_cc3292876_7_1",
+      "step_id": "step_sendPlaygroundMessage_type_ca9881cc0_7_1",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "In one sentence, what is the Contoso Electronics PerksPlus program?"
+      },
+      "description": "Type \"In one sentence, what is the Contoso Electronics PerksPlus program?\" into the Agents Playground message input.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_sendPlaygroundMessage_focusInput_ca9881cc0_7_1"
+      ],
+      "preconditions": [
+        "dhash:512:384:0:20:5c4a03c080828260"
+      ],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "host_surface:playground",
+        "entry_state:chat-ready",
+        "action:send-message"
+      ]
+    },
+    {
+      "step_id": "step_sendPlaygroundMessage_send_ca9881cc0_7_1",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
         "key": "enter"
       },
-      "description": "Press Enter to send the Copilot message.",
+      "description": "Press Enter to send the Agents Playground message.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_sendCopilotMessage_type_cc3292876_7_1"
+        "step_sendPlaygroundMessage_type_ca9881cc0_7_1"
       ],
-      "preconditions": [],
+      "preconditions": [
+        "dhash:512:384:0:20:5c4a03c080828260"
+      ],
       "postconditions": [],
       "tags": [
         "component:browser",
-        "host_surface:copilot",
+        "host_surface:playground",
         "entry_state:chat-ready",
         "action:send-message"
       ]
     },
     {
-      "step_id": "step_assertChatReplied_assert_cc3292876_7_2",
+      "step_id": "step_assertCurrentTurnReply_assert_ca9881cc0_7_2",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the current assistant turn is complete and contains a non-empty response.",
+      "description": "@assertion the active agent conversation shows the current user message \"In one sentence, what is the Contoso Electronics PerksPlus program?\", followed by a newer, completed, non-empty assistant response associated with that same message. The fixed startup greeting alone is not sufficient. The message composer is ready for the next turn and no response-generation indicator is visible.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_sendCopilotMessage_send_cc3292876_7_1"
+        "step_sendPlaygroundMessage_send_ca9881cc0_7_1"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "action:assert-current-turn-reply",
+        "entry_state:reply-complete",
+        "step_retry_timeout:120"
+      ]
+    },
+    {
+      "step_id": "step_assertChatNotContains_assert_ca9881cc0_7_3",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the current assistant response does not contain \"Foundry access failed\".",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_assertCurrentTurnReply_assert_ca9881cc0_7_2"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
         "component:browser",
         "action:assert-chat-response",
-        "expectation:replied",
+        "expectation:not-contains",
         "step_retry_timeout: 120"
       ]
     },
     {
-      "step_id": "step_assertChatNotContains_assert_cc3292876_7_3",
+      "step_id": "step_assertChatNotContains_assert_ca9881cc0_7_4",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -2969,7 +2590,178 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertChatReplied_assert_cc3292876_7_2"
+        "step_assertChatNotContains_assert_ca9881cc0_7_3"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "action:assert-chat-response",
+        "expectation:not-contains",
+        "step_retry_timeout: 120"
+      ]
+    },
+    {
+      "step_id": "step_sendPlaygroundMessage_assertInput_ca9881cc0_7_5",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Agents Playground \"Type a message...\" input is visible.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_assertChatNotContains_assert_ca9881cc0_7_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "host_surface:playground",
+        "entry_state:chat-ready",
+        "action:send-message",
+        "step_retry_timeout: 120"
+      ]
+    },
+    {
+      "step_id": "step_sendPlaygroundMessage_focusInput_ca9881cc0_7_5",
+      "agent": "interaction",
+      "tool": "click",
+      "parameters": {
+        "button": "left",
+        "x": 176,
+        "y": 710
+      },
+      "description": "Click the Agents Playground \"Type a message...\" input.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_sendPlaygroundMessage_assertInput_ca9881cc0_7_5"
+      ],
+      "preconditions": [
+        "dhash:176:710:16:5:00000000006858d8",
+        "dhash:176:710:96:5:00000000303a8000",
+        "dhash:176:710:0:10:5c4a03c080828240"
+      ],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "host_surface:playground",
+        "entry_state:chat-ready",
+        "action:send-message"
+      ]
+    },
+    {
+      "step_id": "step_sendPlaygroundMessage_type_ca9881cc0_7_5",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Briefly summarize Contoso Electronics history in one sentence."
+      },
+      "description": "Type \"Briefly summarize Contoso Electronics history in one sentence.\" into the Agents Playground message input.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_sendPlaygroundMessage_focusInput_ca9881cc0_7_5"
+      ],
+      "preconditions": [
+        "dhash:512:384:0:20:5c4a03c080828260"
+      ],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "host_surface:playground",
+        "entry_state:chat-ready",
+        "action:send-message"
+      ]
+    },
+    {
+      "step_id": "step_sendPlaygroundMessage_send_ca9881cc0_7_5",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to send the Agents Playground message.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_sendPlaygroundMessage_type_ca9881cc0_7_5"
+      ],
+      "preconditions": [
+        "dhash:512:384:0:20:5c4a03c080828260"
+      ],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "host_surface:playground",
+        "entry_state:chat-ready",
+        "action:send-message"
+      ]
+    },
+    {
+      "step_id": "step_assertCurrentTurnReply_assert_ca9881cc0_7_6",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the active agent conversation shows the current user message \"Briefly summarize Contoso Electronics history in one sentence.\", followed by a newer, completed, non-empty assistant response associated with that same message. The fixed startup greeting alone is not sufficient. The message composer is ready for the next turn and no response-generation indicator is visible.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_sendPlaygroundMessage_send_ca9881cc0_7_5"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "action:assert-current-turn-reply",
+        "entry_state:reply-complete",
+        "step_retry_timeout:120"
+      ]
+    },
+    {
+      "step_id": "step_assertChatNotContains_assert_ca9881cc0_7_7",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the current assistant response does not contain \"Foundry access failed\".",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_assertCurrentTurnReply_assert_ca9881cc0_7_6"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:browser",
+        "action:assert-chat-response",
+        "expectation:not-contains",
+        "step_retry_timeout: 120"
+      ]
+    },
+    {
+      "step_id": "step_assertChatNotContains_assert_ca9881cc0_7_8",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the current assistant response does not contain \"error\".",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_assertChatNotContains_assert_ca9881cc0_7_7"
       ],
       "preconditions": [],
       "postconditions": [],

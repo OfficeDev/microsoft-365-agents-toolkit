@@ -9,6 +9,7 @@ import { scaffold } from "../../../src/v4/runtime/scaffold";
 import {
   loadV4Package,
   readJsonObject,
+  recordArrayProperty,
   recordProperty,
   runV4Package,
 } from "./helpers/scenarioHarness";
@@ -18,7 +19,7 @@ import {
  * `InMemoryRuntime`.
  *
  * Spec: docs/03-specs/scenarios/teams/create-message-extension.md
- * (SCN-CREATE-MESSAGE-EXTENSION-01..05)
+ * (SCN-CREATE-MESSAGE-EXTENSION-01..06)
  */
 
 const templatePackage = loadV4Package("create", "default-message-extension");
@@ -80,5 +81,21 @@ describe("SCN-TEAMS-CREATE-MESSAGE-EXTENSION (v4, T3 InMemoryRuntime)", () => {
     assert.instanceOf(error, UserError);
     assert.strictEqual(error.name, REQUIRE_EMPTY_TARGET);
     assert.strictEqual(runtime.files.size, 0);
+  });
+
+  it("SCN-CREATE-MESSAGE-EXTENSION-06: keep the bot and link preview domains without *.com", async () => {
+    for (const language of ["typescript", "python"] as const) {
+      const { files } = await run(language);
+      const manifest = readJsonObject(files, "appPackage/manifest.json");
+      const [extension] = recordArrayProperty(manifest, "composeExtensions");
+      const [handler] = recordArrayProperty(extension, "messageHandlers");
+      const { domains } = recordProperty(handler, "value");
+      if (!Array.isArray(domains) || !Array.isArray(manifest.validDomains)) {
+        assert.fail(`${language}: expected link preview domains and validDomains arrays`);
+      }
+      assert.isNotEmpty(domains, language);
+      assert.includeMembers(manifest.validDomains, ["${{BOT_DOMAIN}}", ...domains], language);
+      assert.notInclude(manifest.validDomains, "*.com", language);
+    }
   });
 });

@@ -282,6 +282,7 @@ export function createNodeRuntime(variant: NodeVariant, cloud = false) {
     }
     onActivity = this.on;
     onConversationUpdate = this.on;
+    start = vi.fn(async () => {});
   }
   class LocalStorage {
     private values = new Map<string, unknown>();

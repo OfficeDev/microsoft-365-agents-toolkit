@@ -2075,7 +2075,7 @@
         <Str Cat="Text">
           <Val><![CDATA[Unable to run command when adding a skill. Try again after adding completes.]]></Val>
           <Tgt Cat="Text" Stat="Loc" Orig="New">
-            <Val><![CDATA[Der Befehl kann beim Hinzufügen einer Qualifikation nicht ausgeführt werden. Versuchen Sie es nach Abschluss des Hinzufügens noch mal.]]></Val>
+            <Val><![CDATA[Der Befehl kann nicht ausgeführt werden, während ein Skill hinzugefügt wird. Versuchen Sie es nach Abschluss des Vorgangs noch mal.]]></Val>
           </Tgt>
         </Str>
         <Disp Icon="Str" />
@@ -2084,7 +2084,7 @@
         <Str Cat="Text">
           <Val><![CDATA[Adding skill...]]></Val>
           <Tgt Cat="Text" Stat="Loc" Orig="New">
-            <Val><![CDATA[Qualifikation wird hinzugefügt...]]></Val>
+            <Val><![CDATA[Skill wird hinzugefügt...]]></Val>
           </Tgt>
         </Str>
         <Disp Icon="Str" />
@@ -2093,16 +2093,7 @@
         <Str Cat="Text">
           <Val><![CDATA[Add skill in declarative agent]]></Val>
           <Tgt Cat="Text" Stat="Loc" Orig="New">
-            <Val><![CDATA[Fähigkeit im deklarativen Agent hinzufügen]]></Val>
-          </Tgt>
-        </Str>
-        <Disp Icon="Str" />
-      </Item>
-      <Item ItemId=";teamstoolkit.commandsTreeViewProvider.addSkillFrontierTitle" ItemType="0" PsrId="306" Leaf="true">
-        <Str Cat="Text">
-          <Val><![CDATA[Add Skill (Frontier)]]></Val>
-          <Tgt Cat="Text" Stat="Loc" Orig="New">
-            <Val><![CDATA[Skill hinzufügen (Grenze)]]></Val>
+            <Val><![CDATA[Skill im deklarativen Agent hinzufügen]]></Val>
           </Tgt>
         </Str>
         <Disp Icon="Str" />
@@ -2111,7 +2102,7 @@
         <Str Cat="Text">
           <Val><![CDATA[Add Skill]]></Val>
           <Tgt Cat="Text" Stat="Loc" Orig="New">
-            <Val><![CDATA[Qualifikation hinzufügen]]></Val>
+            <Val><![CDATA[Skill hinzufügen]]></Val>
           </Tgt>
         </Str>
         <Disp Icon="Str" />
@@ -6218,7 +6209,7 @@
         <Str Cat="Text">
           <Val><![CDATA[Transform your app into a plugin to enhance Copilot's skills and boost user productivity in daily tasks and workflows. Explore [Copilot Extensibility]5D;(https://learn.microsoft.com/en-us/microsoft-365-copilot/extensibility/)]A;[Check Copilot Access]5D;(command:fx-extension.checkCopilotAccess?%5B%22WalkThrough%22%5D)]]></Val>
           <Tgt Cat="Text" Stat="Loc" Orig="New">
-            <Val><![CDATA[Transformieren Sie Ihre App in ein Plug-In, um die Fähigkeiten von Copilot zu verbessern und die Benutzerproduktivität in täglichen Aufgaben und Workflows zu steigern. Explore [Copilot Extensibility]5D;(https://learn.microsoft.com/en-us/microsoft-365-copilot/extensibility/)]A;[Check Copilot Access]5D;(command:fx-extension.checkCopilotAccess?%5B%22WalkThrough%22%5D)]]></Val>
+            <Val><![CDATA[Transformieren Sie Ihre App in ein Plug-in, um die Fähigkeiten von Copilot zu verbessern und die Benutzerproduktivität in täglichen Aufgaben und Workflows zu steigern. Erkunden Sie die [Erweiterbarkeit von Copilot]5D;(https://learn.microsoft.com/en-us/microsoft-365-copilot/extensibility/)]A;[Copilot-Zugriff überprüfen]5D;(command:fx-extension.checkCopilotAccess?%5B%22WalkThrough%22%5D)]]></Val>
           </Tgt>
         </Str>
         <Disp Icon="Str" />

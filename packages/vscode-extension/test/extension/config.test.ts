@@ -1,14 +1,34 @@
+// Copyright (c) Microsoft Corporation.
+// Licensed under the MIT license.
+
 import { err, LogLevel, ok, UserError } from "@microsoft/teamsfx-api";
 import * as vscode from "vscode";
 import VsCodeLogInstance from "../../src/commonlib/log";
-import { configMgr } from "../../src/config";
+import { ConfigManager, configMgr } from "../../src/config";
 import { ExtTelemetry } from "../../src/telemetry/extTelemetry";
 import * as vsc_ui from "../../src/qm/vsc_ui";
 import * as lifecycleHandlers from "../../src/handlers/lifecycleHandlers";
-import { vi, assert } from "vitest";
+import { vi, assert, expect } from "vitest";
 import { ConfigurationKey } from "../../src/constants";
+import { localize } from "../../src/utils/localizeUtils";
+import extensionManifest from "../../package.json";
 
 describe("configMgr", () => {
+  it.each([true, false])(
+    "AC-02: keeps the active broker configuration until reload (initially %s)",
+    (initiallyEnabled) => {
+      const manager = new ConfigManager();
+      const setting = vi.spyOn(manager, "getConfiguration").mockReturnValue(initiallyEnabled);
+      vi.spyOn(manager, "loadLogLevel").mockReturnValue();
+      vi.spyOn(manager, "loadFeatureFlags").mockReturnValue();
+      vi.spyOn(ExtTelemetry, "sendTelemetryEvent").mockReturnValue();
+      manager.loadConfigs();
+      setting.mockReturnValue(!initiallyEnabled);
+      manager.loadConfigs();
+      expect(manager.getBrokerAuthEnabled()).toBe(initiallyEnabled);
+    }
+  );
+
   describe("loadLogLevel", () => {
     afterEach(async () => {
       vi.restoreAllMocks();
@@ -45,6 +65,36 @@ describe("configMgr", () => {
   });
 
   describe("changeConfigCallback", () => {
+    it("AC-01: registers a default-off user-level broker setting without the window proposal", () => {
+      expect(extensionManifest.contributes.configuration.properties).toHaveProperty(
+        "M365AgentsToolkit.enableBrokerAuth",
+        expect.objectContaining({ type: "boolean", default: false, scope: "application" })
+      );
+      expect(extensionManifest.enabledApiProposals).not.toContain("nativeWindowHandle");
+    });
+
+    it.each([true, false])(
+      "AC-02: reloads only when the user accepts the broker-setting prompt (%s)",
+      async (accept) => {
+        vi.spyOn(configMgr, "loadConfigs").mockReturnValue();
+        const prompt = vi
+          .spyOn(vscode.window, "showInformationMessage")
+          .mockResolvedValue(accept ? localize("teamstoolkit.brokerAuth.reloadWindow") : undefined);
+        const execute = vi.spyOn(vscode.commands, "executeCommand").mockResolvedValue(undefined);
+
+        await configMgr.changeConfigCallback({
+          affectsConfiguration: (key) => key === "M365AgentsToolkit.enableBrokerAuth",
+        });
+
+        expect(prompt).toHaveBeenCalledOnce();
+        if (accept) {
+          expect(execute).toHaveBeenCalledWith("workbench.action.reloadWindow");
+        } else {
+          expect(execute).not.toHaveBeenCalled();
+        }
+      }
+    );
+
     it("happy", () => {
       const stub = vi.spyOn(configMgr, "loadConfigs").mockReturnValue();
       configMgr.changeConfigCallback({ affectsConfiguration: () => true });

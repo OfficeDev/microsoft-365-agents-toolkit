@@ -18,6 +18,29 @@ function readWorkflow(fileName) {
   );
 }
 
+test("Image prerequisites: explicitly install every toolkit extension dependency", () => {
+  const toolkit = JSON.parse(
+    fs.readFileSync(
+      path.resolve(__dirname, "../../../../vscode-extension/package.json"),
+      "utf8",
+    ),
+  );
+  const installed = fs
+    .readFileSync(
+      path.join(__dirname, "build-extensions/extensions.txt"),
+      "utf8",
+    )
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("#"));
+  for (const dependency of toolkit.extensionDependencies) {
+    assert.ok(
+      installed.includes(dependency),
+      `Missing required extension: ${dependency}`,
+    );
+  }
+});
+
 test("VTR-01: template workflow excludes separately scheduled plans", () => {
   const workflow = readWorkflow("ui-test-vscuse-template.yml");
 

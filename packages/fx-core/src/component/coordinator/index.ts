@@ -67,6 +67,7 @@ import { metadataUtil } from "../utils/metadataUtil";
 import { pathUtils } from "../utils/pathUtils";
 import { settingsUtil } from "../utils/settingsUtil";
 import { SummaryReporter } from "./summary";
+import { getAIProjectTelemetryProperties } from "../telemetry";
 
 const M365Actions = [
   "botAadApp/create",
@@ -199,6 +200,17 @@ class Coordinator {
     const trimRes = await manifestUtils.trimManifestShortName(projectPath);
     if (trimRes.isErr()) return err(trimRes.error);
 
+    if (!scratch || scratch === ScratchOptions.yes().id) {
+      merge(
+        actionContext?.telemetryProps,
+        getAIProjectTelemetryProperties({
+          templateId: inputs[QuestionNames.TemplateName],
+          language: inputs[QuestionNames.ProgrammingLanguage],
+          provider: inputs[QuestionNames.LLMService],
+          platform: inputs.platform,
+        })
+      );
+    }
     return ok({ projectPath: projectPath, warnings });
   }
 

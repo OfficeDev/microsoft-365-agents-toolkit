@@ -42,6 +42,9 @@ function composeCase({ compileStep, expandedCase, sourcePath }) {
     `template_id:${expandedCase.templateId}`,
     `gate:${expandedCase.gate}`,
     ...(expandedCase.plainOpenAIEnvironment ? ["app_env:plain_openai"] : []),
+    ...(steps.some((step) => step.tags?.includes("app_auth:foundry-cli-user"))
+      ? ["app_auth:foundry-cli-user"]
+      : []),
     ...expandedCase.featureFlags.map(
       (featureFlag) => `feature_flag:${featureFlag}`,
     ),

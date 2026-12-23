@@ -39,34 +39,47 @@ import {
 import { getDefaultString, localize } from "../utils/localizeUtils";
 import {
   GraphScopes,
-  featureFlagManager,
-  FeatureFlags,
   getDefaultAuthorityUrl,
   AppStudioScopes,
   isSovereignHigh,
 } from "@microsoft/teamsfx-core";
+import { configMgr } from "../config";
 
 const SERVER_PORT = 0;
 const cachePlugin = new CryptoCachePlugin(m365CacheName);
 
 function getConfig(): Configuration {
+  let nativeBrokerPlugin: NativeBrokerPlugin | undefined;
+  if (configMgr.getBrokerAuthEnabled()) {
+    if (process.platform === "win32" && process.env.CODESPACES !== "true") {
+      nativeBrokerPlugin = new NativeBrokerPlugin();
+    }
+    if (!nativeBrokerPlugin?.isBrokerAvailable) {
+      nativeBrokerPlugin = undefined;
+      VsCodeLogInstance.warning(localize("teamstoolkit.brokerAuth.unavailable"));
+    }
+  }
   return {
     auth: {
       clientId: "7ea7c24c-b1f6-4a20-9d11-9ae12e9e7ac0",
       authority: getDefaultAuthorityUrl(),
     },
     broker: {
-      nativeBrokerPlugin:
-        featureFlagManager.getBooleanValue(FeatureFlags.BrokerAuth) && process.platform === "win32"
-          ? new NativeBrokerPlugin()
-          : undefined,
+      nativeBrokerPlugin,
     },
     system: {
       loggerOptions: {
-        // @ts-ignore
         loggerCallback(loglevel, message, containsPii) {
+          if (containsPii) {
+            return;
+          }
           if (loglevel <= LogLevel.Error) {
-            VsCodeLogInstance.error(message);
+            // The native logger is process-wide; errors can belong to other extensions.
+            if (nativeBrokerPlugin) {
+              VsCodeLogInstance.debug(message);
+            } else {
+              VsCodeLogInstance.error(message);
+            }
           }
         },
         piiLoggingEnabled: false,

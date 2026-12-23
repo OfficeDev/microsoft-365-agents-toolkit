@@ -56,6 +56,7 @@ import {
 } from "@microsoft/teamsfx-core";
 import { getAccountByHomeId } from "./common/tokenCacheUtils";
 import { getInternalFlagFromTokenClaims } from "./accountInfoUtils";
+import { CONFIGURATION_PREFIX, ConfigurationKey } from "../constants";
 
 interface Deferred<T> {
   resolve: (result: T | Promise<T>) => void;
@@ -110,10 +111,31 @@ export class CodeFlowLogin {
   }
 
   async login(scopes: Array<string>, loginHint?: string, tenantId?: string): Promise<string> {
-    if (featureFlagManager.getBooleanValue(FeatureFlags.BrokerAuth)) {
-      return await this.loginWithBroker(scopes, loginHint, tenantId);
-    } else {
-      return await this.loginWithBrowser(scopes, loginHint, tenantId);
+    try {
+      if (this.isBrokerAvailable) {
+        return await this.loginWithBroker(scopes, loginHint, tenantId);
+      } else {
+        return await this.loginWithBrowser(scopes, loginHint, tenantId);
+      }
+    } catch (error) {
+      this.showTokenProtectionGuidance(error);
+      throw error;
+    }
+  }
+
+  private showTokenProtectionGuidance(error: unknown): void {
+    if (error instanceof Error && /\bAADSTS530084\b/.test(error.message)) {
+      const message = localize("teamstoolkit.brokerAuth.tokenProtection");
+      const openSettings = localize("teamstoolkit.brokerAuth.openSettings");
+      VsCodeLogInstance.warning(message);
+      void vscode.window.showErrorMessage(message, openSettings).then(async (selection) => {
+        if (selection === openSettings) {
+          await vscode.commands.executeCommand(
+            "workbench.action.openSettings",
+            `${CONFIGURATION_PREFIX}.${ConfigurationKey.EnableBrokerAuth}`
+          );
+        }
+      });
     }
   }
 
@@ -306,15 +328,15 @@ export class CodeFlowLogin {
       authority: authority,
       prompt: !loginHint ? "select_account" : "login",
       loginHint: loginHint,
-      windowHandle: vscode.window.nativeHandle
-        ? Buffer.from(vscode.window.nativeHandle)
-        : undefined,
       successTemplate: loopbackTemplate,
       errorTemplate: loopbackTemplate,
     };
 
     let accessToken = undefined;
     try {
+      const hint = localize("teamstoolkit.brokerAuth.windowHint");
+      VsCodeLogInstance.info(hint);
+      void vscode.window.showInformationMessage(hint);
       const response = await this.pca.acquireTokenInteractive(interactiveRequest);
 
       if (response && response.account) {
@@ -328,6 +350,10 @@ export class CodeFlowLogin {
         throw new Error("No response or account from interactive login");
       }
     } catch (e) {
+      const errorMessage = e instanceof Error ? e.message : LoginFailureError(e).message;
+      VsCodeLogInstance.error(
+        `${localize("teamstoolkit.codeFlowLogin.loginFailureTitle")}: ${errorMessage}`
+      );
       this.status = loggedOut;
       ExtTelemetry.sendTelemetryErrorEvent(TelemetryEvent.Login, e, {
         [TelemetryProperty.AccountType]: this.accountName,
@@ -483,14 +509,29 @@ export class CodeFlowLogin {
           ? tokenRequest
           : { ...tokenRequest, claims: '{ "id_token": {}}' }
         : { ...tokenRequest, forceRefresh: tenantedAccount ? false : true };
+      const brokerCorrelationId = this.isBrokerAvailable ? crypto.randomUUID() : undefined;
+      if (brokerCorrelationId) {
+        tokenRequest.correlationId = brokerCorrelationId;
+        VsCodeLogInstance.debug(
+          `[Broker auth] Silent request ${brokerCorrelationId} started; scopeCount=${scopes.length}; tenantOverride=${Boolean(tenantId)}; nativeAccount=${Boolean(this.account.nativeAccountId)}; claimsRefresh=${Boolean(tokenRequest.claims)}`
+        );
+      }
       try {
         const res = await this.pca.acquireTokenSilent(tokenRequest);
+        if (brokerCorrelationId) {
+          VsCodeLogInstance.debug(
+            `[Broker auth] Silent request ${brokerCorrelationId} completed; tokenReturned=${Boolean(res?.accessToken)}`
+          );
+        }
         if (res) {
           return ok(res.accessToken);
         } else {
           return err(LoginCodeFlowError(new Error("No token response.")));
         }
       } catch (error) {
+        if (brokerCorrelationId) {
+          VsCodeLogInstance.debug(`[Broker auth] Silent request ${brokerCorrelationId} failed`);
+        }
         VsCodeLogInstance.debug(
           "[Login] " +
             stringUtil.format(

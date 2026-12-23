@@ -6,6 +6,7 @@ export enum ConfigurationKey {
   LogLevel = "logLevel",
   EnableCEA = "enableLaunchAgentForTeamsInCopilot",
   EnableFrontier = "enableFrontier",
+  EnableBrokerAuth = "enableBrokerAuth",
   EnableCFShortcutMetaOS = "enableCustomFunctionShortcutInOfficeAddIn",
   SovereignCloudEnvironment = "sovereignCloudEnvironment",
 }

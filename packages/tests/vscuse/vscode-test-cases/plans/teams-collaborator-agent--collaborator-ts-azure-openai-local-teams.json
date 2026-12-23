@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 96,
+    "total_steps": 101,
     "name": "collaborator-ts-azure-openai-local-teams",
     "description": {
       "owner": "",
@@ -43,21 +43,26 @@
       "step_singleSelect_filter_cb229832e_1_7",
       "step_singleSelect_assertOption_cb229832e_1_7",
       "step_singleSelect_confirm_cb229832e_1_7",
-      "step_textInput_assertQuestion_cb229832e_1_8",
-      "step_textInput_input_cb229832e_1_8",
-      "step_textInput_confirm_cb229832e_1_8",
+      "step_singleSelect_assertQuestion_cb229832e_1_8",
+      "step_singleSelect_assertOptionsLoaded_cb229832e_1_8",
+      "step_singleSelect_filter_cb229832e_1_8",
+      "step_singleSelect_assertOption_cb229832e_1_8",
+      "step_singleSelect_confirm_cb229832e_1_8",
       "step_textInput_assertQuestion_cb229832e_1_9",
       "step_textInput_input_cb229832e_1_9",
       "step_textInput_confirm_cb229832e_1_9",
       "step_textInput_assertQuestion_cb229832e_1_10",
       "step_textInput_input_cb229832e_1_10",
       "step_textInput_confirm_cb229832e_1_10",
-      "step_confirmOption_assertPrompt_cb229832e_1_11",
-      "step_confirmOption_confirm_cb229832e_1_11",
-      "step_textInput_assertQuestion_cb229832e_1_12",
-      "step_textInput_input_cb229832e_1_12",
-      "step_textInput_confirm_cb229832e_1_12",
-      "step_assertProjectWindowReady_assert_cb229832e_1_13",
+      "step_textInput_assertQuestion_cb229832e_1_11",
+      "step_textInput_input_cb229832e_1_11",
+      "step_textInput_confirm_cb229832e_1_11",
+      "step_confirmOption_assertPrompt_cb229832e_1_12",
+      "step_confirmOption_confirm_cb229832e_1_12",
+      "step_textInput_assertQuestion_cb229832e_1_13",
+      "step_textInput_input_cb229832e_1_13",
+      "step_textInput_confirm_cb229832e_1_13",
+      "step_assertProjectWindowReady_assert_cb229832e_1_14",
       "step_checkWorkspaceFiles_verify_cb229832e_2_1",
       "step_checkWorkspaceFiles_verify_cb229832e_2_2",
       "step_checkWorkspaceFiles_verify_cb229832e_2_3",
@@ -706,11 +711,11 @@
       ]
     },
     {
-      "step_id": "step_textInput_assertQuestion_cb229832e_1_8",
+      "step_id": "step_singleSelect_assertQuestion_cb229832e_1_8",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the active prompt titled Azure OpenAI Key is visible.",
+      "description": "@assertion the active prompt titled Service for Large Language Model (LLM) is visible.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -722,52 +727,94 @@
       "postconditions": [],
       "tags": [
         "component:quick-input",
-        "answer_type:text",
+        "answer_type:singleSelect",
         "step_retry_timeout: 30"
       ]
     },
     {
-      "step_id": "step_textInput_input_cb229832e_1_8",
-      "agent": "interaction",
-      "tool": "type_text",
-      "parameters": {
-        "text": "${{secret:AZURE_OPENAI_API_KEY}}"
-      },
-      "description": "Type the authored value into the active text prompt.",
+      "step_id": "step_singleSelect_assertOptionsLoaded_cb229832e_1_8",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the prompt titled Service for Large Language Model (LLM) has finished loading and lists at least one selectable option.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 120,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_textInput_assertQuestion_cb229832e_1_8"
+        "step_singleSelect_assertQuestion_cb229832e_1_8"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
         "component:quick-input",
-        "answer_type:text"
+        "answer_type:singleSelect",
+        "step_retry_timeout: 120"
       ]
     },
     {
-      "step_id": "step_textInput_confirm_cb229832e_1_8",
+      "step_id": "step_singleSelect_filter_cb229832e_1_8",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Azure OpenAI"
+      },
+      "description": "Type the resolved option label Azure OpenAI into the active single-select prompt.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_singleSelect_assertOptionsLoaded_cb229832e_1_8"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect"
+      ]
+    },
+    {
+      "step_id": "step_singleSelect_assertOption_cb229832e_1_8",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the option Azure OpenAI is visible and selectable in the filtered single-select prompt.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_singleSelect_filter_cb229832e_1_8"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:singleSelect",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_singleSelect_confirm_cb229832e_1_8",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
         "key": "enter"
       },
-      "description": "Press Enter to submit the accepted text input.",
+      "description": "Press Enter to confirm the filtered single-select option.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_textInput_input_cb229832e_1_8"
+        "step_singleSelect_assertOption_cb229832e_1_8"
       ],
       "preconditions": [],
       "postconditions": [],
       "tags": [
         "component:quick-input",
-        "answer_type:text"
+        "answer_type:singleSelect"
       ]
     },
     {
@@ -775,13 +822,13 @@
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the active prompt titled Azure OpenAI Endpoint is visible.",
+      "description": "@assertion the active prompt titled Azure OpenAI Key is visible.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_textInput_confirm_cb229832e_1_8"
+        "step_singleSelect_confirm_cb229832e_1_8"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -796,7 +843,7 @@
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "${{env:AZURE_OPENAI_ENDPOINT}}"
+        "text": "${{secret:AZURE_OPENAI_API_KEY}}"
       },
       "description": "Type the authored value into the active text prompt.",
       "content_refs": [],
@@ -840,7 +887,7 @@
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the active prompt titled Azure OpenAI Deployment Name is visible.",
+      "description": "@assertion the active prompt titled Azure OpenAI Endpoint is visible.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -861,7 +908,7 @@
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "${{env:AZURE_OPENAI_MODEL}}"
+        "text": "${{env:AZURE_OPENAI_ENDPOINT}}"
       },
       "description": "Type the authored value into the active text prompt.",
       "content_refs": [],
@@ -901,11 +948,11 @@
       ]
     },
     {
-      "step_id": "step_confirmOption_assertPrompt_cb229832e_1_11",
+      "step_id": "step_textInput_assertQuestion_cb229832e_1_11",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the active prompt titled Workspace Folder is visible and the option Default folder is focused.",
+      "description": "@assertion the active prompt titled Azure OpenAI Deployment Name is visible.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -917,13 +964,78 @@
       "postconditions": [],
       "tags": [
         "component:quick-input",
+        "answer_type:text",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_textInput_input_cb229832e_1_11",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "${{env:AZURE_OPENAI_MODEL}}"
+      },
+      "description": "Type the authored value into the active text prompt.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_textInput_assertQuestion_cb229832e_1_11"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:text"
+      ]
+    },
+    {
+      "step_id": "step_textInput_confirm_cb229832e_1_11",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to submit the accepted text input.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_textInput_input_cb229832e_1_11"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
+        "answer_type:text"
+      ]
+    },
+    {
+      "step_id": "step_confirmOption_assertPrompt_cb229832e_1_12",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the active prompt titled Workspace Folder is visible and the option Default folder is focused.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_textInput_confirm_cb229832e_1_11"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:quick-input",
         "answer_type:singleSelect",
         "interaction:key-press",
         "step_retry_timeout: 30"
       ]
     },
     {
-      "step_id": "step_confirmOption_confirm_cb229832e_1_11",
+      "step_id": "step_confirmOption_confirm_cb229832e_1_12",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -935,7 +1047,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_confirmOption_assertPrompt_cb229832e_1_11"
+        "step_confirmOption_assertPrompt_cb229832e_1_12"
       ],
       "preconditions": [
         "dhash:364:74:16:5:08056a9a5d5516b6",
@@ -950,7 +1062,7 @@
       ]
     },
     {
-      "step_id": "step_textInput_assertQuestion_cb229832e_1_12",
+      "step_id": "step_textInput_assertQuestion_cb229832e_1_13",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -960,7 +1072,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_confirmOption_confirm_cb229832e_1_11"
+        "step_confirmOption_confirm_cb229832e_1_12"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -971,7 +1083,7 @@
       ]
     },
     {
-      "step_id": "step_textInput_input_cb229832e_1_12",
+      "step_id": "step_textInput_input_cb229832e_1_13",
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
@@ -983,7 +1095,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_textInput_assertQuestion_cb229832e_1_12"
+        "step_textInput_assertQuestion_cb229832e_1_13"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -993,7 +1105,7 @@
       ]
     },
     {
-      "step_id": "step_textInput_confirm_cb229832e_1_12",
+      "step_id": "step_textInput_confirm_cb229832e_1_13",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -1005,7 +1117,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_textInput_input_cb229832e_1_12"
+        "step_textInput_input_cb229832e_1_13"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1015,7 +1127,7 @@
       ]
     },
     {
-      "step_id": "step_assertProjectWindowReady_assert_cb229832e_1_13",
+      "step_id": "step_assertProjectWindowReady_assert_cb229832e_1_14",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -1025,7 +1137,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_textInput_confirm_cb229832e_1_12"
+        "step_textInput_confirm_cb229832e_1_13"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -1065,7 +1177,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertProjectWindowReady_assert_cb229832e_1_13"
+        "step_assertProjectWindowReady_assert_cb229832e_1_14"
       ],
       "preconditions": [],
       "postconditions": [],

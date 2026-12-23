@@ -90,7 +90,10 @@ steps:
     type: checks
     with:
       - type: chat
-        send: Call the remote whoami tool. Show only tenant_id, auth_method, and client_id copied from its actual result as a short, pretty-printed JSON object. Do not infer or invent values.
+        send: >-
+          Call the remote whoami tool. Show only tenant_id, auth_method, and client_id
+          copied from its actual result as three plain text lines, one "key": "value"
+          pair per line. No code blocks or Markdown. Do not infer or invent values.
         connectOAuth: true
         expect:
           replied: true

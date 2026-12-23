@@ -20,6 +20,115 @@ function runHelper(relativePath, args) {
   );
 }
 
+test("VCB-247: Foundry remote setup persists lifecycle inputs without rewriting app settings", async (t) => {
+  const compiled = compileCaseBundle({
+    compileStep: createSemanticStepCompiler(),
+    sourcePath: "cases/basic-custom-engine-agent.yml",
+    sourceText: await fs.readFile(
+      path.join(casesDirectory, "basic-custom-engine-agent.yml"),
+      "utf8",
+    ),
+  });
+  assert.ok(compiled.ok, JSON.stringify(compiled.diagnostics));
+  const cases = compiled.value.filter(
+    ({ caseId }) => caseId.includes("-foundry-") && caseId.includes("-remote-"),
+  );
+  assert.equal(cases.length, 5);
+  const values = {
+    AZURE_AI_FOUNDRY_PROJECT_ENDPOINT:
+      "https://example.services.ai.azure.com/api/projects/example",
+    FOUNDRY_MODEL_DEPLOYMENT_NAME: "chat-deployment",
+    AZURE_AI_FOUNDRY_PROJECT_RESOURCE_ID:
+      "/subscriptions/11111111-1111-1111-1111-111111111111/resourceGroups/example/providers/Microsoft.CognitiveServices/accounts/example/projects/example",
+  };
+  const bicep = [
+    "resource webApp 'Microsoft.Web/sites@2021-02-01' = {",
+    "  properties: {",
+    "    siteConfig: {",
+    "      appSettings: [",
+    "        {",
+    "          name: 'FOUNDRY_MODEL_DEPLOYMENT_NAME'",
+    "          value: foundryModelDeploymentName",
+    "        }",
+    "      ]",
+    "    }",
+    "  }",
+    "}",
+    "",
+  ].join("\n");
+  for (const { caseId, plan } of cases) {
+    const project = await fs.mkdtemp(
+      path.join(os.tmpdir(), "vscuse-foundry-remote-"),
+    );
+    t.after(() => fs.rm(project, { recursive: true, force: true }));
+    await fs.mkdir(path.join(project, "env"));
+    await fs.mkdir(path.join(project, "infra"));
+    const environmentFile = path.join(project, "env", ".env.dev");
+    await fs.writeFile(
+      environmentFile,
+      [
+        "TEAMSFX_ENV=dev",
+        "FOUNDRY_PROJECT_ENDPOINT=previous-endpoint",
+        "FOUNDRY_MODEL_DEPLOYMENT_NAME=previous-deployment",
+        "FOUNDRY_PROJECT_RESOURCE_ID=",
+        "FOUNDRY_RBAC_MODE=automatic",
+        "",
+      ].join("\n"),
+    );
+    await fs.writeFile(path.join(project, "infra", "azure.bicep"), bicep);
+    const mutations = plan.steps.filter((step) =>
+      step.tags?.some((tag) =>
+        [
+          "operation:remote-environment",
+          "operation:project-environment",
+        ].includes(tag),
+      ),
+    );
+    assert.equal(mutations.length, 4, caseId);
+    for (const step of mutations) {
+      const args = step.parameters.args.map((argument) =>
+        argument
+          .replace(
+            "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+            project,
+          )
+          .replace(/\$\{\{env:([A-Z_]+)\}\}/g, (_match, name) => {
+            assert.ok(Object.hasOwn(values, name), name);
+            return values[name];
+          }),
+      );
+      const result = runHelper(step.parameters.path, args);
+      assert.equal(result.status, 0, `${caseId}: ${result.stderr}`);
+    }
+    const environment = require("dotenv").parse(
+      await fs.readFile(environmentFile),
+    );
+    assert.equal(
+      environment.FOUNDRY_PROJECT_ENDPOINT,
+      values.AZURE_AI_FOUNDRY_PROJECT_ENDPOINT,
+    );
+    assert.equal(
+      environment.FOUNDRY_MODEL_DEPLOYMENT_NAME,
+      values.FOUNDRY_MODEL_DEPLOYMENT_NAME,
+    );
+    assert.equal(
+      environment.FOUNDRY_PROJECT_RESOURCE_ID,
+      values.AZURE_AI_FOUNDRY_PROJECT_RESOURCE_ID,
+    );
+    assert.equal(environment.FOUNDRY_RBAC_MODE, "automatic");
+    assert.equal(environment.TEAMSFX_ENV, "dev");
+    assert.equal(
+      Object.hasOwn(environment, "FOUNDRY_MANAGE_ROLE_ASSIGNMENTS"),
+      false,
+    );
+    assert.equal(
+      await fs.readFile(path.join(project, "infra", "azure.bicep"), "utf8"),
+      bicep,
+      caseId,
+    );
+  }
+});
+
 test("VCB-233: generated plans emit zero agent: code steps and execute checked-in Python helpers with show_script", async () => {
   const files = (await fs.readdir(casesDirectory))
     .filter((name) => name.endsWith(".yml"))
@@ -192,6 +301,49 @@ test("VCB-236: existence-only checks accept binary documents without treating th
   assert.equal(result.status, 0, result.stderr);
   const content = runHelper(helper, [...args, "--contains", "PK"]);
   assert.notEqual(content.status, 0);
+});
+
+test("VCB-233: local environment updates replace keys across blank lines", async (t) => {
+  const project = await fs.mkdtemp(
+    path.join(os.tmpdir(), "vscuse-foundry-local-env-"),
+  );
+  t.after(() => fs.rm(project, { recursive: true, force: true }));
+  const file = path.join(project, "m365agents.local.yml");
+  await fs.writeFile(
+    file,
+    [
+      "deploy:",
+      "  - uses: file/createOrUpdateEnvironmentFile",
+      "    with:",
+      "      foundryProject: true",
+      "      target: ./.localConfigs",
+      "      envs:",
+      "",
+      "        FOUNDRY_PROJECT_ENDPOINT: ${{FOUNDRY_PROJECT_ENDPOINT}}",
+      "",
+      "        AZURE_SEARCH_ENDPOINT: ${{AZURE_SEARCH_ENDPOINT}}",
+      "        AZURE_SEARCH_KEY: ${{SECRET_AZURE_SEARCH_KEY}}",
+      "",
+    ].join("\n"),
+  );
+  const result = runHelper("components/workspace/update-workspace-config.py", [
+    "local-env",
+    project,
+    "AZURE_SEARCH_ENDPOINT",
+    "https://fixture.search.windows.net",
+  ]);
+  assert.equal(result.status, 0, result.stderr);
+  const saved = await fs.readFile(file, "utf8");
+  assert.equal((saved.match(/^\s+AZURE_SEARCH_ENDPOINT:/gm) ?? []).length, 1);
+  assert.match(
+    saved,
+    /AZURE_SEARCH_ENDPOINT: https:\/\/fixture\.search\.windows\.net/,
+  );
+  assert.match(saved, /AZURE_SEARCH_KEY: \$\{\{SECRET_AZURE_SEARCH_KEY\}\}/);
+  assert.match(
+    saved,
+    /FOUNDRY_PROJECT_ENDPOINT: \$\{\{FOUNDRY_PROJECT_ENDPOINT\}\}/,
+  );
 });
 
 test("VCB-233: update-workspace-config.py updates and verifies all six workspace config mutations", async (t) => {

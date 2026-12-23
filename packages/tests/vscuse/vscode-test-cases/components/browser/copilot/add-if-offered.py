@@ -8,7 +8,7 @@ from urllib.request import urlopen
 
 COPILOT_HOSTS = {"copilot.cloud.microsoft", "m365.cloud.microsoft"}
 
-CHECK = r"""((agentName, clicked, diagnose, previewUrl) => {
+CHECK = r"""((agentName, clicked, diagnose, previewUrl, sentMessage) => {
   const wait = reason => diagnose ? 'waiting:' + reason : 'waiting';
   if (document.visibilityState !== 'visible' || !document.body) return wait('no_body');
   const visible = el => {
@@ -27,7 +27,10 @@ CHECK = r"""((agentName, clicked, diagnose, previewUrl) => {
     return list.find(candidate => list.every(other => other === candidate || other.contains(candidate))) || null;
   };
   const dialogs = all(document, 'dialog,[role="dialog"]');
-  const roots = dialogs.length ? dialogs : all(document, 'main,[role="main"]');
+  if (sentMessage != null && dialogs.some(el =>
+      el.matches('dialog') || el.getAttribute('aria-modal') === 'true')) return wait('dialog');
+  // Hover popovers can be nonmodal dialogs; only inspect the owned chat in this mode.
+  const roots = dialogs.length && sentMessage == null ? dialogs : all(document, 'main,[role="main"]');
   const root = singleRoot(roots);
   if (!root) return wait(roots.length ? 'roots_multi' : 'roots_0');
   const label = el => (el.getAttribute('aria-label') || '').trim();
@@ -83,13 +86,40 @@ CHECK = r"""((agentName, clicked, diagnose, previewUrl) => {
     }
     return false;
   };
-  if (!dialogs.length) {
+  const ownsPendingRoute = () => {
+    if (sentMessage == null || !previewUrl) return false;
+    const preview = new URL(previewUrl);
+    if (preview.origin !== 'https://m365.cloud.microsoft' || preview.pathname !== '/chat/' ||
+        preview.searchParams.get('source') !== 'agents-toolkit') return false;
+    const expected = preview.searchParams.get('titleId');
+    const route = /^\/chat\/agent\/(T_[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})(?:[./]|$)/i.exec(location.pathname);
+    const heading = primaryHeading(root, root, true);
+    const generic = ['', 'Copilot', 'Microsoft 365 Copilot'];
+    return expected && route && route[1].toLowerCase() === expected.toLowerCase() &&
+      (heading === undefined || heading === 'Copilot') &&
+      generic.includes(label(root)) && generic.includes(title(root));
+  };
+  if (!dialogs.length || sentMessage != null) {
     const fields = all(root, 'textarea,[contenteditable="true"],[role="textbox"]');
     const editors = fields.map(el => ({
       el, names: [label(el), title(el), el.getAttribute('placeholder'), el.getAttribute('aria-placeholder')].filter(Boolean)
     }));
-    if (editors.some(({names}) => names.includes('Message ' + agentName) ||
-        (names.includes('Message Copilot') && identity(root) === true))) return 'chat';
+    const editor = editors.find(({names}) => names.includes('Message ' + agentName) ||
+        (names.includes('Message Copilot') && (identity(root) === true || ownsPendingRoute())));
+    if (editor) {
+      if (sentMessage == null) return 'chat';
+      const editable = 'textarea,[contenteditable="true"],[role="textbox"]';
+      const published = all(root, 'p,span,div').some(el =>
+        !el.closest(editable) && !el.querySelector(editable) &&
+        (el.innerText || '').trim() === sentMessage.trim());
+      if (!published) return wait('message_pending');
+      const rect = editor.el.getBoundingClientRect();
+      const left = Math.max(0, rect.left), right = Math.min(innerWidth, rect.right);
+      const top = Math.max(0, rect.top), bottom = Math.min(innerHeight, rect.bottom);
+      if (right <= left || bottom <= top) return wait('composer_outside_viewport');
+      return {x: (left + right) / 2, y: (top + bottom) / 2};
+    }
+    if (sentMessage != null) return wait('chat_not_ready');
     // Sign-in can lose the preview target and open the empty Chat/Cowork home instead.
     if (!clicked.length && location.pathname === '/home' && !location.search && !location.hash &&
         fields.length === 1 && fields[0].isContentEditable && !fields[0].innerText.trim() &&
@@ -193,14 +223,21 @@ def verified_preview_url(manifest_path, logs):
     return None
 
 
-def try_add_or_open(port, agent_name, manifest_path):
+def try_add_or_open(port, agent_name, manifest_path, sent_message=None):
     from websockets.sync.client import connect
 
     if port not in (9223, 9225):
         raise ValueError("Unsupported Copilot Chrome debug port")
+    if sent_message is not None and not sent_message.strip():
+        raise ValueError("Expected the sent Copilot message")
     clicked = []
     last_state = "pages_0"
     preview_url = None
+    if sent_message is not None:
+        logs = Path("/tmp").glob(
+            "vscode-userdata-*/logs/*/window*/exthost/output_logging*/*Microsoft 365 Agents Toolkit.log"
+        )
+        preview_url = verified_preview_url(manifest_path, logs)
     started = time.monotonic()
     deadline = started + 20
     while time.monotonic() < deadline:
@@ -215,7 +252,7 @@ def try_add_or_open(port, agent_name, manifest_path):
             with connect(f"ws://127.0.0.1:{port}/devtools/page/{page['id']}", open_timeout=3) as ws:
                 expression = (
                     "['https://copilot.cloud.microsoft','https://m365.cloud.microsoft'].includes(location.origin)"
-                    f" ? {CHECK}({json.dumps(agent_name)}, {json.dumps(clicked)}, true, {json.dumps(preview_url)})"
+                    f" ? {CHECK}({json.dumps(agent_name)}, {json.dumps(clicked)}, true, {json.dumps(preview_url)}, {json.dumps(sent_message)})"
                     " : 'waiting:origin_mismatch'"
                 )
                 ws.send(json.dumps({"id": 1, "method": "Runtime.evaluate",
@@ -236,7 +273,17 @@ def try_add_or_open(port, agent_name, manifest_path):
                         f"at line {details['lineNumber'] + 1}, column {details['columnNumber'] + 1}"
                     )
                 outcome = reply["result"]["result"]["value"]
-                if outcome == "home" and time.monotonic() - started >= 5:
+                if sent_message is not None:
+                    if (isinstance(outcome, dict) and set(outcome) == {"x", "y"}
+                            and all(isinstance(value, (int, float)) for value in outcome.values())):
+                        ws.send(json.dumps({"id": 2, "method": "Input.dispatchMouseEvent",
+                                            "params": {"type": "mouseMoved", **outcome}}))
+                        moved = json.loads(ws.recv(timeout=3))
+                        if "error" in moved:
+                            raise RuntimeError("Could not move the pointer to the owned Copilot composer")
+                        return "owned chat hover cleared"
+                    last_state = outcome if isinstance(outcome, str) else "invalid_composer"
+                elif outcome == "home" and time.monotonic() - started >= 5:
                     logs = Path("/tmp").glob(
                         "vscode-userdata-*/logs/*/window*/exthost/output_logging*/*Microsoft 365 Agents Toolkit.log"
                     )
@@ -257,15 +304,21 @@ def try_add_or_open(port, agent_name, manifest_path):
         else:
             last_state = f"pages_{len(pages)}"
         time.sleep(0.5)
+    if sent_message is not None:
+        raise RuntimeError(f"Could not verify the sent turn and owned Copilot composer ({last_state})")
     if "reopen" in clicked:
         raise RuntimeError(f"Copilot did not reach the expected agent after reopening the Toolkit preview ({last_state})")
     return " -> ".join(clicked) if clicked else f"not offered ({last_state})"
 
 
 if __name__ == "__main__":
+    if len(sys.argv) not in (3, 5) or (len(sys.argv) == 5 and sys.argv[3] != "clear-chat-hover"):
+        raise ValueError("Expected a debug port, app manifest and optional clear-chat-hover message")
     manifest_path = Path(sys.argv[2])
     manifest = json.loads(manifest_path.read_text(encoding="utf-8-sig"))
     name = manifest["name"]["short"]
     if not isinstance(name, str) or not name.strip() or "{{" in name:
         raise ValueError("Expected a resolved app manifest short name")
-    print("Copilot optional Add/Open:", try_add_or_open(int(sys.argv[1]), name.strip(), manifest_path))
+    message = sys.argv[4] if len(sys.argv) == 5 else None
+    label = "Copilot current-turn hover:" if message is not None else "Copilot optional Add/Open:"
+    print(label, try_add_or_open(int(sys.argv[1]), name.strip(), manifest_path, message))
