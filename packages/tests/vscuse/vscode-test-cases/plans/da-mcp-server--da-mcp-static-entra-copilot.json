@@ -3004,9 +3004,9 @@
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "Call the remote whoami tool. Show only tenant_id, auth_method, and client_id copied from its actual result as a short, pretty-printed JSON object. Do not infer or invent values."
+        "text": "Call the remote whoami tool. Show only tenant_id, auth_method, and client_id copied from its actual result as three plain text lines, one \"key\": \"value\" pair per line. No code blocks or Markdown. Do not infer or invent values."
       },
-      "description": "Type \"Call the remote whoami tool. Show only tenant_id, auth_method, and client_id copied from its actual result as a short, pretty-printed JSON object. Do not infer or invent values.\" into the Copilot message input.",
+      "description": "Type \"Call the remote whoami tool. Show only tenant_id, auth_method, and client_id copied from its actual result as three plain text lines, one \"key\": \"value\" pair per line. No code blocks or Markdown. Do not infer or invent values.\" into the Copilot message input.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -3200,9 +3200,9 @@
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "Call the remote whoami tool. Show only tenant_id, auth_method, and client_id copied from its actual result as a short, pretty-printed JSON object. Do not infer or invent values."
+        "text": "Call the remote whoami tool. Show only tenant_id, auth_method, and client_id copied from its actual result as three plain text lines, one \"key\": \"value\" pair per line. No code blocks or Markdown. Do not infer or invent values."
       },
-      "description": "Type \"Call the remote whoami tool. Show only tenant_id, auth_method, and client_id copied from its actual result as a short, pretty-printed JSON object. Do not infer or invent values.\" into the Copilot message input.",
+      "description": "Type \"Call the remote whoami tool. Show only tenant_id, auth_method, and client_id copied from its actual result as three plain text lines, one \"key\": \"value\" pair per line. No code blocks or Markdown. Do not infer or invent values.\" into the Copilot message input.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,

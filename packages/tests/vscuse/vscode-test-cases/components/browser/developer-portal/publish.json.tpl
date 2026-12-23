@@ -25,25 +25,6 @@
       ]
     },
     {
-      "step_id": "step_publishDeveloperPortal_reload_{{text:instanceSuffix}}",
-      "agent": "interaction",
-      "tool": "keyboard_shortcut",
-      "parameters": {
-        "keys": "ctrl+r"
-      },
-      "description": "Press Ctrl+R to reload the redirected Developer Portal app-catalog page after sign-in, preserving the current app URL.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_publishDeveloperPortal_assertRedirected_{{text:instanceSuffix}}"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": ["component:browser", "surface:developer-portal"]
-    },
-    {
       "step_id": "step_publishDeveloperPortal_assertReady_{{text:instanceSuffix}}",
       "agent": "assertion",
       "tool": "",
@@ -54,7 +35,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_publishDeveloperPortal_reload_{{text:instanceSuffix}}"
+        "step_publishDeveloperPortal_assertRedirected_{{text:instanceSuffix}}"
       ],
       "preconditions": [],
       "postconditions": [],
