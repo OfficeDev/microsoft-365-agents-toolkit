@@ -51,6 +51,99 @@ describe("createFrontDoorAdapters", () => {
       language: "common",
     };
 
+    it.each([Platform.VSCode, Platform.CLI])(
+      "TELE-18: v4 preserves its existing generation event without additional AI telemetry on %s",
+      async (platform) => {
+        vi.spyOn(scaffoldV4Deps, "scaffoldDeclarativeFromV4Channel").mockResolvedValue(
+          TEMPLATE_SOURCE
+        );
+        const folder = tempFolder();
+        const ymlPath = path.join(folder, "PrivateProjectName", "m365agents.yml");
+        await fs.ensureFile(ymlPath);
+        vi.spyOn(pathUtils, "getYmlFilePath").mockReturnValue(ymlPath);
+        const send = vi.spyOn(tools.telemetryReporter, "sendTelemetryEvent");
+        const metric = () => send.mock.calls.filter(([name]) => name === "create-ai-project");
+        vi.spyOn(coordinator, "ensureTrackingId").mockImplementation(async () => {
+          assert.lengthOf(metric(), 0);
+          return ok("existing-tracking-id");
+        });
+        vi.spyOn(manifestUtils, "trimManifestShortName").mockImplementation(async () => {
+          assert.lengthOf(metric(), 0);
+          return ok(undefined);
+        });
+        try {
+          const result = await scaffoldV4(
+            {
+              platform,
+              nonInteractive: platform === Platform.CLI,
+              folder,
+              [QuestionNames.AppName]: "PrivateProjectName",
+              [QuestionNames.LLMService]: "llm-service-openai",
+            },
+            { templateId: "custom-copilot-basic", engine: "v4" },
+            {
+              language: "python",
+              llmService: "llm-service-foundry",
+              foundryProjectEndpoint: "https://private.services.ai.azure.com/api/projects/private",
+              foundryModelDeploymentName: "private-deployment",
+              openAIKey: "private-api-key",
+            }
+          );
+          assert.isTrue(result.isOk());
+          assert.lengthOf(metric(), 0);
+          assert.lengthOf(send.mock.calls, 1);
+          assert.equal(send.mock.calls[0][0], "generate-template");
+          const properties = send.mock.calls[0][1];
+          assert.notProperty(properties, "model-sdk");
+          assert.notProperty(properties, "model-auth-local");
+          assert.notProperty(properties, "model-auth-cloud");
+          assert.notInclude(JSON.stringify(properties), "private");
+          assert.notInclude(JSON.stringify(properties), "PrivateProjectName");
+        } finally {
+          await fs.remove(folder);
+        }
+      }
+    );
+
+    it.each(["generation", "tracking", "manifest", "canceled"])(
+      "TELE-18: v4 emits no AI success after %s failure",
+      async (stage) => {
+        const error = new UserError({
+          source: "Test",
+          name: stage === "canceled" ? "UserCancel" : "CreationFailed",
+          message: "failed",
+        });
+        const channel = vi.spyOn(scaffoldV4Deps, "scaffoldDeclarativeFromV4Channel");
+        if (stage === "generation" || stage === "canceled") channel.mockRejectedValue(error);
+        else channel.mockResolvedValue(TEMPLATE_SOURCE);
+        const folder = tempFolder();
+        const ymlPath = path.join(folder, "MyApp", "m365agents.yml");
+        await fs.ensureFile(ymlPath);
+        vi.spyOn(pathUtils, "getYmlFilePath").mockReturnValue(ymlPath);
+        vi.spyOn(coordinator, "ensureTrackingId").mockResolvedValue(
+          stage === "tracking" ? err(error) : ok("tracking-id")
+        );
+        vi.spyOn(manifestUtils, "trimManifestShortName").mockResolvedValue(
+          stage === "manifest" ? err(error) : ok(undefined)
+        );
+        const send = vi.spyOn(tools.telemetryReporter, "sendTelemetryEvent");
+        try {
+          const result = await scaffoldV4(
+            { platform: Platform.CLI, folder, [QuestionNames.AppName]: "MyApp" },
+            { templateId: "custom-copilot-basic", engine: "v4" },
+            { language: "typescript", llmService: "llm-service-foundry" }
+          );
+          assert.isTrue(result.isErr());
+          assert.lengthOf(
+            send.mock.calls.filter(([name]) => name === "create-ai-project"),
+            0
+          );
+        } finally {
+          await fs.remove(folder);
+        }
+      }
+    );
+
     it("errors when the create floor has no folder", async () => {
       const inputs: Inputs = { platform: Platform.VSCode, [QuestionNames.AppName]: "MyApp" };
 
