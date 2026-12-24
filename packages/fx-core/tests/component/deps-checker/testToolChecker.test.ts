@@ -6,8 +6,7 @@ import fs from "fs-extra";
 import mockfs from "mock-fs";
 import * as os from "os";
 import * as path from "path";
-import * as url from "url";
-import { chai, vi } from "vitest";
+import { chai, expect, vi } from "vitest";
 import { TelemetryProperties } from "../../../src/component/deps-checker/constant/telemetry";
 import { TestToolReleaseType } from "../../../src/component/deps-checker/depsChecker";
 import {
@@ -17,6 +16,7 @@ import {
 import { cpUtils } from "../../../src/component/deps-checker/util/cpUtils";
 import * as downloadHelper from "../../../src/component/deps-checker/util/downloadHelper";
 import * as fileHelper from "../../../src/component/deps-checker/util/fileHelper";
+import * as system from "../../../src/component/deps-checker/util/system";
 import { NodejsNotFoundError } from "../../../src/error/depCheck";
 
 function isAncesterDir(parent: string, dir: string) {
@@ -60,7 +60,6 @@ interface EnvironmentInfoBinary {
 // output
 interface EnvironmentStatus {
   installed: boolean;
-  npmInstallArgs?: string[];
   installedUrl?: string;
 }
 
@@ -108,7 +107,6 @@ function mockEnvironmentNpm(info: EnvironmentInfoNpm): EnvironmentStatus {
       } else if (command === "npm" && args.includes("install")) {
         if (info.installSuccess) {
           status.installed = true;
-          status.npmInstallArgs = args;
           return "";
         } else {
           throw new Error("failed to npm install");
@@ -188,6 +186,7 @@ describe("Test Tool Checker Test (npm version)", () => {
   beforeEach(() => {});
   afterEach(async () => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
     mockfs.restore();
   });
 
@@ -521,43 +520,61 @@ describe("Test Tool Checker Test (npm version)", () => {
         .to.eq(TestToolReleaseType.Npm);
     });
 
-    it("Special characters in tgz path", async () => {
-      const checker = new TestToolChecker();
-      const symlinkDir = "symlinkDir";
-      const versionRange = "~1.2.3";
-      const mockProjectPath = "./projectPath";
-      mockfs({
-        [path.join(mockProjectPath, "microsoft-teams-app-test-tool-1.2.3.tgz")]: "",
-      });
-      const envStatus = mockEnvironmentNpm({
-        nodeVersion: "v22.22.3",
-        npmVersion: "9.5.1",
-        testToolVersionBeforeInstall: undefined,
-        testToolVersionAfterInstall: "1.2.3",
-        installSuccess: true,
-      });
+    it.each([
+      {
+        windows: false,
+        archive: "m365agentsplayground-1.2.3.tgz",
+        symlinkDir: "devTools/playground",
+        // eslint-disable-next-line no-secrets/no-secrets -- Public npm package and version range.
+        packageArg: "@microsoft/m365agentsplayground@~1.2.3",
+      },
+      {
+        windows: true,
+        archive: path.join("devTools", "microsoft-teams-app-test-tool-1.2.3.tgz"),
+        symlinkDir: "devTools/teamsapptester",
+        packageArg: '"@microsoft/teams-app-test-tool@~1.2.3"',
+      },
+    ])(
+      "installs the configured npm package instead of $archive",
+      async ({ windows, archive, symlinkDir, packageArg }) => {
+        vi.spyOn(system, "isWindows").mockReturnValue(windows);
+        vi.stubEnv(
+          process.platform === "win32" ? "USERPROFILE" : "HOME",
+          path.resolve("home with spaces")
+        );
+        mockfs({ [path.join(projectPath, archive)]: "" });
+        mockEnvironmentNpm({
+          nodeVersion: "v22.22.3",
+          npmVersion: "9.5.1",
+          testToolVersionAfterInstall: "1.2.3",
+          installSuccess: true,
+        });
 
-      // Act
-      const status = await checker.resolve({ releaseType, projectPath, symlinkDir, versionRange });
+        const status = await new TestToolChecker().resolve({
+          releaseType,
+          projectPath,
+          symlinkDir,
+          versionRange: "~1.2.3",
+        });
 
-      // Assert
-      chai.expect(envStatus.npmInstallArgs).not.undefined;
-      const fileArg = envStatus.npmInstallArgs?.filter((arg) =>
-        arg.includes("microsoft-teams-app-test-tool")
-      )?.[0];
-      chai.expect(fileArg).not.empty;
-      let parsed: url.URL | undefined;
-      chai
-        .expect(() => {
-          parsed = new url.URL(fileArg!);
-        })
-        .not.throw();
-      chai.expect(parsed).not.undefined;
-      chai.expect(parsed?.protocol).equals("file:");
-      chai
-        .expect(status.telemetryProperties?.[TelemetryProperties.InstallTestToolReleaseType])
-        .to.eq(TestToolReleaseType.Npm);
-    });
+        expect(status.isInstalled).toBe(true);
+        const [prefix] = vi.mocked(fileHelper.rename).mock.calls[0];
+        expect(prefix).toContain("home with spaces");
+        const installs = vi
+          .mocked(cpUtils.executeCommand)
+          .mock.calls.filter(([, , , cmd, action]) => cmd === "npm" && action === "install");
+        expect(installs).toHaveLength(1);
+        const [, , options, , ...args] = installs[0];
+        expect(options?.shell).toBe(windows ? "cmd.exe" : false);
+        expect(args).toEqual([
+          "install",
+          packageArg,
+          "--prefix",
+          windows ? `"${prefix}"` : prefix,
+          "--no-audit",
+        ]);
+      }
+    );
 
     it("Install timeout", async () => {
       const clock = vi.useFakeTimers();
