@@ -7,7 +7,6 @@ import * as os from "os";
 import * as path from "path";
 import semver from "semver";
 import maxSatisfying from "semver/ranges/max-satisfying";
-import * as url from "url";
 import * as uuid from "uuid";
 import * as fetchHelper from "../../../common/fetchHelper";
 import { getDefaultString, getLocalizedString } from "../../../common/localizeUtils";
@@ -193,7 +192,7 @@ export class TestToolChecker implements DepsChecker {
     await fs.ensureDir(tmpPath);
     let knownBinaryVersion: string | undefined;
     if (releaseType === TestToolReleaseType.Npm) {
-      await this.npmInstall(projectPath, tmpPath, versionRange, symlinkDir);
+      await this.npmInstall(tmpPath, versionRange, symlinkDir);
     } else {
       knownBinaryVersion = await this.binaryInstall(tmpPath, versionRange);
     }
@@ -553,39 +552,32 @@ export class TestToolChecker implements DepsChecker {
   }
 
   private async npmInstall(
-    projectPath: string,
     prefix: string,
     versionRange: string,
     symlinkDir?: string
   ): Promise<void> {
-    let pkg: string | undefined;
-
-    // Before we release package to npm registry we can use tgz to test
-    pkg ||= await this.findLocalNpmPackage(projectPath);
-    pkg ||= await this.findLocalNpmPackage(path.join(projectPath, "devTools"));
-
     const packageName = this.getPackageName(symlinkDir);
-    pkg ||= `${packageName}@${versionRange}`;
+    const pkg = `${packageName}@${versionRange}`;
+    const windows = isWindows();
 
     try {
       await cpUtils.executeCommand(
         undefined,
         undefined,
-        // avoid powershell execution policy issue.
-        { shell: isWindows() ? "cmd.exe" : true, timeout: InstallTimeout },
-        `npm`,
+        // Only the Windows npm.cmd shim needs a shell and quoted arguments.
+        { shell: windows ? "cmd.exe" : false, timeout: InstallTimeout },
+        "npm",
         "install",
-        `"${pkg}"`,
+        windows ? `"${pkg}"` : pkg,
         "--prefix",
-        `"${prefix}"`,
+        windows ? `"${prefix}"` : prefix,
         "--no-audit"
       );
     } catch (error: any) {
       await fileHelper.cleanup(prefix);
       // @ is incorrectly identified as an email format.
-      const packageName = this.getPackageName(symlinkDir);
       this.telemetryProperties[TelemetryProperties.InstallTestToolError] = (error.message as string)
-        ?.split(`${packageName}@${versionRange}`)
+        ?.split(pkg)
         ?.join(`${packageName}{at}${versionRange}`);
       throw new DepsCheckerError(
         {
@@ -595,34 +587,6 @@ export class TestToolChecker implements DepsChecker {
         playgroundInstallationLink
       );
     }
-  }
-
-  // TODO: remove after release to npm
-  private async findLocalNpmPackage(dir: string): Promise<string | undefined> {
-    try {
-      const files = await fs.readdir(dir);
-      for (const fileName of files) {
-        const fullPath = path.join(dir, fileName);
-        // Check for both new and legacy package names
-        if (
-          fileName.match(/m365agentsplayground.*\.tgz/i) ||
-          fileName.match(/microsoft-teams-app-test-tool.*\.tgz/i)
-        ) {
-          try {
-            const st = await fs.stat(fullPath);
-            if (st.isFile()) {
-              // encode special characters in path
-              return url.pathToFileURL(fullPath).toString();
-            }
-          } catch {
-            // ignore invalid files
-          }
-        }
-      }
-    } catch {
-      // local npm package error should not block
-    }
-    return undefined;
   }
 
   private async binaryInstall(installPath: string, versionRange: string): Promise<string> {
