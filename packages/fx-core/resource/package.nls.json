@@ -35,6 +35,7 @@
   "info.m365.packageService.networkRetry": "Request failed with %s, retrying (%s/%s)...",
   "info.m365.packageService.titleServiceResolved": "MOS titles service configuration resolved.",
   "error.m365.packageService.discoveryFailed": "Unable to discover the MOS titles service. Check the connection and account permissions.",
+  "core.publishPackage.invalidPath": "Provide the path to a final application ZIP package.",
   "driver.workiq.error.serviceDiscovery": "Unable to discover a valid HTTPS MOS titles service. Check the service response and network connection before publishing.",
   "driver.workiq.error.appBinding": "callerId must be a nonzero App ID GUID and must match appId if the policy already contains it.",
   "driver.workiq.error.workIqInput": "Check the Work IQ title and contract name/version. Policy deletion requires the original strong Work IQ ETag.",
