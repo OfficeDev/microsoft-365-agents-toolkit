@@ -202,6 +202,7 @@ import { ContextInjectorMW } from "./middleware/contextInjector";
 import { ErrorHandlerMW } from "./middleware/errorHandler";
 import { withFileLock } from "./middleware/fileLocker";
 import { resolveV4TemplateArtifactSnapshot } from "./v4ArtifactSnapshot";
+import { publishPackage, PublishPackageInputs, PublishPackageResult } from "./publishPackage";
 
 import { runWithRetry } from "./middleware/retry";
 import * as v3MigrationUtils from "./middleware/utils/v3MigrationUtils";
@@ -241,6 +242,12 @@ export class FxCore extends FxCoreOpenPluginPart {
     options: ActionExecutionOptions
   ): Promise<ActionResult<K>> {
     return executeAction(this.tools, name, args, options);
+  }
+
+  public async publishPackage(
+    inputs: PublishPackageInputs
+  ): Promise<Result<PublishPackageResult, FxError>> {
+    return publishPackage(this.tools, inputs);
   }
 
   private getAbortSignal(inputs: Inputs): AbortSignal | undefined {

@@ -21,6 +21,21 @@ explicitly need Teams package submission. See the
 [client publishing contract](../../docs/03-specs/operations/lifecycle/publish-client.md)
 for cancellation and error semantics.
 
+For a final ZIP without a toolkit project, use
+`client.publishPackage({ packageFile }, { signal })`. It submits the exact
+supplied bytes to MOS Builder in tenant scope through `FxCore.publishPackage`.
+It does not validate manifests or certificates or request confirmation;
+callers own those policies. It returns `{ titleId, appId }` from confirmed
+service status, not administrator approval or catalog availability. This API
+never runs YAML, loads an environment, rebuilds the package, invokes Graph,
+installs personally, shares, or rewrites incremental skills.
+
+Cancellation is cooperative and cannot undo a submitted upload. The API does
+not retry uploads; after an interrupted request, transport failure, or malformed
+acknowledgement, reconcile the tenant submission before trying again. See the
+[project-free submission contract](../../docs/03-specs/operations/lifecycle/publish-client.md#project-free-package-submission).
+Existing `publish`, `package`, and legacy publication methods are unchanged.
+
 ## Publishing an SPFx-backed application
 
 Projects can opt in to a SharePoint-first publication lifecycle with

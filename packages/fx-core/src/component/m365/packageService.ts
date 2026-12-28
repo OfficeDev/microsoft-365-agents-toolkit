@@ -18,6 +18,7 @@ import axios, { AxiosResponse } from "axios";
 import FormData from "form-data";
 import fs from "fs-extra";
 import https from "https";
+import { setTimeout as delay } from "node:timers/promises";
 import stripBom from "strip-bom";
 import {
   getResourceServiceEndpoint,
@@ -109,6 +110,15 @@ export enum AppScope {
   Personal = "Personal",
   Shared = "Shared",
   Tenant = "Tenant",
+}
+
+export interface PackageUploadOptions {
+  signal?: AbortSignal;
+  /**
+   * An exact byte snapshot. Supplying it opts out of file rereads,
+   * incremental skill rewriting, and upload retries after uncertain effects.
+   */
+  packageBytes?: Buffer;
 }
 
 export const AgentPermission = {
@@ -390,6 +400,7 @@ export class PackageService {
     signal?: AbortSignal
   ): Promise<T> {
     for (let i = 0; i < retries; i++) {
+      this.checkAbort(signal);
       try {
         return await fn();
       } catch (e: any) {
@@ -413,7 +424,7 @@ export class PackageService {
         this.logger?.warning(
           getLocalizedString("info.m365.packageService.networkRetry", code, i + 1, retries)
         );
-        await waitSeconds(1);
+        await this.wait(1, signal);
       }
     }
     throw new Error("Unexpected: retry loop exited");
@@ -441,6 +452,7 @@ export class PackageService {
         3,
         signal
       );
+      this.checkAbort(signal);
       this.logger?.debug(getLocalizedString("info.m365.packageService.titleServiceResolved"));
       new URL(envInfo.data.titlesServiceUrl);
       return envInfo.data.titlesServiceUrl;
@@ -546,14 +558,24 @@ export class PackageService {
   public async sideLoadingV2(
     token: string,
     packagePath: string,
-    appScope: AppScope
+    appScope: AppScope,
+    options?: PackageUploadOptions
   ): Promise<[string, string]> {
+    const signal = options?.signal;
     try {
-      this.checkZip(packagePath);
-      let data = await fs.readFile(packagePath);
-      const serviceUrl = await this.getTitleServiceUrl(token);
+      this.checkAbort(signal);
+      const exactPackage = options?.packageBytes !== undefined;
+      if (!exactPackage) this.checkZip(packagePath);
+      let data = options?.packageBytes ?? (await fs.readFile(packagePath));
+      this.checkAbort(signal);
+      if (exactPackage) this.validatePackageSize(packagePath, data.byteLength);
+      const serviceUrl = await this.getTitleServiceUrl(token, signal);
+      this.checkAbort(signal);
       let hasSkills = false;
-      if (featureFlagManager.getBooleanValue(FeatureFlags.IncrementalSkillUpload)) {
+      if (
+        !exactPackage &&
+        featureFlagManager.getBooleanValue(FeatureFlags.IncrementalSkillUpload)
+      ) {
         this.validatePackageSize(packagePath, data.byteLength);
         const prepared = await prepareIncrementalSkillUpload(
           data,
@@ -566,6 +588,7 @@ export class PackageService {
         data = prepared.value.data;
         hasSkills = prepared.value.hasSkills;
       }
+      this.checkAbort(signal);
       const content = new FormData();
       content.append("package", data);
       content.append("info", JSON.stringify({ builderName: "TeamsToolKit" }));
@@ -573,54 +596,74 @@ export class PackageService {
       const uploadHeaders = content.getHeaders();
       uploadHeaders["Authorization"] = `Bearer ${token}`;
       const isRaiValidationEnabled = await this.isRaiValidationEnabled();
+      this.checkAbort(signal);
       const upload = () =>
-        this.axiosInstance.post("/builder/v1/users/packages", content, {
-          baseURL: serviceUrl,
-          headers: uploadHeaders,
-          ...(hasSkills && { maxRedirects: 0 }),
-          params: {
-            scope: appScope,
-            ...(isRaiValidationEnabled && { isRAIValidationAsync: true }),
-          },
-        });
-      const uploadResult = hasSkills
-        ? await requestSkillOperation(upload, "never")
-        : ok(await this.withNetworkRetry(upload));
+        this.axiosInstance.post<BuilderPackageUploadResponse>(
+          "/builder/v1/users/packages",
+          content,
+          {
+            baseURL: serviceUrl,
+            headers: uploadHeaders,
+            ...((hasSkills || exactPackage) && { maxRedirects: 0 }),
+            ...(signal && { signal }),
+            params: {
+              scope: appScope,
+              ...(isRaiValidationEnabled && { isRAIValidationAsync: true }),
+            },
+          }
+        );
+      const uploadResult = exactPackage
+        ? ok(await upload())
+        : hasSkills
+          ? await requestSkillOperation(upload, "never")
+          : ok(await this.withNetworkRetry(upload, 3, signal));
       if (uploadResult.isErr()) throw uploadResult.error;
+      this.checkAbort(signal);
       const uploadResponse = uploadResult.value;
 
-      const { statusId } = uploadResponse.data as BuilderPackageUploadResponse;
-      if (!statusId) {
+      const statusId = uploadResponse.data?.statusId;
+      if (typeof statusId !== "string" || !statusId.trim()) {
         throw new Error("Missing statusId in package upload response.");
       }
       this.logger?.debug(`Acquiring package with statusId: ${statusId} ...`);
 
       do {
-        const statusResponse = await this.axiosInstance.get(
-          `/builder/v1/users/packages/status/${statusId}`,
+        this.checkAbort(signal);
+        const statusResponse = await this.axiosInstance.get<BuilderPackageStatusResponse>(
+          `/builder/v1/users/packages/status/${encodeURIComponent(statusId)}`,
           {
             baseURL: serviceUrl,
             headers: { Authorization: `Bearer ${token}` },
+            ...(signal && { signal }),
             ...(isRaiValidationEnabled && { params: { isRAIValidationAsync: true } }),
           }
         );
+        this.checkAbort(signal);
         const resCode = statusResponse.status;
         this.logger?.debug(`Package status: ${resCode} ...`);
 
         if (!isRaiValidationEnabled) {
           if (resCode === 200) {
-            const titleId: string = statusResponse.data.titleId;
-            const appId: string = statusResponse.data.appId;
+            const titleId = statusResponse.data?.titleId;
+            const appId = statusResponse.data?.appId;
+            if (
+              typeof titleId !== "string" ||
+              !titleId.trim() ||
+              typeof appId !== "string" ||
+              !appId.trim()
+            ) {
+              throw new Error("Missing titleId or appId in successful package status response.");
+            }
             this.logger?.info(`TitleId: ${titleId}`);
             this.logger?.info(`AppId: ${appId}`);
             this.logger?.verbose("Sideloading done.");
             return [titleId, appId];
           }
-          await waitSeconds(7);
+          await this.wait(7, signal);
           continue;
         }
 
-        const statusResult = statusResponse.data as BuilderPackageStatusResponse;
+        const statusResult = statusResponse.data;
         const validationInfo = statusResult?.validationInfo;
         if (
           !validationInfo ||
@@ -628,13 +671,18 @@ export class PackageService {
             (resCode === 202 || resCode === 200))
         ) {
           this.logger?.info(getLocalizedString("info.m365.packageService.raiValidationInProgress"));
-          await waitSeconds(7);
+          await this.wait(7, signal);
           continue;
         }
 
         if (resCode === 200 && validationInfo?.status === BuilderValidationStatus.Successful) {
           const { titleId, appId } = statusResult;
-          if (!titleId || !appId) {
+          if (
+            typeof titleId !== "string" ||
+            !titleId.trim() ||
+            typeof appId !== "string" ||
+            !appId.trim()
+          ) {
             throw new Error("Missing titleId or appId in successful package status response.");
           }
           this.logger?.info(`TitleId: ${titleId}`);
@@ -657,6 +705,7 @@ export class PackageService {
         );
       } while (true);
     } catch (error: any) {
+      if (signal?.aborted) throw new UserCancelError(M365ErrorSource);
       if (error.response) {
         error = this.traceError(error);
       }
@@ -676,9 +725,14 @@ export class PackageService {
   public async publishAgent(
     token: string,
     packagePath: string,
-    appScope: AppScope = AppScope.Personal
+    appScope: AppScope = AppScope.Personal,
+    options?: PackageUploadOptions
   ): Promise<[string, string, string]> {
-    const res = await this.sideLoadingV2(token, packagePath, appScope);
+    this.checkAbort(options?.signal);
+    const res = options
+      ? await this.sideLoadingV2(token, packagePath, appScope, options)
+      : await this.sideLoadingV2(token, packagePath, appScope);
+    this.checkAbort(options?.signal);
     let shareLink = "";
     if (appScope.toLowerCase() === AppScope.Shared.toLowerCase()) {
       shareLink = await this.getShareLink(token, res[0]);
@@ -1276,6 +1330,17 @@ export class PackageService {
           true
         )) ?? false)
       : forceRaiValidationEnabled === "true" || forceRaiValidationEnabled === "1";
+  }
+
+  private checkAbort(signal?: AbortSignal): void {
+    if (signal?.aborted) throw new UserCancelError(M365ErrorSource);
+  }
+
+  private async wait(seconds: number, signal?: AbortSignal): Promise<void> {
+    this.checkAbort(signal);
+    if (signal) await delay(seconds * 1000, undefined, { signal });
+    else await waitSeconds(seconds);
+    this.checkAbort(signal);
   }
 
   private getManifestFromZip(path: string): TeamsAppManifest | undefined {

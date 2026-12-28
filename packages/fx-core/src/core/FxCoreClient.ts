@@ -24,6 +24,7 @@ import { AddAuthActionInputs, AddPluginInputs, AddSkillInputs, UninstallInputs }
 import { FxCore } from "./FxCore";
 import type { ActionArgs, ActionName, ActionResult } from "../actions";
 import type { ActionExecutionOptions } from "../actions/execute";
+import type { PublishPackageInputs, PublishPackageResult } from "./publishPackage";
 
 export type { ActionExecutionOptions } from "../actions/execute";
 
@@ -47,6 +48,12 @@ export interface FxCorePackageResult {
 export interface FxCorePublishResult {
   outputs: Record<string, string>;
 }
+
+/** A final application ZIP; no project or environment is required. */
+export type FxCorePublishPackageInputs = Omit<PublishPackageInputs, "abortSignal">;
+
+/** Confirmed MOS submission identifiers, not administrator approval. */
+export type FxCorePublishPackageResult = PublishPackageResult;
 
 export type FxCoreValidationSeverity = "error" | "warning" | "info";
 
@@ -133,6 +140,10 @@ export interface IFxCoreClient {
     inputs: FxCorePublishInputs,
     options?: FxCoreExecutionOptions
   ): Promise<Result<FxCorePublishResult, FxError>>;
+  publishPackage(
+    inputs: FxCorePublishPackageInputs,
+    options?: FxCoreExecutionOptions
+  ): Promise<Result<FxCorePublishPackageResult, FxError>>;
   validate(
     inputs: TeamsAppInputs,
     options?: FxCoreExecutionOptions
@@ -261,6 +272,17 @@ export class FxCoreClient implements IFxCoreClient {
       })),
     ];
     return ok({ valid: result.value.errors.length === 0, issues });
+  }
+
+  public async publishPackage(
+    inputs: FxCorePublishPackageInputs,
+    options?: FxCoreExecutionOptions
+  ): Promise<Result<FxCorePublishPackageResult, FxError>> {
+    const cancelled = this.cancelled<FxCorePublishPackageResult>(options?.signal);
+    if (cancelled) return cancelled;
+    const result = await this.core.publishPackage(this.withSignal(inputs, options?.signal));
+    if (result.isErr()) return err(result.error);
+    return this.cancelled<FxCorePublishPackageResult>(options?.signal) ?? result;
   }
 
   public async getLaunchInfo(
