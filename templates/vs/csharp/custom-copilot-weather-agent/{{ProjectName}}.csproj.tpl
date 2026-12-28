@@ -13,8 +13,8 @@
     <PackageReference Include="Microsoft.SemanticKernel.Agents.Core" Version="1.73.0" />
     <PackageReference Include="Microsoft.SemanticKernel.Connectors.AzureOpenAI" Version="1.73.0" />
     <PackageReference Include="Microsoft.SemanticKernel.Connectors.OpenAI" Version="1.73.0" />
-    <PackageReference Include="Microsoft.Agents.Authentication.Msal" Version="1.*" />
-    <PackageReference Include="Microsoft.Agents.Hosting.AspNetCore" Version="1.*" />
+    <PackageReference Include="Microsoft.Agents.Authentication.Msal" Version="1.10.90" />
+    <PackageReference Include="Microsoft.Agents.Hosting.AspNetCore" Version="1.10.90" />
   </ItemGroup>
 
   <!-- Exclude local settings from publish -->

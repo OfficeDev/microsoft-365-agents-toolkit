@@ -19,9 +19,9 @@
   </ItemGroup>
 
 <ItemGroup>
-    <PackageReference Include="Azure.Identity" Version="1.17.1" />
-    <PackageReference Include="Microsoft.Agents.Authentication.Msal" Version="1.3.176" />
-    <PackageReference Include="Microsoft.Agents.Hosting.AspNetCore" Version="1.3.176" />
+    <PackageReference Include="Azure.Identity" Version="1.21.0" />
+    <PackageReference Include="Microsoft.Agents.Authentication.Msal" Version="1.10.90" />
+    <PackageReference Include="Microsoft.Agents.Hosting.AspNetCore" Version="1.10.90" />
     <PackageReference Include="Microsoft.Agents.AI" Version="1.0.0-preview.260108.1" />
     <PackageReference Include="Microsoft.Agents.AI.AzureAI" Version="1.0.0-preview.260108.1" />
     <PackageReference Include="Microsoft.Agents.AI.AzureAI.Persistent" Version="1.0.0-preview.260108.1" />

@@ -68,10 +68,15 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapPost("/api/messages", async (HttpRequest request, HttpResponse response, IAgentHttpAdapter adapter, IAgent agent, CancellationToken cancellationToken) =>
+var incomingRoute = app.MapPost("/api/messages", async (HttpRequest request, HttpResponse response, IAgentHttpAdapter adapter, IAgent agent, CancellationToken cancellationToken) =>
 {
     await adapter.ProcessAsync(request, response, agent, cancellationToken);
 });
+
+if (!app.Environment.IsEnvironment("Playground") || app.IsAgentAuthorizationConfigured())
+{
+    incomingRoute.RequireAuthorization();
+}
 
 if (app.Environment.IsDevelopment() || app.Environment.EnvironmentName == "Playground")
 {

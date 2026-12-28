@@ -74,7 +74,7 @@ app.UseAuthorization();
 app.MapPost("/api/messages", async (HttpRequest request, HttpResponse response, IAgentHttpAdapter adapter, IAgent agent, CancellationToken cancellationToken) =>
 {
     await adapter.ProcessAsync(request, response, agent, cancellationToken);
-});
+}).RequireAuthorization();
 
 if (app.Environment.IsDevelopment())
 {
