@@ -6516,7 +6516,7 @@ test("VCB-77: an Azure lifecycle waits longer for its notification than a local 
   const timeoutOf = (text) => {
     const step = plan.steps.find(
       (candidate) =>
-        candidate.step_id.startsWith("step_assertNotificationContains_") &&
+        candidate.tags.includes("component:notifications") &&
         candidate.description.includes(text),
     );
     assert.notEqual(step, undefined);
@@ -6534,6 +6534,51 @@ test("VCB-77: an Azure lifecycle waits longer for its notification than a local 
     timeoutOf("The following environment is selected:"),
     "step_retry_timeout: 300",
   );
+});
+
+test("VCB-253: Deploy waits for its current operation before remote preview, not a provision success", async () => {
+  const result = await compileFixture(
+    "basic-custom-engine-agent.yml",
+    (sourceText) => sourceText,
+  );
+  assert.equal(result.ok, true, JSON.stringify(result.diagnostics));
+  for (const language of ["ts", "js", "py"]) {
+    for (const provider of ["foundry", "azure-openai"]) {
+      const caseId = `basic-cea-${language}-${provider}-remote-teams`;
+      const generated = result.value.find((entry) => entry.caseId === caseId);
+      assert.notEqual(generated, undefined, caseId);
+      const steps = generated.plan.steps;
+      const completionIndex = steps.findIndex(
+        (step) =>
+          step.tags.includes("assertion:lifecycle-completed") &&
+          step.description.includes(
+            "actions in deploy stage executed successfully",
+          ),
+      );
+      assert.notEqual(completionIndex, -1, caseId);
+      const completion = steps[completionIndex];
+      assert.ok(completion.description.includes("no active Deploy progress"));
+      assert.ok(completion.description.includes("no failure or cancellation"));
+      assert.ok(completion.description.includes("older success"));
+      assert.ok(completion.tags.includes("step_retry_timeout: 900"));
+      assert.equal(completion.continue_on_error, "false");
+      const previewIndex = steps.findIndex(
+        (step) => step.parameters?.text === "Debug: Select and Start Debugging",
+      );
+      assert.ok(previewIndex > completionIndex, caseId);
+      assert.equal(
+        steps.some(
+          (step) =>
+            step.step_id.startsWith("step_assertNotificationContains_") &&
+            step.description.includes(
+              "actions in deploy stage executed successfully",
+            ),
+        ),
+        false,
+        caseId,
+      );
+    }
+  }
 });
 
 test("VCB-78: a Chrome target signs the launched browser in before asserting readiness", async () => {

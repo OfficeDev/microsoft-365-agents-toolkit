@@ -179,7 +179,7 @@
       "step_executeCommand_execute_ca3c46321_8_3",
       "step_clickPrimaryAction_assertDialog_ca3c46321_8_4",
       "step_clickPrimaryAction_click_ca3c46321_8_4",
-      "step_assertNotificationContains_assert_ca3c46321_8_5",
+      "step_assertLifecycleCompleted_assert_ca3c46321_8_5",
       "step_executeCommand_open_ca3c46321_9_1",
       "step_executeCommand_assertPalette_ca3c46321_9_1",
       "step_executeCommand_filter_ca3c46321_9_1",
@@ -3956,11 +3956,11 @@
       ]
     },
     {
-      "step_id": "step_assertNotificationContains_assert_ca3c46321_8_5",
+      "step_id": "step_assertLifecycleCompleted_assert_ca3c46321_8_5",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion a visible Visual Studio Code notification contains the literal text actions in deploy stage executed successfully. A notification with different text, including an in-progress notification, does not satisfy this assertion.",
+      "description": "@assertion the current Deploy operation has finished successfully: a visible Visual Studio Code notification contains the literal text actions in deploy stage executed successfully, there is no active Deploy progress notification, and there is no failure or cancellation notification for this operation. An older success while another Deploy operation is still running does not satisfy this assertion.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -3972,7 +3972,8 @@
       "postconditions": [],
       "tags": [
         "component:notifications",
-        "action:assert-contains",
+        "entry_state:lifecycle-result-visible",
+        "assertion:lifecycle-completed",
         "step_retry_timeout: 900"
       ]
     },
@@ -3989,7 +3990,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertNotificationContains_assert_ca3c46321_8_5"
+        "step_assertLifecycleCompleted_assert_ca3c46321_8_5"
       ],
       "preconditions": [],
       "postconditions": [],

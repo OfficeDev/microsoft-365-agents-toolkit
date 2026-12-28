@@ -3422,7 +3422,19 @@ ${mutation}`;
       error = append(output, render(state, component, confirmationValues));
       if (error) return error;
     }
-    if (definition.type === "provision" && state.dcrUpdatePhase !== undefined) {
+    if (definition.type === "deploy") {
+      error = append(
+        output,
+        render(state, "notifications/assert-lifecycle-completed.json.tpl", {
+          operationTitle: "Deploy",
+          notificationText: recipe.successText,
+          retryTimeout: recipe.successTimeout,
+        }),
+      );
+    } else if (
+      definition.type === "provision" &&
+      state.dcrUpdatePhase !== undefined
+    ) {
       // The independent case adds one update to the generated six-action provision.
       const count = state.dcrUpdatePhase < 2 ? 6 : 7;
       error = append(
