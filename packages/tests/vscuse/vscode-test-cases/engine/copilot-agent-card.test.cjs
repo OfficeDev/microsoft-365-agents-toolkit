@@ -111,7 +111,7 @@ test("VCB-223: recorded Copilot chat previews handle the card between sign-in an
   }
 });
 
-test("VCB-241: only the current environment's exact logged Toolkit launch can be reopened", (t) => {
+test("VCB-241 / VCB-258: only the current environment's verified logged Toolkit launch can be reopened", (t) => {
   const root = mkdtempSync(path.join(os.tmpdir(), "copilot-preview-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const helper = path.join(
@@ -140,6 +140,16 @@ assert preview_url(manifest, [log]) == url
 assert preview_url(manifest, []) is None
 log.write_text(f"Copilot web client is being launched for you to debug the app: {url}&extra=1.\\n")
 assert preview_url(manifest, [log]) is None
+legacy = f"https://m365.cloud.microsoft/chat/entity1-d870f6cd-4aa5-4d42-9626-ab690c041429/{title}?auth=2&login_hint=fixture%40example.com&developerMode=Basic"
+log.write_text(f"Copilot web client is being launched for you to debug the app: {legacy}.\\n")
+assert preview_url(manifest, [log]) == url
+for invalid in [
+    legacy.replace(title, title[:-1] + "6"),
+    legacy.replace("m365.cloud.microsoft", "example.com"),
+    legacy + "&unexpected=1",
+]:
+    log.write_text(f"Copilot web client is being launched for you to debug the app: {invalid}.\\n")
+    assert preview_url(manifest, [log]) is None
 `,
     helper,
     root,

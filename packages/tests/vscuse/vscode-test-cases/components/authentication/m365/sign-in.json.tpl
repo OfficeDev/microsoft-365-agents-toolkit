@@ -187,24 +187,22 @@
     },
     {
       "step_id": "step_signInM365_next_{{text:instanceSuffix}}",
-      "agent": "interaction",
-      "tool": "key_press",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "key": "enter"
+        "path": "components/authentication/m365/ensure-password-signin.py",
+        "args": [{{json:accountName}}],
+        "show_script": true
       },
-      "description": "Press Enter to submit the verified Microsoft 365 account and continue to password entry.",
+      "description": "Submit the verified Microsoft 365 account and select only Microsoft's offered password alternative if its primary method defaults to a security key. Do not enter credentials or bypass a challenge.",
       "content_refs": [],
-      "timeout": 30,
+      "timeout": 75,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": ["step_signInM365_assertEnteredAccount_{{text:instanceSuffix}}"],
       "preconditions": [],
       "postconditions": [],
-      "tags": [
-        "component:authentication",
-        "account:m365",
-        "delay: 3"
-      ]
+      "tags": ["component:authentication", "account:m365", "step_retry_timeout:0"]
     },
     {
       "step_id": "step_signInM365_assertPassword_{{text:instanceSuffix}}",

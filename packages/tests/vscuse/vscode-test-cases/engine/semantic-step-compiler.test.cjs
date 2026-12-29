@@ -7094,8 +7094,9 @@ test("VCB-165: M365 login clicks resolve live targets and guard credential entry
     assert.equal(nextIndex >= 0, true, `${component}: next`);
     const next = steps[nextIndex];
     const enteredGuard = steps[nextIndex - 1];
-    assert.equal(next.tool, "key_press");
-    assert.deepEqual(next.parameters, { key: "enter" });
+    assert.equal(next.agent, "script");
+    assert.equal(next.tool, "python");
+    assert.deepEqual(next.parameters.args, ["${{env:M365_ACCOUNT_NAME}}"]);
     assert.deepEqual(next.preconditions, []);
     assert.equal(next.tags.includes("ocr:true"), false, next.step_id);
     assert.equal(enteredGuard.agent, "assertion");
@@ -7156,8 +7157,9 @@ test("VCB-254: returning M365 login dismisses passkey autocomplete before submit
     /Use passkey from another device.*not visible/,
   );
   assert.deepEqual(guard.depends_on, [dismiss.step_id]);
-  assert.equal(next.tool, "key_press");
-  assert.deepEqual(next.parameters, { key: "enter" });
+  assert.equal(next.agent, "script");
+  assert.equal(next.tool, "python");
+  assert.deepEqual(next.parameters.args, ["${{env:M365_ACCOUNT_NAME}}"]);
   assert.deepEqual(next.depends_on, [guard.step_id]);
   assert.match(password.description, /password input.*visible and focused/);
   assert.deepEqual(password.depends_on, [next.step_id]);
@@ -7196,6 +7198,56 @@ test("VCB-256: promotion dismissal does not replace current-turn Copilot reply c
   );
   assert.ok(
     steps.some((step) => step.description.includes("Foundry access failed")),
+  );
+});
+
+test("VCB-257: both M365 entry states use the scoped password-method helper", async () => {
+  const result = await compileFixture(
+    "non-sso-tab.yml",
+    (sourceText) => sourceText,
+  );
+  assert.equal(result.ok, true, JSON.stringify(result.diagnostics));
+  for (const caseId of ["tab-ts-local-teams", "tab-ts-remote-teams"]) {
+    const steps = result.value.find((entry) => entry.caseId === caseId).plan
+      .steps;
+    const nextIndex = steps.findIndex((step) =>
+      /^step_signInM365(?:FromPicker)?_next_/.test(step.step_id),
+    );
+    assert.notEqual(nextIndex, -1, caseId);
+    const next = steps[nextIndex];
+    assert.equal(next.agent, "script");
+    assert.equal(next.tool, "python");
+    assert.equal(
+      next.parameters.path,
+      "components/authentication/m365/ensure-password-signin.py",
+    );
+    assert.deepEqual(next.parameters.args, ["${{env:M365_ACCOUNT_NAME}}"]);
+    assert.equal(next.parameters.show_script, true);
+    assert.equal(next.continue_on_error, "false");
+    assert.ok(next.tags.includes("step_retry_timeout:0"));
+    assert.deepEqual(next.depends_on, [steps[nextIndex - 1].step_id]);
+    assert.match(steps[nextIndex + 1].description, /password input.*focused/);
+  }
+});
+
+test("VCB-258: legacy Copilot templates retain required current-turn checks", async () => {
+  const result = await compileFixture("weather-agent.yml", (source) => source);
+  assert.equal(result.ok, true, JSON.stringify(result.diagnostics));
+  const plan = result.value.find(
+    (entry) => entry.caseId === "weather-ts-foundry-remote-copilot",
+  ).plan;
+  assert.ok(
+    plan.steps.some((step) => step.tags.includes("action:clear-chat-hover")),
+  );
+  assert.ok(
+    plan.steps.some((step) =>
+      step.tags.includes("action:assert-current-turn-reply"),
+    ),
+  );
+  assert.ok(
+    plan.steps.some((step) =>
+      step.description.includes("Foundry access failed"),
+    ),
   );
 });
 

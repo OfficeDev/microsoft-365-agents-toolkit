@@ -3,7 +3,7 @@ import re
 import sys
 import time
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 from urllib.request import urlopen
 
 COPILOT_HOSTS = {"copilot.cloud.microsoft", "m365.cloud.microsoft"}
@@ -238,9 +238,28 @@ def verified_preview_url(manifest_path, logs):
     url = f"https://m365.cloud.microsoft/chat/?titleId={titles[0]}&source=agents-toolkit"
     for log in logs:
         with log.open(encoding="utf-8-sig") as lines:
-            if any(line.rstrip().endswith(f"web client is being launched for you to debug the app: {url}.")
-                   for line in lines):
-                return url
+            for line in lines:
+                marker = "web client is being launched for you to debug the app: "
+                if marker not in line or not line.rstrip().endswith("."):
+                    continue
+                candidate = line.rstrip().rsplit(marker, 1)[1][:-1]
+                if candidate == url:
+                    return url
+                parsed = urlsplit(candidate)
+                legacy = re.fullmatch(
+                    r"/chat/entity1-[\da-fA-F]{8}(?:-[\da-fA-F]{4}){3}-[\da-fA-F]{12}/"
+                    + re.escape(titles[0]),
+                    parsed.path,
+                )
+                query = parse_qs(parsed.query, keep_blank_values=True)
+                if (
+                    parsed.scheme == "https" and parsed.netloc == "m365.cloud.microsoft"
+                    and not parsed.fragment and legacy
+                    and query.get("auth") == ["2"] and query.get("developerMode") == ["Basic"]
+                    and set(query).issubset({"auth", "developerMode", "login_hint"})
+                    and all(len(value) == 1 for value in query.values())
+                ):
+                    return url
     return None
 
 

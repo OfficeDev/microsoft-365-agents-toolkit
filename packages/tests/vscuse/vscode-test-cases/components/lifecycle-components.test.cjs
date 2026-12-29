@@ -412,7 +412,7 @@ test("VCB-164: browser account entry resolves its input with OCR", () => {
   assert.deepEqual(focusAccount.preconditions, []);
 });
 
-test("VCB-229: M365 sign-in components clear prefilled account text with Ctrl+A and submit with Enter", () => {
+test("VCB-229 / VCB-257: M365 sign-in clears prefilled text and submits the verified account", () => {
   for (const [
     relativePath,
     focusedId,
@@ -462,9 +462,25 @@ test("VCB-229: M365 sign-in components clear prefilled account text with Ctrl+A 
     assert.equal(type.tool, "type_text", relativePath);
     assert.deepEqual(type.depends_on, [selectId], relativePath);
 
-    assert.equal(submit.agent, "interaction", relativePath);
-    assert.equal(submit.tool, "key_press", relativePath);
-    assert.deepEqual(submit.parameters, { key: "enter" }, relativePath);
+    if (relativePath.startsWith("authentication/m365/")) {
+      assert.equal(submit.agent, "script", relativePath);
+      assert.equal(submit.tool, "python", relativePath);
+      assert.equal(
+        submit.parameters.path,
+        "components/authentication/m365/ensure-password-signin.py",
+        relativePath,
+      );
+      assert.deepEqual(
+        submit.parameters.args,
+        [type.parameters.text],
+        relativePath,
+      );
+      assert.equal(submit.parameters.show_script, true, relativePath);
+    } else {
+      assert.equal(submit.agent, "interaction", relativePath);
+      assert.equal(submit.tool, "key_press", relativePath);
+      assert.deepEqual(submit.parameters, { key: "enter" }, relativePath);
+    }
     assert.deepEqual(submit.depends_on, [enteredId], relativePath);
     assert.deepEqual(submit.preconditions, [], relativePath);
     assert.equal(submit.tags.includes("ocr:true"), false, relativePath);
