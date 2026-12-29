@@ -8,7 +8,7 @@
       "precondition_wait_timeout": 30,
       "precondition_retry_interval": 1
     },
-    "total_steps": 191,
+    "total_steps": 194,
     "name": "rag-custom-api-js-foundry-remote-teams",
     "description": {
       "owner": "",
@@ -124,6 +124,7 @@
       "step_signInM365FromPicker_assertFocusedAccount_ca3c46321_6_2",
       "step_signInM365FromPicker_selectAccount_ca3c46321_6_2",
       "step_signInM365FromPicker_typeAccount_ca3c46321_6_2",
+      "step_signInM365FromPicker_dismissPasskey_ca3c46321_6_2",
       "step_signInM365FromPicker_assertEnteredAccount_ca3c46321_6_2",
       "step_signInM365FromPicker_next_ca3c46321_6_2",
       "step_signInM365FromPicker_assertPassword_ca3c46321_6_2",
@@ -167,19 +168,21 @@
       "step_executeCommand_filter_ca3c46321_8_1",
       "step_executeCommand_assertCommand_ca3c46321_8_1",
       "step_executeCommand_execute_ca3c46321_8_1",
-      "step_executeCommand_open_ca3c46321_8_2",
-      "step_executeCommand_assertPalette_ca3c46321_8_2",
-      "step_executeCommand_filter_ca3c46321_8_2",
-      "step_executeCommand_assertCommand_ca3c46321_8_2",
-      "step_executeCommand_execute_ca3c46321_8_2",
+      "step_checkpointDeployLog_ca3c46321_8_2",
       "step_executeCommand_open_ca3c46321_8_3",
       "step_executeCommand_assertPalette_ca3c46321_8_3",
       "step_executeCommand_filter_ca3c46321_8_3",
       "step_executeCommand_assertCommand_ca3c46321_8_3",
       "step_executeCommand_execute_ca3c46321_8_3",
-      "step_clickPrimaryAction_assertDialog_ca3c46321_8_4",
-      "step_clickPrimaryAction_click_ca3c46321_8_4",
-      "step_assertLifecycleCompleted_assert_ca3c46321_8_5",
+      "step_executeCommand_open_ca3c46321_8_4",
+      "step_executeCommand_assertPalette_ca3c46321_8_4",
+      "step_executeCommand_filter_ca3c46321_8_4",
+      "step_executeCommand_assertCommand_ca3c46321_8_4",
+      "step_executeCommand_execute_ca3c46321_8_4",
+      "step_clickPrimaryAction_assertDialog_ca3c46321_8_5",
+      "step_clickPrimaryAction_click_ca3c46321_8_5",
+      "step_verifyDeployLog_ca3c46321_8_6",
+      "step_assertLifecycleCompleted_assert_ca3c46321_8_7",
       "step_executeCommand_open_ca3c46321_9_1",
       "step_executeCommand_assertPalette_ca3c46321_9_1",
       "step_executeCommand_filter_ca3c46321_9_1",
@@ -2760,17 +2763,39 @@
       ]
     },
     {
-      "step_id": "step_signInM365FromPicker_assertEnteredAccount_ca3c46321_6_2",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Microsoft Sign in page in Chrome shows ${{env:M365_ACCOUNT_NAME}} in the account input and a Next button.",
+      "step_id": "step_signInM365FromPicker_dismissPasskey_ca3c46321_6_2",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "esc"
+      },
+      "description": "Press Escape to dismiss Chrome's passkey autocomplete suggestion without submitting or changing the Microsoft 365 account.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
         "step_signInM365FromPicker_typeAccount_ca3c46321_6_2"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:authentication",
+        "account:m365"
+      ]
+    },
+    {
+      "step_id": "step_signInM365FromPicker_assertEnteredAccount_ca3c46321_6_2",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Microsoft Sign in page in Chrome shows ${{env:M365_ACCOUNT_NAME}} in the account input and a Next button, and Chrome's Use passkey from another device autocomplete suggestion is not visible.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_signInM365FromPicker_dismissPasskey_ca3c46321_6_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -3697,13 +3722,18 @@
       ]
     },
     {
-      "step_id": "step_executeCommand_open_ca3c46321_8_2",
-      "agent": "interaction",
-      "tool": "key_press",
+      "step_id": "step_checkpointDeployLog_ca3c46321_8_2",
+      "agent": "script",
+      "tool": "python",
       "parameters": {
-        "key": "f1"
+        "path": "components/notifications/verify-deploy-completion.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "capture"
+        ],
+        "show_script": true
       },
-      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
+      "description": "Capture current Toolkit log positions before starting Deploy, without recording log contents.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -3714,94 +3744,10 @@
       "preconditions": [],
       "postconditions": [],
       "tags": [
-        "component:command-palette",
-        "action:execute-command"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_assertPalette_ca3c46321_8_2",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_open_ca3c46321_8_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_filter_ca3c46321_8_2",
-      "agent": "interaction",
-      "tool": "type_text",
-      "parameters": {
-        "text": "Notifications: Show Notifications"
-      },
-      "description": "Type the resolved command title into the active Command Palette.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_assertPalette_ca3c46321_8_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_assertCommand_ca3c46321_8_2",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Command Palette input box reads >Notifications: Show Notifications and the highlighted command listed under it is titled Notifications: Show Notifications.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_filter_ca3c46321_8_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command",
-        "step_retry_timeout: 30"
-      ]
-    },
-    {
-      "step_id": "step_executeCommand_execute_ca3c46321_8_2",
-      "agent": "interaction",
-      "tool": "key_press",
-      "parameters": {
-        "key": "enter"
-      },
-      "description": "Press Enter to execute the selected Command Palette command.",
-      "content_refs": [],
-      "timeout": 30,
-      "retry_count": 0,
-      "continue_on_error": "false",
-      "depends_on": [
-        "step_executeCommand_assertCommand_ca3c46321_8_2"
-      ],
-      "preconditions": [],
-      "postconditions": [],
-      "tags": [
-        "component:command-palette",
-        "action:execute-command"
+        "component:notifications",
+        "entry_state:project-ready-before-deploy",
+        "action:checkpoint-deploy-log",
+        "step_retry_timeout:0"
       ]
     },
     {
@@ -3817,7 +3763,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_executeCommand_execute_ca3c46321_8_2"
+        "step_checkpointDeployLog_ca3c46321_8_2"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -3852,7 +3798,7 @@
       "agent": "interaction",
       "tool": "type_text",
       "parameters": {
-        "text": "Microsoft 365 Agents: Deploy"
+        "text": "Notifications: Show Notifications"
       },
       "description": "Type the resolved command title into the active Command Palette.",
       "content_refs": [],
@@ -3874,7 +3820,7 @@
       "agent": "assertion",
       "tool": "",
       "parameters": {},
-      "description": "@assertion the Command Palette input box reads >Microsoft 365 Agents: Deploy and the highlighted command listed under it is titled Microsoft 365 Agents: Deploy.",
+      "description": "@assertion the Command Palette input box reads >Notifications: Show Notifications and the highlighted command listed under it is titled Notifications: Show Notifications.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -3913,11 +3859,13 @@
       ]
     },
     {
-      "step_id": "step_clickPrimaryAction_assertDialog_ca3c46321_8_4",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the dialog Do you want to deploy resources in dev environment? is visible with the primary action Deploy.",
+      "step_id": "step_executeCommand_open_ca3c46321_8_4",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "f1"
+      },
+      "description": "Press the F1 key to open the Command Palette in Visual Studio Code.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
@@ -3928,13 +3876,119 @@
       "preconditions": [],
       "postconditions": [],
       "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertPalette_ca3c46321_8_4",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Visual Studio Code Command Palette is visible with a > character in its input box and is ready to accept a command search.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_open_ca3c46321_8_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_filter_ca3c46321_8_4",
+      "agent": "interaction",
+      "tool": "type_text",
+      "parameters": {
+        "text": "Microsoft 365 Agents: Deploy"
+      },
+      "description": "Type the resolved command title into the active Command Palette.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertPalette_ca3c46321_8_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_assertCommand_ca3c46321_8_4",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Command Palette input box reads >Microsoft 365 Agents: Deploy and the highlighted command listed under it is titled Microsoft 365 Agents: Deploy.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_filter_ca3c46321_8_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command",
+        "step_retry_timeout: 30"
+      ]
+    },
+    {
+      "step_id": "step_executeCommand_execute_ca3c46321_8_4",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "enter"
+      },
+      "description": "Press Enter to execute the selected Command Palette command.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_assertCommand_ca3c46321_8_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:command-palette",
+        "action:execute-command"
+      ]
+    },
+    {
+      "step_id": "step_clickPrimaryAction_assertDialog_ca3c46321_8_5",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the dialog Do you want to deploy resources in dev environment? is visible with the primary action Deploy.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_executeCommand_execute_ca3c46321_8_4"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
         "component:dialog",
         "action:click-primary",
         "step_retry_timeout: 30"
       ]
     },
     {
-      "step_id": "step_clickPrimaryAction_click_ca3c46321_8_4",
+      "step_id": "step_clickPrimaryAction_click_ca3c46321_8_5",
       "agent": "interaction",
       "tool": "key_press",
       "parameters": {
@@ -3946,7 +4000,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_clickPrimaryAction_assertDialog_ca3c46321_8_4"
+        "step_clickPrimaryAction_assertDialog_ca3c46321_8_5"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -3956,7 +4010,36 @@
       ]
     },
     {
-      "step_id": "step_assertLifecycleCompleted_assert_ca3c46321_8_5",
+      "step_id": "step_verifyDeployLog_ca3c46321_8_6",
+      "agent": "script",
+      "tool": "python",
+      "parameters": {
+        "path": "components/notifications/verify-deploy-completion.py",
+        "args": [
+          "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+          "wait"
+        ],
+        "show_script": true
+      },
+      "description": "Require a newly started Deploy's exact successful Toolkit execution summary within 900 seconds before checking its notification or opening remote preview.",
+      "content_refs": [],
+      "timeout": 930,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": [
+        "step_clickPrimaryAction_click_ca3c46321_8_5"
+      ],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": [
+        "component:notifications",
+        "entry_state:deploy-triggered",
+        "action:verify-deploy-log",
+        "step_retry_timeout:0"
+      ]
+    },
+    {
+      "step_id": "step_assertLifecycleCompleted_assert_ca3c46321_8_7",
       "agent": "assertion",
       "tool": "",
       "parameters": {},
@@ -3966,7 +4049,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_clickPrimaryAction_click_ca3c46321_8_4"
+        "step_verifyDeployLog_ca3c46321_8_6"
       ],
       "preconditions": [],
       "postconditions": [],
@@ -3990,7 +4073,7 @@
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": [
-        "step_assertLifecycleCompleted_assert_ca3c46321_8_5"
+        "step_assertLifecycleCompleted_assert_ca3c46321_8_7"
       ],
       "preconditions": [],
       "postconditions": [],

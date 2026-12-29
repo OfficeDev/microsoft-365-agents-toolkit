@@ -988,6 +988,12 @@ A lifecycle recipe opens the notification center with the canonical Notification
 no active Deploy progress, and no failure or cancellation for that operation. A provision success
 while Deploy is still running is not deployment completion. Provision retains its existing
 notification adapter, including the current-operation guard for DCR updates.
+Before triggering Deploy, capture the existing Toolkit log offsets. After confirmation, a fixed
+Python helper requires a new `Executing deploy` record followed by that log's execution summary
+and exact `Lifecycle stage deploy was executed successfully.` result. Old summaries, provision
+success and an unfinished command cannot satisfy this check. Missing or rotated logs and failed
+deploy summaries fail explicitly. The helper waits at most 900 seconds before the visual assertion;
+it neither changes deployment behavior nor verifies application-worker readiness.
 VS Code closes the Command Palette as
 soon as the window loses focus, and a running lifecycle operation opens browser windows of its own,
 so a palette round trip placed after the trigger races the operation it is meant to observe. The
@@ -1101,6 +1107,14 @@ Both adapters accept `accountName` and `accountPassword` in addition to `instanc
 literal credentials fail compilation. Templates use these values only for browser input and the
 non-secret account-name readiness assertion. Password values never appear in descriptions,
 assertions, tags, or diagnostics.
+
+Returning Microsoft 365 sign-in dismisses Chrome's passkey autocomplete suggestion
+with Escape after typing the account, before verifying the account and pressing
+Enter. The verification requires the intended account, the Next button, and no
+visible `Use passkey from another device` suggestion. Otherwise Enter can select
+that suggestion instead of submitting the account form. Password focus and final
+account verification remain mandatory; this does not dismiss an authentication
+challenge or bypass an MFA requirement.
 
 Every adapter ends the same way: it closes the browser window and reads the account name from the
 ACCOUNTS section it started from. No adapter opens the account menu to verify, because that menu is
@@ -1754,6 +1768,14 @@ external-service reply is not required by this workflow.
 | VCB-251 | L1      | surface/compatibility | PR                   | semantic compiler and cases                 | Before and after OAuth, the shared static/DCR and standalone DCR update cases request the same compact, unfenced three-line `whoami` projection. Require the real tool result, a non-empty `client_id`, the expected tenant and `entra_user`.                                                                                                                                                                                                                                                                                                                            |
 | VCB-252 | L1      | surface/compatibility | PR                   | semantic compiler and recording             | After Developer Portal sign-in, verify the app-catalog redirect and wait for the publish page without reloading the tab. The redirect alone is not readiness: require the Publish your app button before clicking it and Status Submitted afterwards.                                                                                                                                                                                                                                                                                                                    |
 | VCB-253 | L1/L3   | surface/compatibility | PR / live validation | semantic compiler and real vscuse execution | Every explicit Deploy uses the existing lifecycle-completion component before remote preview: require the literal deploy success text, no active Deploy progress, and no failure or cancellation. A provision notification while Deploy is running cannot satisfy completion. Preserve the 900-second retry bound, provision behavior and first-message reply checks. This is a test-harness correction, not an application-readiness guarantee.                                                                                                                         |
+| VCB-254 | L1/L3   | surface/compatibility | PR / live validation | semantic compiler and real vscuse execution | Returning Microsoft 365 sign-in presses Escape after account entry to dismiss Chrome's passkey autocomplete before verifying the account and pressing Enter. The guard requires the intended account, Next and no passkey suggestion. Preserve password focus, final account verification and standalone sign-in; do not bypass authentication policy or accept a security-key challenge as password readiness.                                                                                                                                                          |
+| VCB-255 | L1/L3   | surface/compatibility | PR / live validation | semantic compiler and log-helper subprocess | Every explicit Deploy captures Toolkit log offsets before its command and requires a newly started Deploy's exact successful execution summary before visual completion or preview. Reject stale deploy/provision successes, in-progress commands, failed summaries and missing/rotated logs. Poll internally for at most 900 seconds; a nonzero helper exit stops the case without retrying or weakening downstream checks.                                                                                                                                             |
+| VCB-256 | L1/L3   | surface/compatibility | PR / live validation | semantic compiler and browser fixture       | Current-turn Copilot hover clearing may dismiss the exact Get the Copilot mobile app promotion once, only in the owned agent chat with the sent message published and an unambiguous actionable Dismiss button beside Email me. Never send email, dismiss consent/unknown dialogs, act on a different agent or accept missing messages. Preserve the subsequent composer check and required current-turn reply.                                                                                                                                                          |
+
+The current-turn hover helper handles only the verified mobile-app promotion as
+an exception to its no-click behavior. It still rejects other modal dialogs and
+requires the owned chat, published question and measured composer before reporting
+success. Dismissing a promotion is not evidence that the agent replied.
 
 For VCB-233, file checks use explicit `--path`, `--exists`/`--absent`, `--contains`
 and `--not-contains` arguments rather than Base64. Runner `v1.1.1` treats the first

@@ -2414,7 +2414,7 @@
         ],
         "show_script": true
       },
-      "description": "Move the pointer to the measured visible composer in the owned Copilot chat after the current message is sent, dismissing hover popups without clicking, navigating or editing messages.",
+      "description": "Dismiss only a verified Get the Copilot mobile app promotion if present, then move the pointer to the measured visible composer in the owned current-turn chat without clicking chat controls, navigating or editing messages.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,

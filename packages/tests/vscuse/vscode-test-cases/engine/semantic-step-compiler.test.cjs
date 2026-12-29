@@ -6581,6 +6581,134 @@ test("VCB-253: Deploy waits for its current operation before remote preview, not
   }
 });
 
+test("VCB-255: Deploy requires fresh log completion before visual success and preview", async () => {
+  const result = await compileFixture(
+    "non-sso-tab.yml",
+    (sourceText) => sourceText,
+  );
+  assert.equal(result.ok, true, JSON.stringify(result.diagnostics));
+  const steps = result.value.find(
+    ({ caseId }) => caseId === "tab-ts-remote-teams",
+  ).plan.steps;
+  const capture = steps.findIndex((step) =>
+    step.tags.includes("action:checkpoint-deploy-log"),
+  );
+  const command = steps.findIndex(
+    (step) => step.parameters?.text === "Microsoft 365 Agents: Deploy",
+  );
+  const wait = steps.findIndex((step) =>
+    step.tags.includes("action:verify-deploy-log"),
+  );
+  const visual = steps.findIndex(
+    (step) =>
+      step.tags.includes("assertion:lifecycle-completed") &&
+      step.description.includes(
+        "actions in deploy stage executed successfully",
+      ),
+  );
+  assert.ok(capture >= 0 && capture < command);
+  assert.ok(command < wait && wait < visual);
+  for (const [index, phase] of [
+    [capture, "capture"],
+    [wait, "wait"],
+  ]) {
+    assert.equal(steps[index].agent, "script");
+    assert.equal(steps[index].tool, "python");
+    assert.equal(
+      steps[index].parameters.path,
+      "components/notifications/verify-deploy-completion.py",
+    );
+    assert.deepEqual(steps[index].parameters.args, [
+      "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+      phase,
+    ]);
+    assert.equal(steps[index].continue_on_error, "false");
+    assert.equal(steps[index].retry_count, 0);
+    assert.ok(steps[index].tags.includes("step_retry_timeout:0"));
+  }
+  assert.ok(steps[wait].timeout >= 900);
+});
+
+test("VCB-255: the log helper rejects stale and incomplete results and accepts only fresh Deploy success", () => {
+  const helper = path.join(
+    componentsDirectory,
+    "notifications",
+    "verify-deploy-completion.py",
+  );
+  const program = `
+import importlib.util, pathlib, tempfile
+spec = importlib.util.spec_from_file_location("deploy_completion", ${JSON.stringify(helper)})
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+with tempfile.TemporaryDirectory() as directory:
+    root = pathlib.Path(directory)
+    module.LOG_ROOT = root / "logs"
+    module.STATE_ROOT = root / "state"
+    log = module.LOG_ROOT / "vscode-userdata-project/logs/run/window1/exthost/output_logging_run/1-Microsoft 365 Agents Toolkit.log"
+    log.parent.mkdir(parents=True)
+    success = "Executing deploy\\nExecution summary:\\nSummary:\\n(v) Lifecycle stage deploy was executed successfully.\\n"
+    cases = [
+        ("stale", success, "7/7 actions in provision stage executed successfully.\\n", TimeoutError),
+        ("running", "", "Executing deploy\\nDeploy: [2/3] Run command\\n", TimeoutError),
+        ("not-summary", "", "Executing deploy\\nLifecycle stage deploy was executed successfully.\\n", TimeoutError),
+        ("failed", "", "Executing deploy\\nExecution summary:\\n(x) Lifecycle stage deploy failed.\\n", RuntimeError),
+        ("fresh", "", success, None),
+    ]
+    for name, old, new, expected in cases:
+        log.write_text(old, encoding="utf-8")
+        module.capture_checkpoint(str(root))
+        with log.open("a", encoding="utf-8") as stream:
+            stream.write(new)
+        try:
+            module.wait_for_completion(str(root), timeout=0)
+        except (TimeoutError, RuntimeError) as error:
+            assert expected is not None and isinstance(error, expected), (name, error)
+        else:
+            assert expected is None, name
+    other = module.LOG_ROOT / "vscode-userdata-project/logs/run/window2/exthost/output_logging_run/1-Microsoft 365 Agents Toolkit.log"
+    other.parent.mkdir(parents=True)
+    log.write_text("", encoding="utf-8")
+    other.write_text("", encoding="utf-8")
+    module.capture_checkpoint(str(root))
+    log.write_text("Executing deploy\\n", encoding="utf-8")
+    other.write_text("Execution summary:\\n(v) Lifecycle stage deploy was executed successfully.\\n", encoding="utf-8")
+    try:
+        module.wait_for_completion(str(root), timeout=0)
+    except TimeoutError:
+        pass
+    else:
+        raise AssertionError("Start and success must belong to the same log")
+    log.write_text(success, encoding="utf-8")
+    module.capture_checkpoint(str(root))
+    log.write_text("", encoding="utf-8")
+    try:
+        module.wait_for_completion(str(root), timeout=0)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("A truncated log must fail, not replay old success")
+    module.capture_checkpoint(str(root))
+    with log.open("a", encoding="utf-8") as stream:
+        stream.write("Executing deploy\\n")
+    ticks = iter([0.0, 899.0, 900.0])
+    slept = []
+    module.time.monotonic = lambda: next(ticks)
+    module.time.sleep = lambda seconds: slept.append(seconds)
+    try:
+        module.wait_for_completion(str(root))
+    except TimeoutError:
+        assert slept == [1], slept
+    else:
+        raise AssertionError("The default deadline must expire at 900 seconds")
+`;
+  const result = require("node:child_process").spawnSync(
+    process.platform === "win32" ? "python" : "python3",
+    ["-B", "-c", program],
+    { encoding: "utf8", timeout: 20000 },
+  );
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+});
+
 test("VCB-78: a Chrome target signs the launched browser in before asserting readiness", async () => {
   const result = await compileFixture(
     "basic-custom-engine-agent.yml",
@@ -6998,6 +7126,77 @@ test("VCB-165: M365 login clicks resolve live targets and guard credential entry
       }
     }
   }
+});
+
+test("VCB-254: returning M365 login dismisses passkey autocomplete before submitting the verified account", async () => {
+  const result = await compileFixture(
+    "non-sso-tab.yml",
+    (sourceText) => sourceText,
+  );
+  assert.equal(result.ok, true, JSON.stringify(result.diagnostics));
+  const steps = result.value.find(
+    ({ caseId }) => caseId === "tab-ts-remote-teams",
+  ).plan.steps;
+  const typeIndex = steps.findIndex((step) =>
+    step.step_id.startsWith("step_signInM365FromPicker_typeAccount_"),
+  );
+  assert.notEqual(typeIndex, -1);
+  const [type, dismiss, guard, next, password] = steps.slice(
+    typeIndex,
+    typeIndex + 5,
+  );
+  assert.match(dismiss.step_id, /^step_signInM365FromPicker_dismissPasskey_/);
+  assert.equal(dismiss.tool, "key_press");
+  assert.deepEqual(dismiss.parameters, { key: "esc" });
+  assert.deepEqual(dismiss.depends_on, [type.step_id]);
+  assert.equal(dismiss.continue_on_error, "false");
+  assert.match(guard.description, /account input and a Next button/);
+  assert.match(
+    guard.description,
+    /Use passkey from another device.*not visible/,
+  );
+  assert.deepEqual(guard.depends_on, [dismiss.step_id]);
+  assert.equal(next.tool, "key_press");
+  assert.deepEqual(next.parameters, { key: "enter" });
+  assert.deepEqual(next.depends_on, [guard.step_id]);
+  assert.match(password.description, /password input.*visible and focused/);
+  assert.deepEqual(password.depends_on, [next.step_id]);
+  const standalone = result.value.find(
+    ({ caseId }) => caseId === "tab-ts-local-teams",
+  ).plan.steps;
+  assert.equal(
+    standalone.some((step) =>
+      step.step_id.startsWith("step_signInM365FromPicker_dismissPasskey_"),
+    ),
+    false,
+  );
+});
+
+test("VCB-256: promotion dismissal does not replace current-turn Copilot reply checks", async () => {
+  const result = await compileFixture(
+    "custom-copilot-rag-customize.yml",
+    (sourceText) => sourceText,
+  );
+  assert.equal(result.ok, true, JSON.stringify(result.diagnostics));
+  const steps = result.value.find(
+    ({ caseId }) => caseId === "rag-customize-ts-foundry-remote-copilot",
+  ).plan.steps;
+  const hover = steps.findIndex((step) =>
+    step.tags.includes("action:clear-chat-hover"),
+  );
+  const reply = steps.findIndex((step) =>
+    step.tags.includes("action:assert-current-turn-reply"),
+  );
+  assert.ok(hover >= 0 && reply > hover);
+  assert.match(steps[hover].description, /Get the Copilot mobile app/);
+  assert.equal(steps[hover].continue_on_error, "false");
+  assert.equal(
+    steps[hover].parameters.path,
+    "components/browser/copilot/add-if-offered.py",
+  );
+  assert.ok(
+    steps.some((step) => step.description.includes("Foundry access failed")),
+  );
 });
 
 test("VCB-47: every sign-in verifies the account in the ACCOUNTS section", async () => {

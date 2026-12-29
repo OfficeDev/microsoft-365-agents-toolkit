@@ -171,16 +171,33 @@
       "tags": ["component:authentication", "account:m365", "delay: 3"]
     },
     {
-      "step_id": "step_signInM365FromPicker_assertEnteredAccount_{{text:instanceSuffix}}",
-      "agent": "assertion",
-      "tool": "",
-      "parameters": {},
-      "description": "@assertion the Microsoft Sign in page in Chrome shows {{text:accountName}} in the account input and a Next button.",
+      "step_id": "step_signInM365FromPicker_dismissPasskey_{{text:instanceSuffix}}",
+      "agent": "interaction",
+      "tool": "key_press",
+      "parameters": {
+        "key": "esc"
+      },
+      "description": "Press Escape to dismiss Chrome's passkey autocomplete suggestion without submitting or changing the Microsoft 365 account.",
       "content_refs": [],
       "timeout": 30,
       "retry_count": 0,
       "continue_on_error": "false",
       "depends_on": ["step_signInM365FromPicker_typeAccount_{{text:instanceSuffix}}"],
+      "preconditions": [],
+      "postconditions": [],
+      "tags": ["component:authentication", "account:m365"]
+    },
+    {
+      "step_id": "step_signInM365FromPicker_assertEnteredAccount_{{text:instanceSuffix}}",
+      "agent": "assertion",
+      "tool": "",
+      "parameters": {},
+      "description": "@assertion the Microsoft Sign in page in Chrome shows {{text:accountName}} in the account input and a Next button, and Chrome's Use passkey from another device autocomplete suggestion is not visible.",
+      "content_refs": [],
+      "timeout": 30,
+      "retry_count": 0,
+      "continue_on_error": "false",
+      "depends_on": ["step_signInM365FromPicker_dismissPasskey_{{text:instanceSuffix}}"],
       "preconditions": [],
       "postconditions": [],
       "tags": ["component:authentication", "account:m365", "step_retry_timeout: 60"]

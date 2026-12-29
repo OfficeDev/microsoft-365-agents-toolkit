@@ -3365,6 +3365,15 @@ ${mutation}`;
       }),
     );
     if (error) return error;
+    if (definition.type === "deploy") {
+      error = append(
+        output,
+        render(state, "notifications/checkpoint-deploy-log.json.tpl", {
+          projectDir: "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+        }),
+      );
+      if (error) return error;
+    }
     // VS Code closes the Command Palette as soon as the window loses focus, and
     // a running lifecycle operation opens browser windows of its own, so the
     // notification center is opened before the operation starts.
@@ -3423,6 +3432,13 @@ ${mutation}`;
       if (error) return error;
     }
     if (definition.type === "deploy") {
+      error = append(
+        output,
+        render(state, "notifications/verify-deploy-log.json.tpl", {
+          projectDir: "/home/vscode/AgentsToolkitProjects/${{var:app_name}}",
+        }),
+      );
+      if (error) return error;
       error = append(
         output,
         render(state, "notifications/assert-lifecycle-completed.json.tpl", {

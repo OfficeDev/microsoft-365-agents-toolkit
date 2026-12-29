@@ -27,8 +27,16 @@ CHECK = r"""((agentName, clicked, diagnose, previewUrl, sentMessage) => {
     return list.find(candidate => list.every(other => other === candidate || other.contains(candidate))) || null;
   };
   const dialogs = all(document, 'dialog,[role="dialog"]');
-  if (sentMessage != null && dialogs.some(el =>
-      el.matches('dialog') || el.getAttribute('aria-modal') === 'true')) return wait('dialog');
+  const modals = dialogs.filter(el =>
+    el.matches('dialog') || el.getAttribute('aria-modal') === 'true');
+  const promotionButtons = modals.length === 1
+    ? all(modals[0], 'button,[role="button"]').filter(el => el instanceof HTMLElement) : [];
+  const mobilePromotion = modals.length === 1 && promotionButtons.length === 2 &&
+    all(modals[0], 'h1,h2,h3,h4,h5,h6,[role="heading"],p,span,div').some(el =>
+      (el.innerText || '').trim() === 'Get the Copilot mobile app') &&
+    promotionButtons.some(el => el.innerText.trim() === 'Dismiss') &&
+    promotionButtons.some(el => el.innerText.trim() === 'Email me') ? modals[0] : null;
+  if (sentMessage != null && modals.length && !mobilePromotion) return wait('dialog');
   // Hover popovers can be nonmodal dialogs; only inspect the owned chat in this mode.
   const roots = dialogs.length && sentMessage == null ? dialogs : all(document, 'main,[role="main"]');
   const root = singleRoot(roots);
@@ -99,6 +107,23 @@ CHECK = r"""((agentName, clicked, diagnose, previewUrl, sentMessage) => {
       (heading === undefined || heading === 'Copilot') &&
       generic.includes(label(root)) && generic.includes(title(root));
   };
+  const hasSentMessage = () => {
+    const editable = 'textarea,[contenteditable="true"],[role="textbox"]';
+    return sentMessage != null && all(root, 'p,span,div').some(el =>
+      !el.closest(editable) && !el.querySelector(editable) &&
+      (el.innerText || '').trim() === sentMessage.trim());
+  };
+  if (sentMessage != null && mobilePromotion) {
+    if (clicked.includes('mobile_promotion') ||
+        !(identity(root) === true || ownsPendingRoute()) || !hasSentMessage()) return wait('dialog');
+    const dismiss = promotionButtons.find(el => el.innerText.trim() === 'Dismiss');
+    if (dismiss.closest(':disabled,[aria-disabled="true"],[inert]')) return wait('dialog');
+    const rect = dismiss.getBoundingClientRect();
+    if (!dismiss.contains(document.elementFromPoint(
+        rect.x + rect.width / 2, rect.y + rect.height / 2))) return wait('dialog');
+    dismiss.click();
+    return 'mobile_promotion_dismissed';
+  }
   if (!dialogs.length || sentMessage != null) {
     const fields = all(root, 'textarea,[contenteditable="true"],[role="textbox"]');
     const editors = fields.map(el => ({
@@ -108,11 +133,7 @@ CHECK = r"""((agentName, clicked, diagnose, previewUrl, sentMessage) => {
         (names.includes('Message Copilot') && (identity(root) === true || ownsPendingRoute())));
     if (editor) {
       if (sentMessage == null) return 'chat';
-      const editable = 'textarea,[contenteditable="true"],[role="textbox"]';
-      const published = all(root, 'p,span,div').some(el =>
-        !el.closest(editable) && !el.querySelector(editable) &&
-        (el.innerText || '').trim() === sentMessage.trim());
-      if (!published) return wait('message_pending');
+      if (!hasSentMessage()) return wait('message_pending');
       const rect = editor.el.getBoundingClientRect();
       const left = Math.max(0, rect.left), right = Math.min(innerWidth, rect.right);
       const top = Math.max(0, rect.top), bottom = Math.min(innerHeight, rect.bottom);
@@ -274,6 +295,8 @@ def try_add_or_open(port, agent_name, manifest_path, sent_message=None):
                     )
                 outcome = reply["result"]["result"]["value"]
                 if sent_message is not None:
+                    if outcome == "mobile_promotion_dismissed":
+                        clicked.append("mobile_promotion")
                     if (isinstance(outcome, dict) and set(outcome) == {"x", "y"}
                             and all(isinstance(value, (int, float)) for value in outcome.values())):
                         ws.send(json.dumps({"id": 2, "method": "Input.dispatchMouseEvent",
