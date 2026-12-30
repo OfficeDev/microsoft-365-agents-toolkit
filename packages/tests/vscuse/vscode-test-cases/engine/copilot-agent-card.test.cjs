@@ -111,7 +111,7 @@ test("VCB-223: recorded Copilot chat previews handle the card between sign-in an
   }
 });
 
-test("VCB-241: only the current environment's exact logged Toolkit launch can be reopened", (t) => {
+test("VCB-241 / VCB-258: only the current environment's verified logged Toolkit launch can be reopened", (t) => {
   const root = mkdtempSync(path.join(os.tmpdir(), "copilot-preview-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const helper = path.join(
@@ -140,6 +140,16 @@ assert preview_url(manifest, [log]) == url
 assert preview_url(manifest, []) is None
 log.write_text(f"Copilot web client is being launched for you to debug the app: {url}&extra=1.\\n")
 assert preview_url(manifest, [log]) is None
+legacy = f"https://m365.cloud.microsoft/chat/entity1-d870f6cd-4aa5-4d42-9626-ab690c041429/{title}?auth=2&login_hint=fixture%40example.com&developerMode=Basic"
+log.write_text(f"Copilot web client is being launched for you to debug the app: {legacy}.\\n")
+assert preview_url(manifest, [log]) == url
+for invalid in [
+    legacy.replace(title, title[:-1] + "6"),
+    legacy.replace("m365.cloud.microsoft", "example.com"),
+    legacy + "&unexpected=1",
+]:
+    log.write_text(f"Copilot web client is being launched for you to debug the app: {invalid}.\\n")
+    assert preview_url(manifest, [log]) is None
 `,
     helper,
     root,
@@ -194,6 +204,58 @@ test("VCB-216: only activate an unambiguous card for the current agent", async (
   const card = (body, title = name) =>
     `<div role="dialog"><h2>${title}</h2>${body}</div>`;
   const open = '<button id="open">Open</button>';
+  await t.test(
+    "VCB-256: only the owned sent turn may dismiss a mobile-app promotion",
+    async () => {
+      const title = "T_11111111-2222-3333-4444-555555555555";
+      const message = "Briefly explain a Teams agent in one sentence.";
+      const preview = `https://m365.cloud.microsoft/chat/?titleId=${title}&source=agents-toolkit`;
+      const main = `<main aria-label="Microsoft 365 Copilot"><h1>Copilot</h1>
+        <p>${message}</p><div role="textbox" aria-label="Message Copilot"
+        contenteditable="true" style="width:300px;height:60px"></div></main>`;
+      const promotion = `<div role="dialog" aria-modal="true">
+        <h2>Get the Copilot mobile app</h2>
+        <button id="dismiss" onclick="this.parentElement.remove()">Dismiss</button>
+        <button id="email">Email me</button></div>`;
+      const hover = (clicked = [], sent = message, verified = preview) =>
+        page.evaluate(
+          `(${check})(${JSON.stringify(name)}, ${JSON.stringify(clicked)}, false, ${JSON.stringify(verified)}, ${JSON.stringify(sent)})`,
+        );
+      await page.goto(
+        `https://copilot.cloud.microsoft/chat/agent/${title}.agent-id`,
+      );
+      await fixture(main + promotion);
+      assert.equal(await hover(), "mobile_promotion_dismissed");
+      assert.deepEqual(await clicks(), ["dismiss"]);
+      assert.equal(typeof (await hover(["mobile_promotion"])), "object");
+      assert.deepEqual(await clicks(), ["dismiss"]);
+      for (const [markup, clicked, sent, verified] of [
+        [main + promotion, ["mobile_promotion"], message, preview],
+        [main + promotion, [], "message not sent", preview],
+        [main + promotion, [], message, null],
+        [
+          main + promotion.replace("Get the Copilot mobile app", "Sign in"),
+          [],
+          message,
+          preview,
+        ],
+        [
+          main +
+            promotion.replace(
+              '<button id="email">',
+              '<button id="second-dismiss">Dismiss</button><button id="email">',
+            ),
+          [],
+          message,
+          preview,
+        ],
+      ]) {
+        await fixture(markup);
+        assert.equal(await hover(clicked, sent, verified), "waiting");
+        assert.deepEqual(await clicks(), []);
+      }
+    },
+  );
   await t.test(
     "VCB-247: an owned sent turn supplies a safe composer hover target without editing the chat",
     async () => {
