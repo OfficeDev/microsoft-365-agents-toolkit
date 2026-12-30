@@ -58,3 +58,83 @@ flowchart TD
 | PUBLISH-CLIENT-03 | L1 | file-unit | required | Engine boundary spy | The signal is cancelled before or during a successful operation | Return `UserCancel`; pre-cancelled publishing never invokes the engine. |
 | PUBLISH-CLIENT-04 | L1 | file-unit | required | Engine boundary spy | The lifecycle returns an error, including alongside cancellation | Return the original error without reporting success. |
 | PUBLISH-CLIENT-05 | L1 | file-unit | required | Environment read spy | Publishing succeeds but reading the environment fails | Return the environment read error without reporting success. |
+
+## Project-free package submission
+
+The approved paired WIQD/ATK SDK request adds `FxCoreClient.publishPackage`,
+without changing `publish` or any CLI/VS Code workflow. No PRD/scenario redesign
+is needed: the caller owns the packaged-app submission interaction. The latest
+clarification makes this a thin submission API, like installation, rather than a
+validation-and-confirmation workflow.
+
+### Contract
+
+- `FxCorePublishPackageInputs`: `{ packageFile: string }`, an absolute path or a
+  path relative to the process working directory.
+- Options: the existing `FxCoreExecutionOptions`, including optional `signal`.
+- Result: `Result<FxCorePublishPackageResult, FxError>` with
+  `{ titleId: string; appId: string }` confirmed by MOS Builder status.
+- Success means tenant submission completed, **not** administrator approval,
+  catalog availability, personal installation, or sharing.
+- Read the supplied file once and submit its exact bytes. File-read errors and
+  the MOS transport's package-size limit are preserved.
+- Do not validate package contents, schemas, references, or local MCP
+  certificates, and do not request confirmation through `Tools.ui`.
+  Validation and confirmation are explicit caller-owned policies. MOS remains
+  responsible for accepting or rejecting the submitted package.
+- Acquire only `MosServiceScope()` through the supplied M365 token provider.
+  Discover the MOS title-service endpoint and invoke `PackageService.publishAgent`
+  with explicit `AppScope.Tenant`.
+- The new API opts out of incremental skill rewriting and mutation retries.
+  Upload exactly the captured bytes, even if the source path changes during
+  authentication or `IncrementalSkillUpload` is enabled.
+- Cooperative cancellation checks surround file reading, token acquisition,
+  discovery, upload, and polling. HTTP calls receive the signal;
+  polling/retry waits stop promptly and no subsequent calls start after abort.
+  Cancellation cannot undo an upload already accepted by the service.
+- Do not automatically retry tenant mutations after transport errors, timeouts,
+  cancellation, or malformed acknowledgements. Such effects may be uncertain;
+  callers must reconcile before another submission.
+
+### Package submission flow
+
+```mermaid
+flowchart TD
+  Client[FxCoreClient.publishPackage] --> Engine[FxCore.publishPackage]
+  Engine --> ZIP[Read final ZIP snapshot]
+  ZIP --> Token[MOS scope token from supplied provider]
+  Token --> Discover[Discover title service]
+  Discover --> Upload[Single MOS Builder upload with Tenant scope and exact bytes]
+  Upload --> Poll[Cancellation-aware status polling]
+  Poll -->|pending| Wait[Abortable wait]
+  Wait --> Poll
+  Poll -->|confirmed IDs| Result[Return titleId and appId, not approval]
+  Upload -->|uncertain/error| Failure[Return error, no retry/fallback]
+  Poll -->|failed/malformed/cancelled| Failure
+```
+
+### Additional boundary and invariants
+
+The client is a thin adapter over `FxCore.publishPackage`: it checks pre-abort,
+copies inputs and forwards the signal as `abortSignal`, following the existing
+lifecycle boundary. The dedicated engine operation owns the project-free MOS
+submission flow and does not invoke legacy publishing or project middleware.
+
+No project, environment, YAML, rebuild, provisioning, Graph lookup/fallback,
+personal install, sharing, content validation, or confirmation prompt is
+performed. Existing validation APIs, `publish`, legacy Teams publication, and
+default `PackageService` behavior remain compatible. Optional MOS upload
+controls only affect callers that supply them.
+
+### Package submission acceptance criteria
+
+| ID | Runtime | Purpose | Gate | Harness | Given / When | Then |
+|---|---|---|---|---|---|---|
+| PUB-PKG-01 | L1 | scenario | required | Real client, temporary ZIP, MOS HTTP boundary | Submit DA and non-DA packages | Request MOS scope; discover endpoint; upload Tenant only; return confirmed service IDs without project/env/Graph calls. |
+| PUB-PKG-02 | L1 | operation-integration | required | File and MOS HTTP boundary | Missing or oversized input file | Return file/transport errors without upload. |
+| PUB-PKG-03 | L1 | operation-integration | required | Real ZIP, supplied UI/provider, MOS HTTP boundary | Submit without UI support, with a declining UI, or with locally invalid package contents; alternatively the token provider fails | Never invoke confirmation, schema, or certificate checks; let MOS determine acceptance; preserve token errors without upload. |
+| PUB-PKG-04 | L1 | operation-integration | required | MOS HTTP boundary | Discovery/upload/status fails or acknowledgements lack IDs | Return error; never retry the mutation or call a fallback; RAI failure is preserved. |
+| PUB-PKG-05 | L1 | operation-integration | required | AbortController and fake timers | Abort before execution, during token/discovery/upload/status, or a pending wait | Return UserCancel; stop waits and subsequent calls; propagate HTTP signal without rollback/retry. |
+| PUB-PKG-06 | L1 | compatibility | required | Exact multipart byte comparison | Enable IncrementalSkillUpload and replace source ZIP during authentication | Upload exactly the original bytes; perform no skill synchronization or rewriting. |
+| PUB-PKG-07 | L1 | compatibility | required | Existing client/package service suites | Invoke existing lifecycle and default Personal/Shared/Tenant service methods without new options | Preserve routing, default scope, sharing, incremental rewriting, and successful outputs. |
+| PUB-PKG-08 | L1 | operation-integration | required | Real client and engine with MOS HTTP boundary | Submit immutable inputs with an active or pre-aborted signal | Delegate once through `FxCore.publishPackage` with copied inputs and `abortSignal`, retaining the confirmed MOS result; pre-abort never enters the engine. |
