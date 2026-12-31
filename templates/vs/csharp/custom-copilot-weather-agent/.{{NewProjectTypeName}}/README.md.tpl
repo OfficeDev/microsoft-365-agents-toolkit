@@ -17,6 +17,9 @@ The app template is built using the Microsoft 365 Agents SDK and Semantic Kernel
 {{/useAzureOpenAI}}
 
 ### Debug agent in Microsoft 365 Agents Playground
+
+The Playground launch profile sets `AGENTSSDK_ALLOW_ANONYMOUS=true` for local testing only. Do not expose this profile through a public tunnel or copy the setting to Teams or Azure.
+
 {{#useOpenAI}}
 1. Ensure your OpenAI API Key is filled in `appsettings.Playground.json`.
     ```

@@ -175,8 +175,16 @@ public static class AspNetExtensions
                         return;
                     }
 
-                    JwtSecurityToken token = new(parts[1]);
-                    string issuer = token.Claims.FirstOrDefault(claim => claim.Type == AuthenticationConstants.IssuerClaim)?.Value;
+                    string issuer;
+                    try
+                    {
+                        issuer = new JwtSecurityToken(parts[1]).Issuer;
+                    }
+                    catch (Exception ex) when (ex is SecurityTokenMalformedException or ArgumentException)
+                    {
+                        context.Fail("Malformed bearer token.");
+                        return;
+                    }
 
                     if (azureBotServiceTokenHandling && AuthenticationConstants.BotFrameworkTokenIssuer.Equals(issuer))
                     {

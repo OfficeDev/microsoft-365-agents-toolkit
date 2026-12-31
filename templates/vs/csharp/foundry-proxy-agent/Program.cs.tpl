@@ -40,6 +40,7 @@ var incomingRoute = app.MapPost("/api/messages", async (HttpRequest request, Htt
 {
     await adapter.ProcessAsync(request, response, agent, cancellationToken);
 });
+incomingRoute.RequireAuthorization();
 
 // Enabling anonymous access to the root and controller endpoints in development for testing purposes.
 if (app.Environment.IsDevelopment() )
