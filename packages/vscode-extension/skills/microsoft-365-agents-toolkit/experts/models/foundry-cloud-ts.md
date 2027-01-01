@@ -2,12 +2,6 @@
 
 ## purpose
 
-For current Foundry **project SDK + Entra ID** connections and consent-based
-migration, start with [Foundry migration and setup](../../foundry-migration/migrate-to-foundry.md).
-The resource-level MaaS patterns below describe legacy/direct-inference
-connections; do not apply them as project-endpoint instructions or require a
-model API key for the project SDK.
-
 Using Azure AI Foundry (cloud) and the Azure AI model catalog for serverless model inference. Covers Model-as-a-Service (MaaS) deployments, the Azure AI Inference SDK, GitHub Models, and connecting to Foundry-hosted models from TypeScript.
 
 ## rules
@@ -21,7 +15,7 @@ Using Azure AI Foundry (cloud) and the Azure AI model catalog for serverless mod
 7. **Each deployment gets a unique endpoint URL and API key.** The endpoint URL format is `https://<deployment-name>.<region>.models.ai.azure.com`. Copy the endpoint and key from the deployment details page.
 8. **Streaming works via standard SSE.** Pass `stream: true` in the request body. The response is `text/event-stream` with `data: {...}` chunks, identical to OpenAI streaming format.
 9. **Some catalog models support tool use.** Check the model card in the catalog for "Function calling" or "Tool use" support. The API format matches OpenAI's `tools` / `tool_choice` parameters.
-10. **Distinguish the model provider from the endpoint.** Foundry projects can expose Azure OpenAI and other supported deployed models. Project inference uses the project SDK/Responses path; resource-level OpenAI-compatible inference remains a separate supported connection. Check the deployment's supported API rather than assuming all models need the same endpoint.
+10. **For Azure OpenAI models (GPT-4o, etc.), use the Azure OpenAI Service instead.** Foundry MaaS is for non-OpenAI models (Phi, Llama, Mistral, etc.). GPT-4o goes through the Azure OpenAI resource, not MaaS. See `openai-azure-openai-ts.md` for that.
 
 ## patterns
 
